@@ -147,7 +147,7 @@
         (related.get(seed.tmdb) || []).forEach(function (r) {
           if (seedIds.has(r.id) || exclude.has("id:" + r.id)) return;
           if (excluded(r)) return;
-          if (!found.has(r.id)) found.set(r.id, { id: r.id, title: r.title, year: r.year, a: 0, b: 0, total: 0, both: false, fromA: [], fromB: [], rank: 0 });
+          if (!found.has(r.id)) found.set(r.id, { id: r.id, title: r.title, year: r.year, lang: r.lang || null, a: 0, b: 0, total: 0, both: false, fromA: [], fromB: [], rank: 0 });
           var c = found.get(r.id);
           var from = side === "a" ? c.fromA : c.fromB;
           if (from.indexOf(seed) >= 0) return;
@@ -195,6 +195,8 @@
     var out = rows.filter(function (row) {
       if (!f.src.has(sourceOf(row))) return false;
       var film = row.film;
+      var lang = row.lang || (film && film.lang);
+      if (f.lang && lang && (f.lang.charAt(0) === "!" ? lang === f.lang.slice(1) : lang !== f.lang)) return false;
       if (!film) return true;
       if (f.genres.size && !film.genres.some(function (g) { return f.genres.has(g); })) return false;
       if (f.noGenres && f.noGenres.size && film.genres.some(function (g) { return f.noGenres.has(g); })) return false;

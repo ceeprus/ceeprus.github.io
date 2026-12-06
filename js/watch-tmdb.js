@@ -15,7 +15,7 @@
   }
 
   function toRelated(r) {
-    return { id: r.id, title: r.title, originalTitle: r.original_title || r.title, year: yearOf(r.release_date), vote: r.vote_average || 0, votes: r.vote_count || 0 };
+    return { id: r.id, title: r.title, originalTitle: r.original_title || r.title, year: yearOf(r.release_date), vote: r.vote_average || 0, votes: r.vote_count || 0, lang: r.original_language || null };
   }
 
   function create(opts) {
@@ -93,7 +93,7 @@
     }
 
     function related(id) {
-      return cached("r2:" + id, 30 * DAY, function () {
+      return cached("r3:" + id, 30 * DAY, function () {
         var paths = ["recommendations", "recommendations", "similar", "similar"];
         return Promise.all(paths.map(function (kind, i) {
           return get("/movie/" + id + "/" + kind, { page: String(i % 2 + 1) }).catch(function (error) { if (i % 2 && error.kind === "http") return {}; throw error; });
@@ -113,7 +113,7 @@
     }
 
     function details(id) {
-      return cached("d2:" + id, 30 * DAY, function () {
+      return cached("d3:" + id, 30 * DAY, function () {
         return get("/movie/" + id, { append_to_response: "credits,videos" }).then(function (m) {
           var director = ((m.credits && m.credits.crew) || []).filter(function (c) { return c.job === "Director"; })[0];
           var trailers = ((m.videos && m.videos.results) || []).filter(function (v) { return v.site === "YouTube" && v.type === "Trailer"; });
@@ -129,7 +129,8 @@
             vote: m.vote_average || 0,
             poster: m.poster_path ? "https://image.tmdb.org/t/p/w342" + m.poster_path : null,
             imdb: m.imdb_id || null,
-            trailer: trailer ? trailer.key : null
+            trailer: trailer ? trailer.key : null,
+            lang: m.original_language || null
           };
         });
       });

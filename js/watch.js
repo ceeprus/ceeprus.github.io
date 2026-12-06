@@ -142,7 +142,7 @@ export function start(area) {
   };
   var state = {
     profiles: [], a: null, b: null, rows: [], browse: false, shown: PAGE, hidden: new Map(), saved: new Map(), seen: new Map(), liked: new Map(), rated: new Map(), overlay: {}, dropped: new Set(), matching: new Set(), spinFrom: null, similar: null, extra: new Map(), genres: [], build: 0,
-    filters: { src: new Set(["both", "a", "b"]), genres: new Set(), noGenres: new Set(), yearMin: null, yearMax: null, minRuntime: null, maxRuntime: null, minVote: null, maxVote: null, sort: "match", view: "all", layout: "list" }
+    filters: { src: new Set(["both", "a", "b"]), genres: new Set(), noGenres: new Set(), yearMin: null, yearMax: null, minRuntime: null, maxRuntime: null, minVote: null, maxVote: null, lang: "", sort: "match", view: "all", layout: "list" }
   };
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
   var fileInput = h("input", { type: "file", accept: ".zip,.json,application/zip,application/x-zip-compressed,application/json", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
@@ -230,7 +230,7 @@ export function start(area) {
       keys.map(String).forEach(function (k) {
         var m = /^([hwlsrx]):(.+)$/.exec(k);
         if (m) (groups[m[1]] = groups[m[1]] || []).push(k);
-        if (/^[rd]:\d+$/.test(k)) stale.push(k);
+        if (/^[rd]2?:\d+$/.test(k)) stale.push(k);
       });
       var lists = Object.keys(groups).map(function (pre) {
         return Promise.all(groups[pre].concat(pre + ":").map(function (k) { return store.get(k); })).then(function (vals) {
@@ -399,7 +399,7 @@ export function start(area) {
     var rows = [];
     return eachLimited([1, 2, 3], 3, function (page) {
       return tmdb.topRated(page).then(function (list) {
-        list.forEach(function (r) { rows.push({ id: r.id, title: r.title, year: r.year, a: 0, b: 0, total: 0, both: false, fromA: [], fromB: [] }); });
+        list.forEach(function (r) { rows.push({ id: r.id, title: r.title, year: r.year, lang: r.lang, a: 0, b: 0, total: 0, both: false, fromA: [], fromB: [] }); });
       });
     }).catch(function (error) { say(errorText(error)); }).then(function () {
       if (token !== state.build) return;
@@ -625,6 +625,7 @@ export function start(area) {
       range("Year", 1920, thisYear, 1, ["yearMin", "yearMax"], function (v, atLo) { return atLo ? "Any" : String(v); }),
       range("Length", 60, 600, 10, ["minRuntime", "maxRuntime"], function (v, atLo, atHi) { return atLo ? "Any" : atHi ? "10h+" : runtimeText(v); }),
       range("Rating", 0, 10, 0.5, ["minVote", "maxVote"], function (v) { return v.toFixed(1); }),
+      h("div", { class: "watch-range" }, h("div", { class: "watch-range-head" }, h("span", { class: "watch-label", text: "Language" })), langPicker(changed)),
       h("div", { class: "watch-range" }, h("div", { class: "watch-range-head" }, h("span", { class: "watch-label", text: "Sort" })), sortPicker(changed))));
   }
 
@@ -632,7 +633,7 @@ export function start(area) {
 
   function saveFilters() {
     var f = state.filters;
-    var out = { genres: Array.from(f.genres), noGenres: Array.from(f.noGenres), src: Array.from(f.src), sort: f.sort, view: f.view, layout: f.layout };
+    var out = { genres: Array.from(f.genres), noGenres: Array.from(f.noGenres), src: Array.from(f.src), lang: f.lang, sort: f.sort, view: f.view, layout: f.layout };
     KEEP.forEach(function (k) { out[k] = f[k]; });
     store.set("f:", out);
   }
@@ -647,6 +648,7 @@ export function start(area) {
     if (["match", "vote", "year", "runtime"].indexOf(saved.sort) >= 0) f.sort = saved.sort;
     if (["all", "watchlist", "liked", "seen", "hidden"].indexOf(saved.view) >= 0) f.view = saved.view;
     if (saved.layout === "grid") f.layout = "grid";
+    if (typeof saved.lang === "string" && /^!?[a-z]{2,3}$/.test(saved.lang)) f.lang = saved.lang;
     KEEP.forEach(function (k) { if (typeof saved[k] === "number" && isFinite(saved[k])) f[k] = saved[k]; });
   }
 
@@ -701,6 +703,48 @@ export function start(area) {
       });
     }
     setOpen = popover(trigger, panel, wrap, function () {
+      var on = opts.querySelector('[aria-pressed="true"]') || opts.querySelector("button");
+      if (on) on.focus();
+    });
+    draw();
+    return wrap;
+  }
+
+  function langPicker(changed) {
+    var f = state.filters;
+    var names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "language" }) : null;
+    var name = function (code) { try { return (names && names.of(code)) || code; } catch (e) { return code; } };
+    var label = h("span", { class: "watch-sort-label" });
+    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn watch-sort-btn", "aria-expanded": "false", "aria-controls": "WatchLang", "aria-label": "Language" }, label, h("span", { class: "watch-caret", "aria-hidden": "true" }));
+    var opts = h("div", { class: "watch-sort-opts", role: "group", "aria-label": "Original language" });
+    var panel = h("div", { class: "watch-pop watch-pop-right", id: "WatchLang", hidden: true }, opts);
+    var wrap = h("div", { class: "watch-pop-anchor" }, trigger, panel);
+    var setOpen;
+    function options() {
+      var count = new Map();
+      state.rows.forEach(function (r) { var l = r.lang || (r.film && r.film.lang); if (l && l !== "en") count.set(l, (count.get(l) || 0) + 1); });
+      var top = Array.from(count.keys()).sort(function (x, y) { return count.get(y) - count.get(x) || x.localeCompare(y); }).slice(0, 8);
+      if (f.lang && f.lang !== "en" && f.lang.charAt(0) !== "!" && top.indexOf(f.lang) < 0) top.push(f.lang);
+      return [["", "Any"], ["en", "English"], ["!en", "Not English"]].concat(top.map(function (c) { return [c, name(c)]; }));
+    }
+    function draw() {
+      var list = options();
+      var cur = list.filter(function (o) { return o[0] === f.lang; })[0] || list[0];
+      label.textContent = cur[1];
+      trigger.setAttribute("aria-label", "Language: " + cur[1]);
+      opts.replaceChildren();
+      list.forEach(function (o) {
+        opts.append(h("button", { type: "button", class: "watch-opt watch-sort-opt", "aria-pressed": String(o[0] === cur[0]), onclick: function () {
+          f.lang = o[0];
+          changed();
+          draw();
+          setOpen(false);
+          trigger.focus();
+        } }, o[1]));
+      });
+    }
+    setOpen = popover(trigger, panel, wrap, function () {
+      draw();
       var on = opts.querySelector('[aria-pressed="true"]') || opts.querySelector("button");
       if (on) on.focus();
     });
