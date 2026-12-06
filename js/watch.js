@@ -357,14 +357,16 @@ export function start(area) {
       if (state.similar) return similarPool(token, a, b);
       var cached = !state.rows.length && Array.isArray(got[7]) && got[7].length ? got[7] : null;
       if (cached) {
+        cached.forEach(function (r) { r.stale = true; });
         state.rows = cached;
         renderFilters();
         renderList();
       }
-      var quiet = state.quiet;
-      if (cached) state.quiet = true;
-      var run = state.browse ? (say(""), browse(token)) : pool(token, a || { name: "you", entries: [] }, b);
-      return run.then(function () { state.quiet = quiet; }, function (error) { state.quiet = quiet; throw error; });
+      if (state.browse) {
+        say("");
+        return browse(token);
+      }
+      return pool(token, a || { name: "you", entries: [] }, b, !!cached);
     });
   }
 
@@ -471,7 +473,7 @@ export function start(area) {
     });
   }
 
-  function pool(token, a, b) {
+  function pool(token, a, b, silent) {
     var seedsA = C.seedsFor(a.entries.filter(function (e) { return !e.skip; })).filter(function (s) { return s.tmdb != null; });
     var seedsB = b ? C.seedsFor(b.entries.filter(function (e) { return !e.skip; })).filter(function (s) { return s.tmdb != null; }) : [];
     var picks = [];
@@ -505,14 +507,14 @@ export function start(area) {
         related.set(id, []);
       });
     }, function (done, total) {
-      if (token === state.build && !state.quiet) say("Finding films " + done + "/" + total);
+      if (token === state.build && !state.quiet && !silent) say("Finding films " + done + "/" + total);
     }).catch(function (error) { problem = error; }).then(function () {
       if (token !== state.build) return;
       var exclude = C.excludeKeys(a.entries.concat(b ? b.entries : []));
       state.rows = carryFilms(C.score(seedsA, seedsB, related, exclude));
       remember(state.rows);
       el.list.setAttribute("aria-label", state.rows.length + " new to " + (b ? "both of you" : "you") + (a.entries.length ? " · from " + loved + " loved films" + (picks.length ? " and " + picks.length + " liked here" : "") : " · from " + picks.length + " liked here"));
-      if (problem || !state.quiet) say(problem ? errorText(problem) : "");
+      if (problem || !(state.quiet || silent)) say(problem ? errorText(problem) : "");
       renderFilters();
       renderList();
     });
@@ -713,7 +715,7 @@ export function start(area) {
   function langPicker(changed) {
     var f = state.filters;
     var names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "language" }) : null;
-    var name = function (code) { try { return (names && names.of(code)) || code; } catch (e) { return code; } };
+    var name = function (code) { try { return ({ cn: "Cantonese", xx: "No language" })[code] || (names && names.of(code)) || code; } catch (e) { return code; } };
     var label = h("span", { class: "watch-sort-label" });
     var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn watch-sort-btn", "aria-expanded": "false", "aria-controls": "WatchLang", "aria-label": "Language" }, label, h("span", { class: "watch-caret", "aria-hidden": "true" }));
     var opts = h("div", { class: "watch-sort-opts", role: "group", "aria-label": "Original language" });
@@ -878,7 +880,7 @@ export function start(area) {
     if (!rows.length) {
       var empty = { watchlist: "Your watchlist is empty. Press the bookmark on a film to save it here.", liked: "No liked films yet. Press the heart on a film.", seen: "Nothing marked seen yet. Press the eye on a film you've watched.", hidden: "Nothing hidden. Films you mark not interested show up here." }[state.filters.view];
       if (empty && !listMarks(state.filters.view).length) el.list.append(h("p", { class: "watch-meta", text: empty }));
-      else if (state.rows.length || empty) el.list.append(h("p", { class: "watch-meta", text: "No films match these filters. Widen the year or rating range." }));
+      else if (state.rows.length || empty) el.list.append(h("p", { class: "watch-meta", text: "No films match these filters. Widen the year, rating or language." }));
       return;
     }
     page.forEach(function (row) { el.list.append(grid ? tile(row, top) : card(row, top)); });
@@ -890,7 +892,7 @@ export function start(area) {
       var target = again && (Array.from(again.querySelectorAll("button, a")).filter(function (n) { return keep.label && n.getAttribute("aria-label") === keep.label; })[0] || (keep.cls && again.querySelector("." + keep.cls)) || again.querySelector("button, a"));
       if (target) target.focus({ preventScroll: true });
     }
-    var missing = page.filter(function (r) { return !r.film && !r.tried; });
+    var missing = page.filter(function (r) { return !r.tried; });
     missing.forEach(function (r) { r.tried = true; });
     if (missing.length) {
       var token = state.build;
@@ -1150,12 +1152,12 @@ export function start(area) {
   }
 
   function remember(rows) {
-    if (rows.length) store.set("c:", rows.map(function (r) { var o = Object.assign({}, r); if (!o.film) delete o.tried; return o; }));
+    if (rows.length) store.set("c:", rows.map(function (r) { var o = Object.assign({}, r); delete o.stale; if (!o.film) delete o.tried; return o; }));
   }
 
   function carryFilms(rows) {
-    var old = new Map(state.rows.concat(Array.from(state.extra.values())).filter(function (r) { return r.film; }).map(function (r) { return [r.id, r.film]; }));
-    rows.forEach(function (r) { if (!r.film && old.has(r.id)) { r.film = old.get(r.id); r.tried = true; } });
+    var old = new Map(state.rows.concat(Array.from(state.extra.values())).filter(function (r) { return r.film; }).map(function (r) { return [r.id, r]; }));
+    rows.forEach(function (r) { var o = old.get(r.id); if (!r.film && o) { r.film = o.film; r.tried = !o.stale; } });
     return rows;
   }
 
