@@ -140,7 +140,7 @@ export function start(area) {
     list: area.querySelector('[data-watch="list"]')
   };
   var state = {
-    profiles: [], a: null, b: null, rows: [], browse: false, shown: PAGE, hidden: new Map(), saved: new Map(), seen: new Map(), liked: new Map(), rated: new Map(), similar: null, extra: new Map(), genres: [], build: 0,
+    profiles: [], a: null, b: null, rows: [], browse: false, shown: PAGE, hidden: new Map(), saved: new Map(), seen: new Map(), liked: new Map(), rated: new Map(), overlay: {}, dropped: new Set(), matching: new Set(), spinFrom: null, similar: null, extra: new Map(), genres: [], build: 0,
     filters: { src: new Set(["both", "a", "b"]), genres: new Set(), noGenres: new Set(), yearMin: null, yearMax: null, minRuntime: null, maxRuntime: null, minVote: null, maxVote: null, sort: "match", view: "all", layout: "list" }
   };
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -148,7 +148,7 @@ export function start(area) {
   var trailerBox = h("dialog", { class: "watch-trailer-box", "aria-label": "Trailer" });
   var exportBox = h("dialog", { class: "watch-trailer-box watch-export-box", "aria-labelledby": "WatchExportTitle" });
   var detailBox = h("dialog", { class: "watch-trailer-box watch-detail-box", "aria-label": "Film details" });
-  var detailId = null;
+  var detailId = null, detailAt = 0;
   area.append(fileInput, trailerBox, exportBox, detailBox);
   exportBox.addEventListener("click", function (e) { if (e.target === exportBox) exportBox.close(); });
   trailerBox.addEventListener("close", function () { trailerBox.replaceChildren(); });
@@ -159,7 +159,7 @@ export function start(area) {
     detailId = null;
     detailBox.replaceChildren();
     requestAnimationFrame(function () {
-      var back = el.list.querySelector('.watch-tile[data-id="' + id + '"] .watch-tile-open');
+      var back = el.list.querySelector('.watch-tile[data-id="' + id + '"] .watch-tile-open') || el.list.querySelectorAll(".watch-tile-open")[Math.max(0, detailAt)] || el.list.querySelector(".watch-tile-open:last-of-type");
       if (back) back.focus();
     });
   });
@@ -224,7 +224,9 @@ export function start(area) {
       state.profiles = list.slice(0, 2);
       state.a = list[0] ? list[0].name : null;
       state.b = list[1] ? list[1].name : null;
-      return build();
+      return build().then(function () {
+        state.profiles.forEach(function (p) { if (!state.matching.has(p.name)) matchRest(p); });
+      });
     });
   }
 
@@ -298,7 +300,7 @@ export function start(area) {
       say("Matching " + p.name + "'s favourites " + done + "/" + total);
     }).then(function () {
       if (missed && round < 3) return matchSeeds(p, round + 1);
-      return saveProfile(p).then(refresh);
+      return saveProfile(p).then(refresh).then(function () { return matchRest(p); });
     }, function (error) {
       return saveProfile(p).then(refresh).then(function () {
         say(error.kind === "offline" ? "You're offline. Saved what was matched; drop the zip again later." : errorText(error));
@@ -312,13 +314,15 @@ export function start(area) {
     el.wheel.hidden = true;
     var a = profile(state.a), b = profile(state.b);
     var genresReady = state.genres.length ? Promise.resolve() : tmdb.genres().then(function (g) { state.genres = g; }, function () {});
-    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("l")), store.get(pairKey("s")), store.get(pairKey("r"))]).then(function (got) {
+    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("l")), store.get(pairKey("s")), store.get(pairKey("r")), store.get(pairKey("x"))]).then(function (got) {
       if (token !== state.build) return;
       state.hidden = marks(got[1]);
       state.saved = marks(got[2]);
       state.liked = new Map((got[3] || []).map(function (x) { return [x.tmdb, x]; }));
       state.seen = marks(got[4]);
       state.rated = marks(got[5]);
+      state.dropped = new Set(got[6] || []);
+      overlayImports([a, b]);
       state.browse = !a && !state.liked.size && !state.seen.size && !Array.from(state.rated.values()).some(function (r) { return r.rating >= 3.5; });
       if (state.similar) state.browse = false;
       renderPeople();
@@ -372,6 +376,58 @@ export function start(area) {
     });
   }
 
+  function overlayImports(people) {
+    state.overlay = { w: new Set(), l: new Set(), s: new Set(), r: new Set() };
+    var put = function (k, id, value) {
+      var map = state[KEY_MAP[k]];
+      if (map.has(id) || state.dropped.has(k + ":" + id)) return;
+      map.set(id, value);
+      state.overlay[k].add(id);
+    };
+    people.forEach(function (p) {
+      (p ? p.entries : []).forEach(function (e) {
+        if (e.tmdb == null) return;
+        var m = { id: e.tmdb, title: e.title, year: e.year, from: 1 };
+        if (e.watchlist && !e.watched) put("w", e.tmdb, m);
+        if (e.liked) put("l", e.tmdb, { tmdb: e.tmdb, title: e.title, year: e.year, from: 1 });
+        if (e.watched) put("s", e.tmdb, m);
+        if (e.rating != null) put("r", e.tmdb, Object.assign({ rating: e.rating }, m));
+      });
+    });
+  }
+
+  function saveList(k) {
+    var map = state[KEY_MAP[k]];
+    var gone = state.overlay[k] || new Set();
+    gone.forEach(function (id) { if (!map.has(id)) { state.dropped.add(k + ":" + id); gone.delete(id); } });
+    return Promise.all([
+      store.set(pairKey(k), Array.from(map.values()).filter(function (x) { return !x.from; })),
+      store.set(pairKey("x"), Array.from(state.dropped))
+    ]);
+  }
+
+  function matchRest(p) {
+    if (state.matching.has(p.name)) return Promise.resolve();
+    var todo = p.entries.filter(function (e) { return e.tmdb == null && !e.skip && (e.watchlist || e.watched || e.liked || e.rating != null); });
+    if (!todo.length) return Promise.resolve();
+    state.matching.add(p.name);
+    var count = 0;
+    return eachLimited(todo, 4, function (e) {
+      return tmdb.match(e.title, e.year).then(function (id) {
+        e.tmdb = id;
+        if (id == null) e.skip = true;
+        if (++count % 40 === 0) return saveProfile(p);
+      });
+    }, function (done, total) {
+      say("Matching " + p.name + "'s Letterboxd lists " + done + "/" + total);
+    }).then(function () {
+      state.matching.delete(p.name);
+      return saveProfile(p).then(function () { say(""); return refresh(); });
+    }, function (error) {
+      return saveProfile(p).then(function () { say(errorText(error)); });
+    });
+  }
+
   function pool(token, a, b) {
     var seedsA = C.seedsFor(a.entries.filter(function (e) { return !e.skip; })).filter(function (s) { return s.tmdb != null; });
     var seedsB = b ? C.seedsFor(b.entries.filter(function (e) { return !e.skip; })).filter(function (s) { return s.tmdb != null; }) : [];
@@ -383,9 +439,9 @@ export function start(area) {
       picked.add(id);
       picks.push({ tmdb: id, title: title, year: year, rating: r ? r.rating : 4.5, pick: true, rated: !!r, seen: seen });
     };
-    state.liked.forEach(function (x) { addPick(x.tmdb, x.title, x.year, false); });
-    state.seen.forEach(function (x) { addPick(x.id, x.title, x.year, true); });
-    state.rated.forEach(function (r) { addPick(r.id, r.title, r.year, true); });
+    state.liked.forEach(function (x) { if (!x.from) addPick(x.tmdb, x.title, x.year, false); });
+    state.seen.forEach(function (x) { if (!x.from) addPick(x.id, x.title, x.year, true); });
+    state.rated.forEach(function (r) { if (!r.from) addPick(r.id, r.title, r.year, true); });
     if ((!seedsA.length && !picks.length) || (b && !seedsB.length)) {
       var who = !seedsA.length ? a.name : b.name;
       say(who + "'s export has no rated or liked films to go on.");
@@ -673,12 +729,12 @@ export function start(area) {
     return wrap;
   }
 
-  function visibleRows() {
-    var f = state.filters;
+  function visibleRows(view) {
+    var f = Object.assign({}, state.filters, view ? { view: view } : {});
     var filters = state.browse ? Object.assign({}, f, { src: new Set(["both", "a", "b"]), sort: f.sort === "match" ? "vote" : f.sort }) : f;
     var rows;
     if (f.view === "all") {
-      rows = state.rows.filter(function (r) { return !state.hidden.has(r.id) && !state.seen.has(r.id) && !state.liked.has(r.id); });
+      rows = state.rows.filter(function (r) { return !state.hidden.has(r.id) && !state.seen.has(r.id) && !state.liked.has(r.id) && !state.saved.has(r.id); });
     } else {
       var byId = new Map(state.rows.map(function (r) { return [r.id, r]; }));
       rows = listMarks(f.view).map(function (m) { return byId.get(m.id) || extraRow(m); });
@@ -751,6 +807,7 @@ export function start(area) {
 
   function openDetail(row, top) {
     detailId = row.id;
+    detailAt = Array.from(el.list.querySelectorAll(".watch-tile")).findIndex(function (t) { return t.getAttribute("data-id") === String(row.id); });
     detailBox.replaceChildren(detailHead(), card(row, top));
     detailBox.showModal();
     detailBox.querySelector(".watch-card .watch-icon, .watch-card button").focus();
@@ -829,7 +886,7 @@ export function start(area) {
     else state.liked.set(row.id, { tmdb: row.id, title: row.title, year: row.year });
     var button = el.list.querySelector('[data-id="' + row.id + '"] .watch-like');
     if (button) button.setAttribute("aria-pressed", String(state.liked.has(row.id)));
-    rebuildKeep(row.id, ".watch-like", store.set(pairKey("l"), Array.from(state.liked.values())));
+    rebuildKeep(row.id, ".watch-like", saveList("l"));
   }
 
   function rebuildKeep(id, focusSel, saved) {
@@ -861,14 +918,14 @@ export function start(area) {
     else state.rated.delete(id);
     if (value && kind === "like" && !state.liked.has(id)) {
       state.liked.set(id, { tmdb: id, title: title, year: year });
-      saves.push(store.set(pairKey("l"), Array.from(state.liked.values())));
+      saves.push(saveList("l"));
     }
     if (value && kind === "seen" && !state.seen.has(id)) {
       state.seen.set(id, { id: id, title: title, year: year });
       ["saved", "hidden"].forEach(function (other) { if (state[other].delete(id)) saves.push(saveMarks(other)); });
       saves.push(saveMarks("seen"));
     }
-    saves.push(store.set(pairKey("r"), Array.from(state.rated.values())));
+    saves.push(saveList("r"));
     say(value ? title + " rated " + value + "★, " + value * 2 + "/10." : "Rating cleared for " + title + ".");
     rebuildKeep(id, kind === "like" ? ".watch-like" : '.watch-icon[aria-label^="Seen it"]', Promise.all(saves));
   }
@@ -944,13 +1001,13 @@ export function start(area) {
           if (m && typeof m.id === "number" && m.rating >= 0.5 && m.rating <= 5 && m.rating * 2 % 1 === 0 && !state.rated.has(m.id)) state.rated.set(m.id, { id: m.id, title: String(m.title || ""), year: typeof m.year === "number" ? m.year : null, rating: m.rating });
         });
       });
-      store.set(pairKey("r"), Array.from(state.rated.values()));
+      saveList("r");
       [["watchlist", "saved"], ["seen", "seen"], ["hidden", "hidden"]].forEach(function (pair) {
         clean(data[pair[0]]).forEach(function (m) { if (!state[pair[1]].has(m.id)) { state[pair[1]].set(m.id, m); added++; } });
         saveMarks(pair[1]);
       });
       clean(data.liked).forEach(function (m) { if (!state.liked.has(m.id)) { state.liked.set(m.id, { tmdb: m.id, title: m.title, year: m.year }); added++; } });
-      return store.set(pairKey("l"), Array.from(state.liked.values())).then(build).then(function () {
+      return saveList("l").then(build).then(function () {
         say(added ? "Brought back " + added + (added === 1 ? " film" : " films") + " from " + file.name + "." : "Everything in " + file.name + " was already here.");
       });
     });
@@ -979,9 +1036,10 @@ export function start(area) {
   }
 
   var MARK_KEY = { saved: "w", seen: "s", hidden: "h" };
+  var KEY_MAP = { w: "saved", s: "seen", h: "hidden", l: "liked", r: "rated" };
   var MARK_NOTE = { saved: " added to your watchlist.", seen: " marked seen. Find it under Seen.", hidden: " hidden. Find it under Hidden." };
 
-  function saveMarks(kind) { return store.set(pairKey(MARK_KEY[kind]), Array.from(state[kind].values())); }
+  function saveMarks(kind) { return saveList(MARK_KEY[kind]); }
 
   function mark(kind, row) {
     var map = state[kind];
@@ -1010,27 +1068,52 @@ export function start(area) {
 
   var rotation = 0;
 
-  function wheelNote(slices) {
-    var from = { all: "the current list", watchlist: "your watchlist", liked: "your liked films", seen: "your seen films", hidden: "your hidden films" }[state.filters.view];
+  var SPIN = [["top", "Top picks"], ["watchlist", "Watchlist"], ["random", "Random"]];
+
+  function spinRows(from) {
+    if (from === "watchlist") return visibleRows("watchlist");
+    var rows = visibleRows("all");
+    if (from !== "random") return rows;
+    var pool = rows.slice();
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    return pool.slice(0, 8);
+  }
+
+  function wheelNote(from, slices) {
+    if (from === "random") return slices.length + " random films from your picks.";
     var even = slices.every(function (s) { return Math.abs((s.to - s.from) - (slices[0].to - slices[0].from)) < 1e-9; });
-    return "Top " + slices.length + " of " + from + "." + (even ? "" : " Better match, bigger slice.");
+    return "Top " + slices.length + " of " + (from === "watchlist" ? "your watchlist" : "your picks") + "." + (even ? "" : " Better match, bigger slice.");
   }
 
   function openWheel() {
+    if (!state.spinFrom) state.spinFrom = state.filters.view === "watchlist" ? "watchlist" : "top";
+    var from = state.spinFrom;
+    var rows = spinRows(from);
+    var byId = new Map(rows.map(function (r) { return [r.id, r]; }));
     el.wheel.hidden = false;
     el.wheel.replaceChildren();
-    var slices = C.wheel(visibleRows());
+    var slices = C.wheel(rows.map(function (r) { return { id: r.id, title: r.title || (r.film && r.film.title) || "", total: from === "random" ? 0 : r.total }; }));
     var result = h("p", { class: "watch-result", "aria-live": "polite" });
-    var pickCard = h("div");
+    var pickCard = h("div", { class: "watch-wheel-card" });
     var close = h("button", { type: "button", class: "watch-ghost", onclick: function () {
       el.wheel.hidden = true;
       el.wheel.replaceChildren();
       var pick = el.people.querySelector(".watch-pick");
       if (pick) pick.focus();
     }, text: "Close" });
+    var sources = h("div", { class: "watch-spin-from", role: "group", "aria-label": "Spin from" });
+    SPIN.forEach(function (o) {
+      sources.append(h("button", { type: "button", class: "watch-mode", "aria-pressed": String(o[0] === from), onclick: function () {
+        if (state.spinFrom === o[0] && o[0] !== "random") return;
+        state.spinFrom = o[0];
+        openWheel();
+        var again = el.wheel.querySelector('.watch-spin-from [aria-pressed="true"]');
+        if (again) again.focus();
+      }, text: o[1] + (o[0] === "watchlist" && state.saved.size ? " " + state.saved.size : "") }));
+    });
     if (!slices.length) {
-      el.wheel.append(h("p", { class: "watch-meta", text: "Nothing to spin. Loosen the filters." }), close);
-      close.focus();
+      var empty = from === "watchlist" ? "Your watchlist is empty, or nothing in it matches the filters." : "Nothing to spin. Loosen the filters.";
+      el.wheel.append(h("div", { class: "watch-wheel-side" }, h("div", { class: "watch-wheel-head" }, sources, close), h("p", { class: "watch-meta", text: empty })));
       return;
     }
     var ns = "http://www.w3.org/2000/svg";
@@ -1039,39 +1122,58 @@ export function start(area) {
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", "Wheel of " + slices.length + " films");
     svg.setAttribute("class", "watch-disc");
+    var paths = [];
     slices.forEach(function (s, i) {
       var r = 104, span = s.to - s.from;
       var path = document.createElementNS(ns, "path");
       path.setAttribute("d", slices.length === 1
         ? "M0 -" + r + "A" + r + " " + r + " 0 1 1 -0.01 -" + r + "Z"
         : "M0 0L" + Math.sin(s.from) * r + " " + -Math.cos(s.from) * r + "A" + r + " " + r + " 0 " + (span > Math.PI ? 1 : 0) + " 1 " + Math.sin(s.to) * r + " " + -Math.cos(s.to) * r + "Z");
-      path.setAttribute("class", i % 2 ? "watch-slice-b" : "watch-slice-a");
+      var tone = i % 3;
+      if (i > 0 && i === slices.length - 1 && tone === 0) tone = 1;
+      path.setAttribute("class", "watch-slice watch-slice-" + tone);
       svg.append(path);
-      var mid = (s.from + s.to) / 2, x = Math.sin(mid) * 60, y = -Math.cos(mid) * 60;
+      paths.push(path);
+      var mid = (s.from + s.to) / 2, x = Math.sin(mid) * 94, y = -Math.cos(mid) * 94;
       var text = document.createElementNS(ns, "text");
       text.setAttribute("x", x);
       text.setAttribute("y", y);
-      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("text-anchor", "end");
       text.setAttribute("dominant-baseline", "middle");
       text.setAttribute("transform", "rotate(" + (mid * 180 / Math.PI - 90) + " " + x + " " + y + ")");
-      text.textContent = s.title.length > 12 ? s.title.slice(0, 12) + "…" : s.title;
+      text.textContent = s.title.length > 13 ? s.title.slice(0, 12) + "…" : s.title;
       svg.append(text);
     });
+    var rim = document.createElementNS(ns, "circle");
+    rim.setAttribute("r", "105");
+    rim.setAttribute("class", "watch-rim");
+    var hub = document.createElementNS(ns, "circle");
+    hub.setAttribute("r", "12");
+    hub.setAttribute("class", "watch-hub");
+    svg.append(rim, hub);
     var again = h("button", { type: "button", class: "mtg-go", onclick: spin, text: "Spin again" });
     el.wheel.append(
       h("div", { class: "watch-dial" }, svg, h("span", { class: "watch-pointer", "aria-hidden": "true" })),
-      h("div", { class: "watch-wheel-side" }, h("p", { class: "watch-meta", text: wheelNote(slices) }), result, h("div", { class: "watch-row" }, again, close), pickCard));
+      h("div", { class: "watch-wheel-side" },
+        h("div", { class: "watch-wheel-head" }, sources, close),
+        h("p", { class: "watch-meta", text: wheelNote(from, slices) }),
+        result,
+        h("div", { class: "watch-row" }, again)),
+      pickCard);
     function spin() {
       result.textContent = "";
       pickCard.replaceChildren();
+      paths.forEach(function (p) { p.classList.remove("watch-slice-won"); });
       rotation += 1440 + Math.random() * 360;
       var land = function () {
         var pointer = (2 * Math.PI - (rotation % 360) * Math.PI / 180) % (2 * Math.PI);
         var id = C.pickAt(slices, pointer);
-        var row = state.rows.filter(function (r) { return r.id === id; })[0];
+        var at = slices.findIndex(function (s) { return s.id === id; });
+        if (at >= 0) paths[at].classList.add("watch-slice-won");
+        var row = byId.get(id);
         if (!row) return;
-        result.textContent = "Tonight: " + row.title;
-        pickCard.append(card(row, state.rows[0].total));
+        result.textContent = "Tonight: " + (row.title || (row.film && row.film.title) || "");
+        pickCard.append(card(row, state.rows.length ? state.rows[0].total : 0));
       };
       if (reduce.matches) {
         svg.style.transition = "none";

@@ -3790,59 +3790,146 @@ a.cee-button {
 }
 
 .watch-wheel:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem 2rem;
+  padding: 1.25rem 1.5rem;
 }
 
 .watch-dial {
   position: relative;
-  flex: none;
-  width: 220px;
-  height: 220px;
+  width: 240px;
+  height: 240px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--bg);
 }
 
 .watch-disc {
+  display: block;
   width: 100%;
   height: 100%;
 }
 
 .watch-disc text {
   fill: var(--ink);
-  font: 10px var(--font);
+  font: 600 9.5px var(--font);
+  pointer-events: none;
 }
 
-.watch-slice-a {
-  fill: var(--bg);
-  stroke: var(--line);
+.watch-slice {
+  stroke: var(--bg);
+  stroke-width: 1.5;
+  transition: fill 200ms ease;
 }
 
-.watch-slice-b {
-  fill: #333;
+.watch-slice-0 {
+  fill: #2e2e2e;
+}
+
+.watch-slice-1 {
+  fill: #3a2d45;
+}
+
+.watch-slice-2 {
+  fill: #4b3a57;
+}
+
+.watch-slice.watch-slice-won {
+  fill: #7d3f99;
+}
+
+.watch-rim {
+  fill: none;
   stroke: var(--line);
+  stroke-width: 2;
+}
+
+.watch-hub {
+  fill: var(--surface);
+  stroke: var(--click);
+  stroke-width: 3;
 }
 
 .watch-pointer {
   position: absolute;
-  top: -6px;
+  top: -4px;
   left: 50%;
-  border-top: 16px solid var(--click);
-  border-right: 9px solid transparent;
-  border-left: 9px solid transparent;
+  border-top: 18px solid var(--click);
+  border-right: 10px solid transparent;
+  border-left: 10px solid transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
   transform: translateX(-50%);
 }
 
 .watch-wheel-side {
-  flex: 1 1 16rem;
+  display: grid;
+  gap: 0.75rem;
   min-width: 0;
 }
 
+.watch-wheel-side > p {
+  margin: 0;
+}
+
+.watch-wheel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.watch-spin-from {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.watch-spin-from .watch-mode {
+  padding: 0 0.8rem;
+}
+
+.watch-spin-from .watch-mode[aria-pressed="true"] {
+  background: #3a3a3a;
+}
+
+.watch-wheel-card {
+  grid-column: 1 / -1;
+}
+
+.watch-wheel-card:not(:empty) {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.watch-wheel-card .watch-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .watch-result {
-  min-height: 1.5em;
-  margin: 0.5rem 0;
-  font-size: 1.2rem;
+  min-height: 1.4em;
+  font-size: 1.3rem;
   font-weight: 700;
+  text-wrap: balance;
+}
+
+@media (max-width: 600px) {
+  .watch-wheel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .watch-dial {
+    justify-self: center;
+    width: 220px;
+    height: 220px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4051,4 +4138,8 @@ a.cee-button {
   .watch-tile-tools .watch-rate .watch-stars {
     display: none;
   }
+}
+
+.watch-wheel-side:only-child {
+  grid-column: 1 / -1;
 }

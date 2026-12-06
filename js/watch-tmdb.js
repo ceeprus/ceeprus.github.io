@@ -93,15 +93,18 @@
     }
 
     function related(id) {
-      return cached("r:" + id, 30 * DAY, function () {
-        return Promise.all([get("/movie/" + id + "/recommendations"), get("/movie/" + id + "/similar")]).then(function (pages) {
+      return cached("r2:" + id, 30 * DAY, function () {
+        var paths = ["recommendations", "recommendations", "similar", "similar"];
+        return Promise.all(paths.map(function (kind, i) {
+          return get("/movie/" + id + "/" + kind, { page: String(i % 2 + 1) }).catch(function (error) { if (i % 2) return {}; throw error; });
+        })).then(function (pages) {
           var seen = new Set();
           var out = [];
           pages.forEach(function (page, index) {
             (page.results || []).forEach(function (r) {
               if (seen.has(r.id)) return;
               seen.add(r.id);
-              out.push(Object.assign(toRelated(r), { rec: index === 0 }));
+              out.push(Object.assign(toRelated(r), { rec: index < 2 }));
             });
           });
           return out;
