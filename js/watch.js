@@ -29,6 +29,7 @@ function idbStore(dbName) {
 
 var SVG = "http://www.w3.org/2000/svg";
 var ICONS = {
+  search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20",
   heart: "M12 20.5S3 15 3 9a4.5 4.5 0 0 1 9-1.2A4.5 4.5 0 0 1 21 9c0 6-9 11.5-9 11.5z",
   bookmark: "M6.5 3.5h11v17l-5.5-4-5.5 4z",
   eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
@@ -148,17 +149,20 @@ export function start(area) {
   var trailerBox = h("dialog", { class: "watch-trailer-box", "aria-label": "Trailer" });
   var exportBox = h("dialog", { class: "watch-trailer-box watch-export-box", "aria-labelledby": "WatchExportTitle" });
   var detailBox = h("dialog", { class: "watch-trailer-box watch-detail-box", "aria-label": "Film details" });
-  var detailId = null, detailAt = 0;
+  var detailId = null, detailAt = 0, detailBack = null;
   area.append(fileInput, trailerBox, exportBox, detailBox);
   exportBox.addEventListener("click", function (e) { if (e.target === exportBox) exportBox.close(); });
   trailerBox.addEventListener("close", function () { trailerBox.replaceChildren(); });
   trailerBox.addEventListener("click", function (e) { if (e.target === trailerBox) trailerBox.close(); });
   detailBox.addEventListener("click", function (e) { if (e.target === detailBox) detailBox.close(); });
   detailBox.addEventListener("close", function () {
-    var id = detailId;
+    var id = detailId, from = detailBack;
     detailId = null;
+    detailBack = null;
     detailBox.replaceChildren();
     requestAnimationFrame(function () {
+      var find = from && el.filters.querySelector('[aria-controls="WatchFind"]');
+      if (find) { find.focus(); return; }
       var back = el.list.querySelector('.watch-tile[data-id="' + id + '"] .watch-tile-open') || el.list.querySelectorAll(".watch-tile-open")[Math.max(0, detailAt)] || el.list.querySelector(".watch-tile-open:last-of-type");
       if (back) back.focus();
     });
@@ -558,6 +562,7 @@ export function start(area) {
       } }, icon(v[2])));
     });
     var bar = h("div", { class: "watch-bar" }, tabs, layout);
+    bar.append(findPicker());
     if (state.genres.length) bar.append(genrePicker(changed));
     el.filters.append(bar);
     var range = function (label, lo, hi, step, keys, fmt) {
@@ -694,6 +699,38 @@ export function start(area) {
     });
     draw();
     return wrap;
+  }
+
+  function findPicker() {
+    var trigger = h("button", { type: "button", class: "watch-icon", "aria-label": "Find a film", title: "Find a film", "aria-expanded": "false", "aria-controls": "WatchFind" }, icon(ICONS.search));
+    var input = h("input", { type: "search", class: "watch-genre-search", placeholder: "Search any film", "aria-label": "Search any film", autocomplete: "off", spellcheck: "false", enterkeyhint: "search" });
+    var results = h("div", { class: "watch-find-results", role: "group", "aria-label": "Search results", "aria-live": "polite" });
+    var panel = h("div", { class: "watch-pop watch-pop-right watch-find-pop", id: "WatchFind", hidden: true }, input, results);
+    var anchor = h("div", { class: "watch-pop-anchor" }, trigger, panel);
+    var timer = 0, seq = 0;
+    var setOpen = popover(trigger, panel, anchor, function () { input.focus(); input.select(); });
+    var note = function (text) { results.replaceChildren(h("p", { class: "watch-meta", text: text })); };
+    function run() {
+      var q = input.value.trim(), mine = ++seq;
+      if (q.length < 2) { results.replaceChildren(); return; }
+      tmdb.search(q).then(function (list) {
+        if (mine !== seq) return;
+        if (!list.length) { note("No films found for " + q + "."); return; }
+        results.replaceChildren();
+        list.slice(0, 8).forEach(function (r) {
+          results.append(h("button", { type: "button", class: "watch-opt", onclick: function () {
+            setOpen(false);
+            openDetail(extraRow({ id: r.id, title: r.title, year: r.year }), state.rows.length ? state.rows[0].total : 0, true);
+          } }, r.title, r.year ? h("span", { class: "watch-year", text: " " + r.year }) : null));
+        });
+      }, function (error) { if (mine === seq) note(errorText(error)); });
+    }
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 300); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); run(); }
+      if (e.key === "ArrowDown") { var first = results.querySelector(".watch-opt"); if (first) { e.preventDefault(); first.focus(); } }
+    });
+    return anchor;
   }
 
   function genrePicker(changed) {
@@ -846,12 +883,17 @@ export function start(area) {
     return h("div", { class: "watch-trailer-head" }, h("span"), h("button", { type: "button", class: "watch-ghost", onclick: function () { detailBox.close(); }, text: "Close" }));
   }
 
-  function openDetail(row, top) {
+  function openDetail(row, top, back) {
     detailId = row.id;
+    detailBack = back || null;
     detailAt = Array.from(el.list.querySelectorAll(".watch-tile")).findIndex(function (t) { return t.getAttribute("data-id") === String(row.id); });
     detailBox.replaceChildren(detailHead(), card(row, top));
     detailBox.showModal();
     detailBox.querySelector(".watch-card .watch-icon, .watch-card button").focus();
+    if (!row.film && !row.tried) {
+      row.tried = true;
+      tmdb.details(row.id).then(function (film) { row.film = film; refreshDetail(top); }, function (error) { say(errorText(error)); });
+    }
   }
 
   function refreshDetail(top) {

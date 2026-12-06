@@ -4138,3 +4138,40 @@ a.cee-button {
 .watch-detail-box .watch-score {
   background: var(--bg);
 }
+
+.watch-find-pop {
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.watch-find-results {
+  display: grid;
+  gap: 0.15rem;
+  max-height: 20rem;
+  margin-top: 0.5rem;
+  overflow-y: auto;
+}
+
+.watch-find-results:empty {
+  display: none;
+}
+
+.watch-find-results .watch-opt {
+  min-height: 40px;
+  text-align: left;
+}
+
+.watch-find-results .watch-meta {
+  margin: 0.25rem 0.5rem;
+}
+
+.watch-bar > .watch-pop-anchor {
+  padding-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .watch-find-pop {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+  }
+}
