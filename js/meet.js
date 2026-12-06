@@ -9,9 +9,6 @@ import {
   getDoc,
   getDocs,
   deleteDoc,
-  query,
-  where,
-  limit,
   setDoc,
   updateDoc,
   onSnapshot,
@@ -227,17 +224,6 @@ export function start(area) {
       return deleteDoc(ref);
     });
   }
-
-  function sweep() {
-    var past = Timestamp.fromMillis(Date.now() - 300000);
-    getDocs(query(collection(store, "events"), where("expireAt", "<", past), limit(10))).then(function (list) {
-      return list.docs.reduce(function (chain, d) {
-        return chain.then(function () { return remove(d.ref); });
-      }, Promise.resolve());
-    }).catch(function () {});
-  }
-
-  sweep();
 
   function clock() {
     if (clockChoice === "12" || clockChoice === "24") return Number(clockChoice);
