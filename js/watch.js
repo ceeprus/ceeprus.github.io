@@ -342,7 +342,7 @@ export function start(area) {
     el.wheel.hidden = true;
     var a = profile(state.a), b = profile(state.b);
     var genresReady = state.genres.length ? Promise.resolve() : tmdb.genres().then(function (g) { state.genres = g; }, function () {});
-    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("l")), store.get(pairKey("s")), store.get(pairKey("r")), store.get(pairKey("x"))]).then(function (got) {
+    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("l")), store.get(pairKey("s")), store.get(pairKey("r")), store.get(pairKey("x")), store.get("c:")]).then(function (got) {
       if (token !== state.build) return;
       state.hidden = marks(got[1]);
       state.saved = marks(got[2]);
@@ -355,11 +355,16 @@ export function start(area) {
       if (state.similar) state.browse = false;
       renderPeople();
       if (state.similar) return similarPool(token, a, b);
-      if (state.browse) {
-        say("");
-        return browse(token);
+      var cached = !state.rows.length && Array.isArray(got[7]) && got[7].length ? got[7] : null;
+      if (cached) {
+        state.rows = cached;
+        renderFilters();
+        renderList();
       }
-      return pool(token, a || { name: "you", entries: [] }, b);
+      var quiet = state.quiet;
+      if (cached) state.quiet = true;
+      var run = state.browse ? (say(""), browse(token)) : pool(token, a || { name: "you", entries: [] }, b);
+      return run.then(function () { state.quiet = quiet; }, function (error) { state.quiet = quiet; throw error; });
     });
   }
 
@@ -399,6 +404,7 @@ export function start(area) {
     }).catch(function (error) { say(errorText(error)); }).then(function () {
       if (token !== state.build) return;
       state.rows = carryFilms(rows);
+      remember(rows);
       renderFilters();
       renderList();
     });
@@ -504,6 +510,7 @@ export function start(area) {
       if (token !== state.build) return;
       var exclude = C.excludeKeys(a.entries.concat(b ? b.entries : []));
       state.rows = carryFilms(C.score(seedsA, seedsB, related, exclude));
+      remember(state.rows);
       el.list.setAttribute("aria-label", state.rows.length + " new to " + (b ? "both of you" : "you") + (a.entries.length ? " · from " + loved + " loved films" + (picks.length ? " and " + picks.length + " liked here" : "") : " · from " + picks.length + " liked here"));
       if (problem || !state.quiet) say(problem ? errorText(problem) : "");
       renderFilters();
@@ -848,7 +855,9 @@ export function start(area) {
           if (error.kind !== "http") throw error;
         });
       }).catch(function (error) { say(errorText(error)); }).then(function () {
-        if (token === state.build) renderList();
+        if (token !== state.build) return;
+        if (!state.similar) remember(state.rows);
+        renderList();
       });
     }
   }
@@ -1094,6 +1103,10 @@ export function start(area) {
         say(added ? "Brought back " + added + (added === 1 ? " film" : " films") + " from " + file.name + "." : "Everything in " + file.name + " was already here.");
       });
     });
+  }
+
+  function remember(rows) {
+    if (rows.length) store.set("c:", rows.map(function (r) { var o = Object.assign({}, r); if (!o.film) delete o.tried; return o; }));
   }
 
   function carryFilms(rows) {
