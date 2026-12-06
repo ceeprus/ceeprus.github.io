@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Watch Together</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e1e1e" />
+  <link rel="stylesheet" href="/style.css?v=83" />
+  <script src="/js/projects.js?v=83" defer></script>
+  <link rel="icon" type="image/png" href="/img/favicon-white.png" />
+</head>
+
+<body>
+  <header class="bar ceeNoSelect">
+    <nav aria-label="Main">
+      <a href="/index.html">Home</a>
+      <a href="/site/about.html">About</a>
+      <a href="????????????">404</a>
+      <a href="/site/fun.html">Okayu</a>
+      <a href="/site/projects.html" aria-current="page">Projects</a>
+      <a href="/site/cevap.html" tabindex="-1" aria-hidden="true"> </a>
+    </nav>
+    <h1 class="sr-only">Watch Together</h1>
+  </header>
+
+  <main class="page">
+    <div class="watch">
+      <div class="project-top">
+        <a class="reset project-back" href="/site/projects.html">Back</a>
+        <div class="watch-people" data-watch="people"></div>
+      </div>
+      <p class="watch-status" data-watch="status" role="status" aria-live="polite">Loading…</p>
+      <section class="watch-wheel" data-watch="wheel" aria-label="Wheel" hidden></section>
+      <section class="watch-filters" data-watch="filters" aria-label="Filters" hidden></section>
+      <section class="watch-list" data-watch="list" aria-label="Films"></section>
+      <noscript><p>Watch Together needs JavaScript.</p></noscript>
+    </div>
+  </main>
+  <footer class="mtg-foot watch-foot ceeNoSelect">
+    <p>Film data from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </footer>
+</body>
+
+</html>
