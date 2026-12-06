@@ -216,7 +216,37 @@ export function start(area) {
   }
 
   function pairKey(prefix) {
-    return prefix + ":" + [state.a, state.b].filter(Boolean).sort().join("|");
+    return prefix + ":";
+  }
+
+  function migrate() {
+    return store.keys().then(function (keys) {
+      var groups = {};
+      var stale = [];
+      keys.map(String).forEach(function (k) {
+        var m = /^([hwlsrx]):(.+)$/.exec(k);
+        if (m) (groups[m[1]] = groups[m[1]] || []).push(k);
+        if (/^[rd]:\d+$/.test(k)) stale.push(k);
+      });
+      var lists = Object.keys(groups).map(function (pre) {
+        return Promise.all(groups[pre].concat(pre + ":").map(function (k) { return store.get(k); })).then(function (vals) {
+          var base = vals.pop();
+          var old = groups[pre].filter(function (k, i) { return Array.isArray(vals[i]); });
+          if (!old.length) return;
+          var seen = new Set(), out = [];
+          [Array.isArray(base) ? base : []].concat(vals.filter(Array.isArray)).forEach(function (list) {
+            list.forEach(function (x) {
+              var id = typeof x === "object" && x ? (x.id != null ? x.id : x.tmdb) : x;
+              if (!seen.has(id)) { seen.add(id); out.push(x); }
+            });
+          });
+          return store.set(pre + ":", out).then(function () { return Promise.all(old.map(function (k) { return store.del(k); })); });
+        });
+      });
+      return Promise.all(lists.concat(stale.map(function (k) {
+        return store.get(k).then(function (v) { if (!Array.isArray(v)) return store.del(k); });
+      })));
+    }).catch(function () {});
   }
 
   function refresh() {
@@ -247,14 +277,7 @@ export function start(area) {
   }
 
   function removeProfile(p) {
-    store.keys().then(function (keys) {
-      var gone = keys.filter(function (k) {
-        k = String(k);
-        var pre = k.slice(0, 2);
-        return k === "p:" + p.name || (["h:", "w:", "l:", "s:"].indexOf(pre) >= 0 && k.slice(2).split("|").indexOf(p.name) >= 0);
-      });
-      return Promise.all(gone.map(function (k) { return store.del(k); }));
-    }).then(refresh);
+    store.del("p:" + p.name).then(refresh);
   }
 
   function importZip(file) {
@@ -270,6 +293,7 @@ export function start(area) {
       if (!existing && state.profiles.length >= 2) { say("Two people at most. Remove one first."); return; }
       var p = C.profileFromExport(files, name);
       p.added = existing ? existing.added : Date.now();
+      p.stamp = Date.now();
       if (existing) {
         var old = new Map(existing.entries.map(function (e) { return [C.filmKey(e.title, e.year), e]; }));
         p.entries.forEach(function (e) {
@@ -412,19 +436,28 @@ export function start(area) {
     if (!todo.length) return Promise.resolve();
     state.matching.add(p.name);
     var count = 0;
+    var keep = function () {
+      return store.get("p:" + p.name).then(function (now) {
+        if (!now || now.stamp !== p.stamp) throw { kind: "stale" };
+        return saveProfile(p);
+      });
+    };
     return eachLimited(todo, 4, function (e) {
       return tmdb.match(e.title, e.year).then(function (id) {
         e.tmdb = id;
         if (id == null) e.skip = true;
-        if (++count % 40 === 0) return saveProfile(p);
+        if (++count % 40 === 0) return keep();
       });
     }, function (done, total) {
       say("Matching " + p.name + "'s Letterboxd lists " + done + "/" + total);
     }).then(function () {
       state.matching.delete(p.name);
-      return saveProfile(p).then(function () { say(""); return refresh(); });
-    }, function (error) {
-      return saveProfile(p).then(function () { say(errorText(error)); });
+      return keep().then(function () { say(""); return refresh(); });
+    }).catch(function (error) {
+      state.matching.delete(p.name);
+      if (error.kind === "stale") { say(""); return; }
+      state.matching.add(p.name);
+      return keep().then(function () { say(errorText(error)); }, function () {});
     });
   }
 
@@ -749,6 +782,9 @@ export function start(area) {
     var top = state.rows.length ? state.rows[0].total : 0;
     var grid = state.filters.layout === "grid";
     el.list.classList.toggle("watch-grid", grid);
+    var had = document.activeElement;
+    var item = el.list.contains(had) && had.closest("[data-id]");
+    var keep = item && { id: item.getAttribute("data-id"), at: Array.prototype.indexOf.call(el.list.children, item), label: had.getAttribute("aria-label"), cls: String(had.className).split(" ")[0] };
     el.list.replaceChildren();
     refreshDetail(top);
     if (!rows.length) {
@@ -760,6 +796,11 @@ export function start(area) {
     page.forEach(function (row) { el.list.append(grid ? tile(row, top) : card(row, top)); });
     if (rows.length > state.shown) {
       el.list.append(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.shown += PAGE; renderList(); }, text: "Show more" }));
+    }
+    if (keep) {
+      var again = el.list.querySelector('[data-id="' + keep.id + '"]') || el.list.children[keep.at] || el.list.lastElementChild;
+      var target = again && (Array.from(again.querySelectorAll("button, a")).filter(function (n) { return keep.label && n.getAttribute("aria-label") === keep.label; })[0] || (keep.cls && again.querySelector("." + keep.cls)) || again.querySelector("button, a"));
+      if (target) target.focus({ preventScroll: true });
     }
     var missing = page.filter(function (r) { return !r.film && !r.tried; });
     missing.forEach(function (r) { r.tried = true; });
@@ -1066,7 +1107,7 @@ export function start(area) {
     renderList();
   }
 
-  var rotation = 0;
+  var rotation = 0, spins = 0;
 
   var SPIN = [["top", "Top picks"], ["watchlist", "Watchlist"], ["random", "Random"]];
 
@@ -1181,21 +1222,26 @@ export function start(area) {
         land();
         return;
       }
-      var landed = false;
+      var landed = false, mine = ++spins;
       var finish = function () {
-        if (landed) return;
+        if (landed || mine !== spins) return;
         landed = true;
         land();
       };
       svg.style.transition = "";
       svg.getBoundingClientRect();
       svg.style.transform = "rotate(" + rotation + "deg)";
-      svg.addEventListener("transitionend", finish, { once: true });
-      setTimeout(finish, 3400);
+      var done = function (e) {
+        if (e.target !== svg || e.propertyName !== "transform") return;
+        svg.removeEventListener("transitionend", done);
+        finish();
+      };
+      svg.addEventListener("transitionend", done);
+      setTimeout(function () { svg.removeEventListener("transitionend", done); finish(); }, 3400);
     }
     spin();
     again.focus();
   }
 
-  return store.get("f:").then(loadFilters, function () {}).then(refresh);
+  return migrate().then(function () { return store.get("f:"); }).then(loadFilters, function () {}).then(refresh);
 }

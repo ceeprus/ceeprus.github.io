@@ -3307,17 +3307,6 @@ a.cee-button {
   justify-content: flex-end;
 }
 
-@media (max-width: 600px) {
-  .watch-tab-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
 .watch-bar {
   display: flex;
   flex-wrap: wrap;
@@ -3757,13 +3746,6 @@ a.cee-button {
   }
 }
 
-@media (max-width: 600px) {
-  .watch-list.watch-grid {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 1rem 0.75rem;
-  }
-}
-
 .watch-trailer-box::backdrop {
   background: rgba(0, 0, 0, 0.8);
 }
@@ -3919,19 +3901,6 @@ a.cee-button {
   text-wrap: balance;
 }
 
-@media (max-width: 600px) {
-  .watch-wheel:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1rem;
-  }
-
-  .watch-dial {
-    justify-self: center;
-    width: 220px;
-    height: 220px;
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .watch-ghost:not([aria-pressed="true"]):hover {
     border-color: var(--click-hover);
@@ -3998,35 +3967,6 @@ a.cee-button {
   }
 }
 
-@media (max-width: 600px) {
-  .watch-info h3 {
-    font-size: 1.15rem;
-  }
-
-  .watch-card {
-    grid-template-columns: 42% minmax(0, 1fr);
-  }
-
-  .watch-scores {
-    grid-column: 2;
-    grid-auto-flow: column;
-    justify-content: start;
-  }
-
-  .watch-tools {
-    grid-auto-flow: column;
-    margin-top: 0;
-  }
-
-  .watch-pick {
-    margin-left: 0;
-  }
-
-  .watch select {
-    max-width: 100%;
-  }
-}
-
 .watch-ghost,
 .watch .mtg-go {
   max-width: 100%;
@@ -4044,45 +3984,6 @@ a.cee-button {
 
 .watch select {
   min-width: 0;
-}
-
-@media (max-width: 600px) {
-  .watch-scores {
-    display: flex;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-
-  .watch-score {
-    min-width: 4rem;
-  }
-
-  .watch-scores {
-    position: relative;
-  }
-
-  .watch-rate {
-    position: static;
-  }
-
-  .watch-stars {
-    top: calc(100% + 0.4rem);
-    right: auto;
-    left: 0;
-    transform: none;
-  }
-
-  .watch-stars::before {
-    display: none;
-  }
-
-  .watch-half {
-    width: 16px;
-  }
-
-  .watch-half-r svg {
-    margin-left: -16px;
-  }
 }
 
 @media (max-width: 1240px) and (min-width: 601px) {
@@ -4125,6 +4026,95 @@ a.cee-button {
 }
 
 @media (max-width: 600px) {
+  .watch-tab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .watch-list.watch-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 1rem 0.75rem;
+  }
+
+  .watch-wheel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .watch-dial {
+    justify-self: center;
+    width: 220px;
+    height: 220px;
+  }
+
+  .watch-info h3 {
+    font-size: 1.15rem;
+  }
+
+  .watch-card {
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+
+  .watch-scores {
+    grid-column: 2;
+    grid-auto-flow: column;
+    justify-content: start;
+  }
+
+  .watch-tools {
+    grid-auto-flow: column;
+    margin-top: 0;
+  }
+
+  .watch-pick {
+    margin-left: 0;
+  }
+
+  .watch select {
+    max-width: 100%;
+  }
+
+  .watch-scores {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .watch-score {
+    min-width: 4rem;
+  }
+
+  .watch-scores {
+    position: relative;
+  }
+
+  .watch-rate {
+    position: static;
+  }
+
+  .watch-stars {
+    top: calc(100% + 0.4rem);
+    right: auto;
+    left: 0;
+    transform: none;
+  }
+
+  .watch-stars::before {
+    display: none;
+  }
+
+  .watch-half {
+    width: 16px;
+  }
+
+  .watch-half-r svg {
+    margin-left: -16px;
+  }
+
   .watch-ranges {
     position: static;
   }
@@ -4142,4 +4132,9 @@ a.cee-button {
 
 .watch-wheel-side:only-child {
   grid-column: 1 / -1;
+}
+
+.watch-wheel-card .watch-score,
+.watch-detail-box .watch-score {
+  background: var(--bg);
 }
