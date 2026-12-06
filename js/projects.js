@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=31";
+  var V = "?v=79";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 
@@ -50,6 +50,17 @@
       fail: "Could not load card lookup. Check your connection.",
       load: function () { return addTag("script", { src: "/js/mtg.js" + V }); },
       start: function (area) { return MtgLookup.start(area); }
+    },
+    {
+      area: ".watch",
+      status: '[data-watch="status"]',
+      fail: "Could not load Watch Together. Check your connection.",
+      load: function () {
+        return addTag("script", { src: "/js/watch-core.js" + V })
+          .then(function () { return addTag("script", { src: "/js/watch-tmdb.js" + V }); })
+          .then(function () { return import("/js/watch.js" + V); });
+      },
+      start: function (area, module) { return module.start(area); }
     }
   ];
 
