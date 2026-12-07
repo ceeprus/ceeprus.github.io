@@ -78,6 +78,14 @@
       });
     }
 
+    function prune() {
+      return store.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return String(k).slice(0, 2) === "v:"; }).map(function (k) {
+          return store.get(k).then(function (hit) { if (!hit || now() - hit.t >= DAY) return store.del(k); });
+        }));
+      });
+    }
+
     function search(query, year) {
       var params = { query: query, include_adult: "false" };
       if (year != null) params.year = String(year);
@@ -172,7 +180,7 @@
       return genreList().then(function (list) { return list.map(function (g) { return g[1]; }); });
     }
 
-    return { match: match, related: related, details: details, search: search, topRated: topRated, genres: genres, genreList: genreList, discover: discover };
+    return { match: match, related: related, details: details, search: search, topRated: topRated, genres: genres, genreList: genreList, discover: discover, prune: prune };
   }
 
   window.WatchTmdb = { create: create };

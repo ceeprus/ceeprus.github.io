@@ -144,7 +144,7 @@ export function start(area) {
     list: area.querySelector('[data-watch="list"]')
   };
   var state = {
-    profiles: [], a: null, b: null, rows: [], browse: false, shown: PAGE, grown: new Set(), grownRows: [], genreIds: new Map(), disc: null, lenRounds: 0, hidden: new Map(), saved: new Map(), seen: new Map(), liked: new Map(), rated: new Map(), overlay: {}, dropped: new Set(), matching: new Set(), spinFrom: null, similar: null, extra: new Map(), genres: [], build: 0,
+    profiles: [], a: null, b: null, rows: [], browse: false, shown: PAGE, grown: new Set(), grownRows: [], genreIds: new Map(), disc: null, lenRounds: 0, hidden: new Map(), saved: new Map(), seen: new Map(), rated: new Map(), overlay: {}, dropped: new Set(), matching: new Set(), spinFrom: null, similar: null, extra: new Map(), genres: [], build: 0,
     filters: { genres: new Set(), noGenres: new Set(), yearMin: null, yearMax: null, minRuntime: null, maxRuntime: null, minVote: null, maxVote: null, lang: "", sort: "match", view: "all", layout: "list" }
   };
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -251,6 +251,18 @@ export function start(area) {
       return Promise.all(lists.concat(stale.map(function (k) {
         return store.get(k).then(function (v) { if (!Array.isArray(v)) return store.del(k); });
       })));
+    }).then(function () {
+      return Promise.all(["mig:", "r:", "l:", "s:", "h:", "w:"].map(function (k) { return store.get(k); })).then(function (v) {
+        if (v[0]) return;
+        var list = function (x) { return Array.isArray(x) ? x : []; };
+        var taken = new Set(list(v[4]).concat(list(v[5])).map(function (x) { return x.id; }));
+        var seen = list(v[3]).filter(function (x) { return !taken.has(x.id); });
+        var ids = new Set(seen.map(function (x) { return x.id; }));
+        list(v[1]).concat(list(v[2]).map(function (x) { return { id: x.tmdb, title: x.title, year: x.year }; })).forEach(function (x) {
+          if (x && x.id != null && !ids.has(x.id) && !taken.has(x.id)) { ids.add(x.id); seen.push({ id: x.id, title: x.title, year: x.year }); }
+        });
+        return Promise.all([store.set("s:", seen), store.del("l:"), store.set("mig:", 1)]);
+      });
     }).catch(function () {});
   }
 
@@ -384,24 +396,19 @@ export function start(area) {
     el.wheel.hidden = true;
     var a = profile(state.a), b = profile(state.b);
     var genresReady = state.genres.length ? Promise.resolve() : tmdb.genreList().then(function (list) { state.genres = list.map(function (g) { return g[1]; }); state.genreIds = new Map(list.map(function (g) { return [g[1], g[0]]; })); }, function () {});
-    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("l")), store.get(pairKey("s")), store.get(pairKey("r")), store.get(pairKey("x")), store.get("c:")]).then(function (got) {
+    return Promise.all([genresReady, store.get(pairKey("h")), store.get(pairKey("w")), store.get(pairKey("s")), store.get(pairKey("r")), store.get(pairKey("x")), store.get("c:")]).then(function (got) {
       if (token !== state.build) return;
       state.hidden = marks(got[1]);
       state.saved = marks(got[2]);
-      state.liked = new Map((got[3] || []).map(function (x) { return [x.tmdb, x]; }));
-      state.seen = marks(got[4]);
-      state.rated = marks(got[5]);
-      state.dropped = new Set(got[6] || []);
-      var unseen = Array.from(state.rated.values()).concat(Array.from(state.liked.values()).map(function (x) { return { id: x.tmdb, title: x.title, year: x.year }; })).filter(function (r) { return !state.seen.has(r.id); });
-      unseen.forEach(function (r) { state.seen.set(r.id, { id: r.id, title: r.title, year: r.year }); });
-      if (unseen.length) store.set(pairKey("s"), Array.from(state.seen.values()));
-      if (state.liked.size) { state.liked = new Map(); store.set(pairKey("l"), []); }
+      state.seen = marks(got[3]);
+      state.rated = marks(got[4]);
+      state.dropped = new Set(got[5] || []);
       overlayImports([a, b]);
-      state.browse = !a && !state.liked.size && !state.seen.size && !Array.from(state.rated.values()).some(function (r) { return r.rating >= 3.5; });
+      state.browse = !a && !state.seen.size && !Array.from(state.rated.values()).some(function (r) { return r.rating >= 3.5; });
       if (state.similar) state.browse = false;
       renderPeople();
       if (state.similar) return similarPool(token, a, b);
-      var cached = !state.rows.length && Array.isArray(got[7]) && got[7].length ? got[7] : null;
+      var cached = !state.rows.length && Array.isArray(got[6]) && got[6].length ? got[6] : null;
       if (cached) {
         cached.forEach(function (r) { r.stale = true; });
         state.rows = cached;
@@ -537,7 +544,7 @@ export function start(area) {
   }
 
   function overlayImports(people) {
-    state.overlay = { w: new Set(), l: new Set(), s: new Set(), r: new Set() };
+    state.overlay = { w: new Set(), s: new Set(), r: new Set() };
     var put = function (k, id, value) {
       var map = state[KEY_MAP[k]];
       if (map.has(id) || state.dropped.has(k + ":" + id)) return;
@@ -550,7 +557,6 @@ export function start(area) {
         var at = e.date ? Date.parse(e.date) || 0 : 0;
         var m = { id: e.tmdb, title: e.title, year: e.year, from: 1, at: at };
         if (e.watchlist && !e.watched) put("w", e.tmdb, m);
-        if (e.liked) put("l", e.tmdb, { tmdb: e.tmdb, title: e.title, year: e.year, from: 1, at: at });
         if (e.watched) put("s", e.tmdb, m);
         if (e.rating != null) put("r", e.tmdb, Object.assign({ rating: e.rating }, m));
       });
@@ -1010,7 +1016,7 @@ export function start(area) {
     var filters = Object.assign({}, f, state.browse && f.sort === "match" ? { sort: "vote" } : {}, anyLength ? { minRuntime: null, maxRuntime: null } : {});
     var rows;
     if (f.view === "all") {
-      rows = state.rows.filter(function (r) { return !state.hidden.has(r.id) && !state.seen.has(r.id) && !state.liked.has(r.id) && !state.saved.has(r.id); });
+      rows = state.rows.filter(function (r) { return !state.hidden.has(r.id) && !state.seen.has(r.id) && !state.saved.has(r.id); });
     } else {
       var byId = new Map(state.rows.map(function (r) { return [r.id, r]; }));
       var list = listMarks(f.view);
@@ -1020,7 +1026,8 @@ export function start(area) {
     var out = C.applyFilters(rows, filters);
     var pin = state.pin;
     if (!pin || pin.view !== f.view) return out;
-    var at = function (r) { var i = pin.ids.indexOf(r.id); return i < 0 ? Infinity : i; };
+    var order = new Map(pin.ids.map(function (id, i) { return [id, i]; }));
+    var at = function (r) { return order.has(r.id) ? order.get(r.id) : Infinity; };
     return out.map(function (r, i) { return [r, at(r), i]; }).sort(function (x, y) { return x[1] - y[1] || x[2] - y[2]; }).map(function (x) { return x[0]; });
   }
 
@@ -1377,7 +1384,7 @@ export function start(area) {
   }
 
   var MARK_KEY = { saved: "w", seen: "s", hidden: "h" };
-  var KEY_MAP = { w: "saved", s: "seen", h: "hidden", l: "liked", r: "rated" };
+  var KEY_MAP = { w: "saved", s: "seen", h: "hidden", r: "rated" };
   var MARK_NOTE = { saved: " added to your watchlist.", seen: " marked seen. Find it under Seen.", hidden: " hidden. Find it under Hidden." };
 
   function saveMarks(kind) { return saveList(MARK_KEY[kind]); }
@@ -1559,5 +1566,6 @@ export function start(area) {
     again.focus();
   }
 
+  tmdb.prune().catch(function () {});
   return migrate().then(function () { return store.get("f:"); }).then(loadFilters, function () {}).then(refresh);
 }
