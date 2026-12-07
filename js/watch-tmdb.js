@@ -14,8 +14,14 @@
     return isNaN(y) ? null : y;
   }
 
-  function toRelated(r) {
-    return { id: r.id, title: r.title, originalTitle: r.original_title || r.title, year: yearOf(r.release_date), vote: r.vote_average || 0, votes: r.vote_count || 0, lang: r.original_language || null };
+  var POSTER = "https://image.tmdb.org/t/p/w342";
+
+  function toRelated(r, names) {
+    return {
+      id: r.id, title: r.title, originalTitle: r.original_title || r.title, year: yearOf(r.release_date), vote: r.vote_average || 0, votes: r.vote_count || 0, lang: r.original_language || null,
+      genres: names && names.size ? (r.genre_ids || []).map(function (g) { return names.get(g); }).filter(Boolean) : undefined,
+      poster: r.poster_path ? POSTER + r.poster_path : null
+    };
   }
 
   function create(opts) {
@@ -75,7 +81,7 @@
     function search(query, year) {
       var params = { query: query, include_adult: "false" };
       if (year != null) params.year = String(year);
-      return get("/search/movie", params).then(function (body) { return (body.results || []).map(toRelated); });
+      return get("/search/movie", params).then(function (body) { return (body.results || []).map(function (r) { return toRelated(r); }); });
     }
 
     function match(title, year) {
@@ -93,7 +99,7 @@
     }
 
     function related(id) {
-      return cached("r3:" + id, 30 * DAY, function () {
+      return genreNames().then(function (names) { return cached("r4:" + id, 30 * DAY, function () {
         var paths = ["recommendations", "recommendations", "similar", "similar"];
         return Promise.all(paths.map(function (kind, i) {
           return get("/movie/" + id + "/" + kind, { page: String(i % 2 + 1) }).catch(function (error) { if (i % 2 && error.kind === "http") return {}; throw error; });
@@ -104,12 +110,12 @@
             (page.results || []).forEach(function (r) {
               if (seen.has(r.id)) return;
               seen.add(r.id);
-              out.push(Object.assign(toRelated(r), { rec: index < 2 }));
+              out.push(Object.assign(toRelated(r, names), { rec: index < 2 }));
             });
           });
           return out;
         });
-      });
+      }); });
     }
 
     function details(id) {
@@ -127,7 +133,7 @@
             overview: m.overview || "",
             director: director ? director.name : null,
             vote: m.vote_average || 0,
-            poster: m.poster_path ? "https://image.tmdb.org/t/p/w342" + m.poster_path : null,
+            poster: m.poster_path ? POSTER + m.poster_path : null,
             imdb: m.imdb_id || null,
             trailer: trailer ? trailer.key : null,
             lang: m.original_language || null
@@ -137,18 +143,36 @@
     }
 
     function topRated(page) {
-      return cached("t:" + page, DAY, function () {
-        return get("/movie/top_rated", { page: String(page) }).then(function (body) { return (body.results || []).map(toRelated); });
+      return cached("t2:" + page, DAY, function () {
+        return genreNames().then(function (names) { return get("/movie/top_rated", { page: String(page) }).then(function (body) { return (body.results || []).map(function (r) { return toRelated(r, names); }); }); });
       });
+    }
+
+    function discover(params, page) {
+      return cached("v:" + JSON.stringify(params) + ":" + page, DAY, function () {
+        return genreNames().then(function (names) {
+          return get("/discover/movie", Object.assign({ include_adult: "false", sort_by: "vote_count.desc", "vote_count.gte": "20", page: String(page) }, params)).then(function (body) {
+            return { pages: Math.min(body.total_pages || 1, 500), rows: (body.results || []).map(function (r) { return toRelated(r, names); }) };
+          });
+        });
+      });
+    }
+
+    function genreList() {
+      return cached("g:map", 30 * DAY, function () {
+        return get("/genre/movie/list").then(function (body) { return (body.genres || []).map(function (g) { return [g.id, g.name]; }); });
+      });
+    }
+
+    function genreNames() {
+      return genreList().then(function (list) { return new Map(list); }, function () { return new Map(); });
     }
 
     function genres() {
-      return cached("g:list", 30 * DAY, function () {
-        return get("/genre/movie/list").then(function (body) { return (body.genres || []).map(function (g) { return g.name; }); });
-      });
+      return genreList().then(function (list) { return list.map(function (g) { return g[1]; }); });
     }
 
-    return { match: match, related: related, details: details, search: search, topRated: topRated, genres: genres };
+    return { match: match, related: related, details: details, search: search, topRated: topRated, genres: genres, genreList: genreList, discover: discover };
   }
 
   window.WatchTmdb = { create: create };

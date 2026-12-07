@@ -2579,7 +2579,39 @@ a.cee-button {
 }
 
 .watch-picked {
-  display: contents;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.watch-picked[hidden] {
+  display: none;
+}
+
+.watch-pop.watch-lang-pop {
+  width: min(16rem, calc(100vw - 2rem));
+}
+
+.watch-lang-opts {
+  max-height: min(20rem, 50vh);
+  margin-top: 0.5rem;
+  overflow-y: auto;
+}
+.watch-flag {
+  display: inline-block;
+  width: 18px;
+  height: 13px;
+  margin-right: 0.45em;
+  border-radius: 2px;
+  object-fit: cover;
+  vertical-align: -1px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+
+.watch-pop.watch-genre-pop {
+  width: min(30rem, calc(100vw - 2rem));
 }
 
 .watch-pop-anchor {
@@ -2925,6 +2957,17 @@ a.cee-button {
   border: 0;
 }
 
+.watch-wipe-set {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.watch-wipe[data-armed] {
+  border-color: var(--action);
+  color: var(--action-hover);
+}
+
 .watch-export-sets legend {
   margin-bottom: 0.4rem;
   color: var(--muted);
@@ -3095,9 +3138,9 @@ a.cee-button {
 }
 
 .watch-track input::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--click);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--click);
   border-radius: 50%;
   background: var(--ink);
   pointer-events: auto;
@@ -3108,9 +3151,9 @@ a.cee-button {
 
 .watch-track input::-moz-range-thumb {
   box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--click);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--click);
   border-radius: 50%;
   background: var(--ink);
   pointer-events: auto;
@@ -3160,6 +3203,24 @@ a.cee-button {
 .watch-trailer svg {
   width: 20px;
   height: 20px;
+}
+
+.watch-similar-poster {
+  flex: none;
+  width: 40px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--bg);
+}
+
+.watch-similar:has(.watch-similar-poster) {
+  padding-left: 0.4rem;
+}
+
+.watch-similar-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .watch-similar {
@@ -3421,7 +3482,7 @@ a.cee-button {
 }
 
 .watch-score {
-  padding: 0.4rem 0.5rem;
+  padding: 0.3rem 0.45rem;
   border-radius: 8px;
   background: var(--surface);
 }
@@ -3432,13 +3493,13 @@ a.cee-button {
 
 .watch-scores strong {
   display: block;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
 }
 
 .watch-scores span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
 }
 
 .watch-plot {
@@ -3713,27 +3774,45 @@ a.cee-button {
   transition: opacity 0.15s ease;
 }
 
+.watch-tile {
+  container-type: inline-size;
+}
+
 .watch-tile-tools .watch-icon {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: clamp(28px, 21cqi, 40px);
+  min-height: clamp(28px, 21cqi, 40px);
   padding: 0;
   border-color: transparent;
   background: rgba(18, 18, 18, 0.85);
 }
 
 .watch-tile-tools .watch-icon svg {
-  width: 18px;
-  height: 18px;
+  width: clamp(14px, 11cqi, 18px);
+  height: clamp(14px, 11cqi, 18px);
 }
 
-.watch-tile-tools .watch-stars {
-  right: calc(100% + 0.4rem);
-  left: auto;
+.watch-tile-tools .watch-rate .watch-stars {
+  display: none;
 }
 
-.watch-tile-tools .watch-stars::before {
-  right: auto;
-  left: 100%;
+@media (hover: none) {
+  .watch-tile-tools {
+    display: none;
+  }
+}
+
+@media (min-width: 601px) {
+  .watch-detail-box .watch-stars,
+  .watch-wheel-card .watch-stars {
+    right: calc(100% + 0.5rem);
+    left: auto;
+  }
+
+  .watch-detail-box .watch-stars::before,
+  .watch-wheel-card .watch-stars::before {
+    right: auto;
+    left: 100%;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3977,6 +4056,10 @@ a.cee-button {
   flex-wrap: wrap;
 }
 
+.watch .project-top:has([aria-expanded="true"]) {
+  z-index: 7;
+}
+
 .watch-people > *,
 .watch-row > * {
   min-width: 0;
@@ -4085,7 +4168,7 @@ a.cee-button {
   }
 
   .watch-score {
-    min-width: 4rem;
+    min-width: 3.4rem;
   }
 
   .watch-scores {
@@ -4124,10 +4207,6 @@ a.cee-button {
     flex-wrap: wrap;
     flex-basis: 100%;
   }
-
-  .watch-tile-tools .watch-rate .watch-stars {
-    display: none;
-  }
 }
 
 .watch-wheel-side:only-child {
@@ -4143,25 +4222,26 @@ a.cee-button {
   width: min(24rem, calc(100vw - 2rem));
 }
 
-.watch-find-results {
-  display: grid;
-  gap: 0.15rem;
-  max-height: 20rem;
-  margin-top: 0.5rem;
-  overflow-y: auto;
+.watch-anilist-pop {
+  width: min(20rem, calc(100vw - 2rem));
 }
 
-.watch-find-results:empty {
-  display: none;
+.watch-anilist-pop .watch-meta {
+  margin: 0 0 0.5rem;
 }
 
-.watch-find-results .watch-opt {
-  min-height: 40px;
-  text-align: left;
+.watch-anilist-form {
+  display: flex;
+  gap: 0.5rem;
 }
 
-.watch-find-results .watch-meta {
-  margin: 0.25rem 0.5rem;
+.watch-anilist-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.watch-search-head {
+  grid-column: 1 / -1;
 }
 
 .watch-bar > .watch-pop-anchor {
