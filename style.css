@@ -2169,6 +2169,8 @@ a.cee-button {
 
 .mtg-entry {
   padding: 0.65rem 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 5rem;
 }
 
 .mtg-entry + .mtg-entry {
