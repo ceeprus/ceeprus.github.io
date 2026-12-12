@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=129";
+  var V = "?v=130";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 
@@ -71,11 +71,17 @@
     }
   ];
 
+  var full = document.querySelector("link[data-full]");
+  var styled = !full || full.sheet ? Promise.resolve() : new Promise(function (resolve) {
+    full.addEventListener("load", resolve);
+    full.addEventListener("error", resolve);
+  });
+
   tools.forEach(function (tool) {
     var area = main.querySelector(tool.area);
     if (!area) return;
-    tool.load()
-      .then(function (loaded) { return tool.start(area, loaded); })
+    Promise.all([tool.load(), styled])
+      .then(function (done) { return tool.start(area, done[0]); })
       .catch(function () {
         area.querySelector(tool.status).textContent = tool.fail;
       });
