@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Bingo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e1e1e" />
+  <link rel="stylesheet" href="/style.css?v=128" />
+  <script src="/js/projects.js?v=128" defer></script>
+  <link rel="icon" type="image/png" href="/img/favicon-white.png" />
+</head>
+
+<body>
+  <header class="bar ceeNoSelect">
+    <nav aria-label="Main">
+      <a href="/index.html">Home</a>
+      <a href="/site/about.html">About</a>
+      <a href="????????????">404</a>
+      <a href="/site/fun.html">Okayu</a>
+      <a href="/site/projects.html" aria-current="page">Projects</a>
+      <a href="/site/cevap.html" tabindex="-1" aria-hidden="true"> </a>
+    </nav>
+    <h1 class="sr-only">Bingo</h1>
+  </header>
+
+  <main class="page">
+    <div class="bingo" data-mode="edit">
+      <div class="project-top">
+        <a class="reset project-back" href="/site/projects.html">Back</a>
+        <div class="mtg-chips" role="group" aria-label="Mode">
+          <button type="button" data-mode-pick="edit" aria-pressed="true">Edit</button>
+          <button type="button" data-mode-pick="play" aria-pressed="false">Play</button>
+        </div>
+      </div>
+      <p class="bingo-status" data-bingo="status" role="status" aria-live="polite">Loading…</p>
+      <div class="bingo-row bingo-mine" data-bingo="mine" hidden>
+        <button type="button" class="bingo-btn" data-act="mine">Back to my card</button>
+        <button type="button" class="bingo-btn" data-act="keep">Keep this one</button>
+      </div>
+      <section class="bingo-card" aria-label="Card">
+        <label class="sr-only" for="BingoTitle">Card title</label>
+        <input id="BingoTitle" class="bingo-title" data-bingo="title" maxlength="80" placeholder="Card title" autocomplete="off" spellcheck="false">
+        <div class="bingo-grid" data-bingo="grid" aria-label="Bingo card"></div>
+      </section>
+      <section class="bingo-edit" aria-label="Card settings">
+        <div class="bingo-row">
+          <div class="mtg-chips" role="group" aria-label="Size">
+            <button type="button" data-size="3" aria-pressed="false">3×3</button>
+            <button type="button" data-size="4" aria-pressed="false">4×4</button>
+            <button type="button" data-size="5" aria-pressed="true">5×5</button>
+          </div>
+          <div class="mtg-chips" role="group" aria-label="Options">
+            <button type="button" data-toggle="free" aria-pressed="true">Free center</button>
+            <button type="button" data-toggle="same" aria-pressed="false">Same text size</button>
+          </div>
+        </div>
+        <div class="bingo-row">
+          <button type="button" class="mtg-go" data-act="shuffle">Shuffle</button>
+          <button type="button" class="bingo-btn" data-act="share">Copy link</button>
+          <button type="button" class="bingo-btn" data-act="image">Save image</button>
+          <button type="button" class="bingo-btn" data-act="clear">Clear card</button>
+        </div>
+        <div class="bingo-row">
+          <button type="button" class="bingo-btn" data-act="pick-image">Add picture</button>
+          <button type="button" class="bingo-btn" data-act="drop-image" hidden>Remove picture</button>
+          <input type="file" accept="image/*" data-bingo="file" hidden>
+        </div>
+        <details class="mtg-fold bingo-colors">
+          <summary><h3>Colours</h3></summary>
+          <div data-bingo="colors"></div>
+          <button type="button" class="bingo-btn" data-act="reset-colors">Reset colours</button>
+        </details>
+        <label class="bingo-label" for="BingoExtra">More items, one per line. Shuffle mixes them into the card.</label>
+        <textarea id="BingoExtra" class="bingo-extra" data-bingo="extra" rows="6" spellcheck="false"></textarea>
+        <p class="bingo-hint">Click a square to type in it. Enter goes to the next square, Shift+Enter adds a line. Paste or drop a picture onto a square, or click a square and press Add picture.</p>
+      </section>
+      <section class="bingo-play" aria-label="Play" hidden>
+        <div class="bingo-row">
+          <button type="button" class="mtg-go" data-act="shuffle">New card</button>
+          <button type="button" class="bingo-btn" data-act="unmark">Clear marks</button>
+          <button type="button" class="bingo-btn" data-act="image">Save image</button>
+        </div>
+        <p class="bingo-hint">Tap a square to mark it.</p>
+      </section>
+      <noscript><p>Bingo needs JavaScript.</p></noscript>
+    </div>
+  </main>
+</body>
+
+</html>

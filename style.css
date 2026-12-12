@@ -4255,3 +4255,301 @@ a.cee-button {
     transform-origin: top left;
   }
 }
+
+.bingo {
+  --surface: #282828;
+  --line: #4a4a4a;
+  --muted: #aaa;
+  --cell-bg: #282828;
+  --cell-ink: #fff;
+  --cell-line: #4a4a4a;
+  --mark: #bb6bd9;
+  --mark-ink: #121212;
+  max-width: 640px;
+  margin-inline: auto;
+  text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bingo input,
+.bingo textarea,
+.bingo-text[contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.bingo .mtg-chips {
+  flex-wrap: wrap;
+  margin-inline: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.bingo-status {
+  min-height: 1.5em;
+  margin: 0.25rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.bingo-title {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: 700 1.4rem/1.3 var(--font);
+  text-align: center;
+  transition: border-color 0.15s ease;
+}
+
+.bingo-title::placeholder {
+  color: var(--muted);
+}
+
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 2px;
+  border: 2px solid var(--cell-line);
+  border-radius: 12px;
+  background: var(--cell-line);
+  overflow: hidden;
+}
+
+.bingo-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0.3rem;
+  background: var(--cell-bg);
+  color: var(--cell-ink);
+  overflow: hidden;
+  text-align: center;
+  cursor: text;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bingo-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 1.15em;
+  line-height: 1.15;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  outline: none;
+}
+
+.bingo-text.bingo-squeeze {
+  overflow-wrap: anywhere;
+}
+
+.bingo[data-mode="edit"] .bingo-free .bingo-text {
+  opacity: 0.6;
+}
+
+.bingo-cell img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.bingo-has-img {
+  align-items: flex-end;
+}
+
+.bingo-has-img .bingo-text:not(:empty),
+.bingo-has-img .bingo-text:focus {
+  padding: 0.1em 0.2em;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+
+.bingo-marked.bingo-has-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--mark);
+  opacity: 0.55;
+}
+
+.bingo[data-mode="edit"] .bingo-picked {
+  outline: 2px solid var(--click);
+  outline-offset: -2px;
+}
+
+.bingo-colors {
+  margin-top: 1rem;
+}
+
+.bingo-colors .bingo-label:first-child {
+  margin-top: 0;
+}
+
+.bingo-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.bingo-swatch {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bingo-swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px #121212;
+}
+
+.bingo-swatch:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.bingo[data-mode="play"] .bingo-cell {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bingo[data-mode="play"] .bingo-free {
+  cursor: default;
+}
+
+.bingo-cell.bingo-marked {
+  background: var(--mark);
+  color: var(--mark-ink);
+  font-weight: 700;
+}
+
+.bingo-cell.bingo-line {
+  z-index: 1;
+  outline: 3px solid var(--cell-ink);
+  outline-offset: -3px;
+}
+
+.bingo[data-mode="edit"] .bingo-cell:focus-within,
+.bingo-cell:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.bingo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.bingo-row[hidden] {
+  display: none;
+}
+
+.bingo-mine {
+  margin: 0 0 0.75rem;
+}
+
+.bingo-btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease;
+}
+
+.bingo-undo {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.bingo-link {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.bingo-label {
+  display: block;
+  margin: 1.25rem 0 0.4rem;
+}
+
+.bingo-extra {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.bingo-hint {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.bingo-title:focus-visible,
+.bingo-extra:focus-visible,
+.bingo-btn:focus-visible,
+.bingo-link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bingo-title:hover,
+  .bingo-btn:hover,
+  .bingo-swatch:hover {
+    border-color: var(--click-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bingo-btn {
+    transition: border-color 0.15s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bingo-btn:active {
+    transform: scale(0.97);
+  }
+}

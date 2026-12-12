@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=126";
+  var V = "?v=128";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 
@@ -60,6 +60,13 @@
           .then(function () { return addTag("script", { src: "/js/watch-tmdb.js" + V }); })
           .then(function () { return import("/js/watch.js" + V); });
       },
+      start: function (area, module) { return module.start(area); }
+    },
+    {
+      area: ".bingo",
+      status: '[data-bingo="status"]',
+      fail: "Could not load Bingo. Check your connection.",
+      load: function () { return import("/js/bingo.js" + V); },
       start: function (area, module) { return module.start(area); }
     }
   ];
