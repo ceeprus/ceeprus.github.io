@@ -818,21 +818,25 @@ export function start(area) {
   var hash = location.hash;
   var opened = /^#c=/.test(hash);
   var broken = false;
+  var full = false;
   if (opened) {
-    history.replaceState(null, "", location.pathname);
     try {
       var shared = normalize(decode(hash.slice(3)));
       shared.mode = "play";
       if (pool(st).length && !backup()) {
         try {
           localStorage.setItem(BACKUP, JSON.stringify(st));
-        } catch (error) {}
+        } catch (error) {
+          full = true;
+        }
       }
-      st = shared;
+      if (full) opened = false;
+      else st = shared;
     } catch (error) {
       opened = false;
       broken = true;
     }
+    if (!full) history.replaceState(null, "", location.pathname);
   }
 
   addEventListener("hashchange", function () {
@@ -852,6 +856,8 @@ export function start(area) {
   if (opened) {
     save();
     say("Opened a shared card. New card shuffles your own copy." + (backup() ? " Your own card is saved until you pick Keep this one." : ""));
+  } else if (full) {
+    say("No room to keep your own card, so the shared card was not opened. Remove some pictures and reload.");
   } else if (broken) {
     say("That link is broken. Ask for a new one.");
   } else if (st.mode === "edit") {

@@ -17,7 +17,7 @@ function idbStore(dbName) {
         var tx = db.transaction("kv", mode);
         var req = work(tx.objectStore("kv"));
         tx.oncomplete = function () { resolve(req && req.result); };
-        tx.onerror = function () { reject(tx.error); };
+        tx.onerror = tx.onabort = function () { reject(tx.error); };
       });
     });
   }
