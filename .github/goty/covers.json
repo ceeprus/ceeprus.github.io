@@ -1,0 +1,2702 @@
+{
+ "007 First Light": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2b/007_First_Light_%282026%29_cover.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Control Resonant": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a1/Control_Resonant_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Grand Theft Auto VI": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/46/Grand_Theft_Auto_VI.png",
+  "w": 300,
+  "h": 376
+ },
+ "Phantom Blade Zero": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/41/Phantom_Blade_Zero_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Resident Evil Requiem": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/15/Resident_Evil_Requiem_Cover_Art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "The Legend of Zelda: Ocarina of Time (2026 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7a/OcarinaofTime2026.jpeg",
+  "w": 300,
+  "h": 300
+ },
+ "Clair Obscur: Expedition 33": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5a/Clair_Obscur%2C_Expedition_33_Cover_1.webp",
+  "w": 300,
+  "h": 404
+ },
+ "Hollow Knight: Silksong": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Silksong.jpg",
+  "w": 300,
+  "h": 360
+ },
+ "Kingdom Come: Deliverance II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/32/Kingdom_Come_Deliverance_II.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Donkey Kong Bananza": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/01/Donkey_Kong_Bananza_updated_box_art.png",
+  "w": 300,
+  "h": 426
+ },
+ "Hades II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0c/Hades_2_cover_art.jpeg",
+  "w": 300,
+  "h": 401
+ },
+ "Death Stranding 2: On the Beach": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e0/Death_Stranding_2_Icon.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Astro Bot": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a9/Astro_Bot_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Elden Ring: Shadow of the Erdtree": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/de/Elden-Ring-Shadow-of-the-Erdtree-cover-art.jpg",
+  "w": 300,
+  "h": 380
+ },
+ "Balatro": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2379780/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Black Myth: Wukong": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a6/Black_Myth_Wukong_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Final Fantasy VII Rebirth": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/75/Boxart_for_Final_Fantasy_VII_Rebirth.png",
+  "w": 300,
+  "h": 401
+ },
+ "Metaphor: ReFantazio": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Metaphor_Refantazio_Cover_Art.png",
+  "w": 300,
+  "h": 450
+ },
+ "Baldur's Gate 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/12/Baldur%27s_Gate_3_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Resident Evil 4 (2023 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/df/Resident_Evil_4_remake_cover_art.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "Alan Wake 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ed/Alan_Wake_2_box_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Super Mario Bros. Wonder": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png",
+  "w": 300,
+  "h": 298
+ },
+ "Marvel's Spider-Man 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0f/SpiderMan2PS5BoxArt.jpeg",
+  "w": 300,
+  "h": 360
+ },
+ "The Legend of Zelda: Tears of the Kingdom": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg",
+  "w": 300,
+  "h": 416
+ },
+ "Elden Ring": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b9/Elden_Ring_Box_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Xenoblade Chronicles 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/76/Xenoblade_3.png",
+  "w": 300,
+  "h": 300
+ },
+ "A Plague Tale: Requiem": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/ae/A_Plague_Tale_Requiem_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Horizon Forbidden West": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Horizon_Forbidden_West_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "God of War Ragnarök": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ee/God_of_War_Ragnar%C3%B6k_cover.jpg",
+  "w": 300,
+  "h": 368
+ },
+ "Stray (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f1/Stray_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "It Takes Two (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/aa/It_Takes_Two_cover_art.png",
+  "w": 300,
+  "h": 381
+ },
+ "Metroid Dread": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Metroid_Dread_Banner.png",
+  "w": 300,
+  "h": 416
+ },
+ "Deathloop": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cb/Deathloop_cover_art.jpg",
+  "w": 300,
+  "h": 368
+ },
+ "Ratchet & Clank: Rift Apart": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Ratchet_%26_Clank_-_Rift_Apart.png",
+  "w": 300,
+  "h": 385
+ },
+ "Resident Evil Village": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2c/Resident_Evil_Village.png",
+  "w": 300,
+  "h": 450
+ },
+ "Psychonauts 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/23/Psychonauts_2_cover.png",
+  "w": 300,
+  "h": 300
+ },
+ "The Last of Us Part II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4f/TLOU_P2_Box_Art_2.png",
+  "w": 300,
+  "h": 401
+ },
+ "Hades (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cc/Hades_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Doom Eternal": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9d/Cover_Art_of_Doom_Eternal.png",
+  "w": 300,
+  "h": 401
+ },
+ "Final Fantasy VII Remake": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/ce/FFVIIRemake.png",
+  "w": 300,
+  "h": 428
+ },
+ "Ghost of Tsushima": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b6/Ghost_of_Tsushima.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Animal Crossing: New Horizons": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Animal_Crossing_New_Horizons.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Sekiro: Shadows Die Twice": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6e/Sekiro_art.jpg",
+  "w": 300,
+  "h": 375
+ },
+ "Super Smash Bros. Ultimate": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/50/Super_Smash_Bros._Ultimate.jpg",
+  "w": 300,
+  "h": 463
+ },
+ "The Outer Worlds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e7/The_Outer_Worlds_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Resident Evil 2 (2019 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Resident_Evil_2_Remake.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Control (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e5/Control_game_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Death Stranding": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/22/Death_Stranding.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "God of War (2018 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a7/God_of_War_4_cover.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Celeste (video game)": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Celeste_box_art_full.png/330px-Celeste_box_art_full.png",
+  "w": 300,
+  "h": 481
+ },
+ "Spider-Man (2018 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e1/Spider-Man_PS4_cover.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Red Dead Redemption 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/44/Red_Dead_Redemption_II.jpg",
+  "w": 300,
+  "h": 370
+ },
+ "Assassin's Creed Odyssey": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/99/ACOdysseyCoverArt.png",
+  "w": 300,
+  "h": 392
+ },
+ "Monster Hunter: World": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1b/Monster_Hunter_World_cover_art.jpg",
+  "w": 300,
+  "h": 348
+ },
+ "The Legend of Zelda: Breath of the Wild": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c6/The_Legend_of_Zelda_Breath_of_the_Wild.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "PUBG: Battlegrounds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/Pubgbattlegrounds.png",
+  "w": 300,
+  "h": 450
+ },
+ "Super Mario Odyssey": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8d/Super_Mario_Odyssey.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Persona 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b0/Persona_5_cover_art.jpg",
+  "w": 300,
+  "h": 425
+ },
+ "Horizon Zero Dawn": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3e/Horizon_Zero_Dawn_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Titanfall 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/13/Titanfall_2.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Doom (2016 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/28/Doom_Cover.jpg",
+  "w": 300,
+  "h": 427
+ },
+ "Inside (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/50/INSIDE_Xbox_One_cover_art.png",
+  "w": 300,
+  "h": 358
+ },
+ "Uncharted 4: A Thief's End": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1a/Uncharted_4_box_artwork.jpg",
+  "w": 300,
+  "h": 394
+ },
+ "The Witcher 3: Wild Hunt": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/The_Witcher_3_-_Standard_Edition_Unboxing_%28Official_Trailer%29_cover.jpg/330px-The_Witcher_3_-_Standard_Edition_Unboxing_%28Official_Trailer%29_cover.jpg",
+  "w": 300,
+  "h": 409
+ },
+ "Fallout 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/70/Fallout_4_cover_art.jpg",
+  "w": 300,
+  "h": 368
+ },
+ "Metal Gear Solid V: The Phantom Pain": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8f/Metal_Gear_Solid_V_The_Phantom_Pain_cover.png",
+  "w": 300,
+  "h": 401
+ },
+ "Super Mario Maker": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/da/Super_Mario_Maker_Artwork.jpg",
+  "w": 300,
+  "h": 425
+ },
+ "Bloodborne": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/68/Bloodborne_Cover_Wallpaper.jpg",
+  "w": 300,
+  "h": 359
+ },
+ "Dragon Age: Inquisition": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/ce/Dragon_Age_Inquisition_BoxArt.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Bayonetta 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b1/Bayonetta_2_box_artwork.png",
+  "w": 300,
+  "h": 423
+ },
+ "Hearthstone": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f2/Hearthstone_2016_logo.png/330px-Hearthstone_2016_logo.png",
+  "w": 300,
+  "h": 139
+ },
+ "Dark Souls II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ed/Dark_Souls_II_cover.jpg",
+  "w": 300,
+  "h": 432
+ },
+ "Middle-earth: Shadow of Mordor": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/01/Shadow_of_Mordor_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Overwatch (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/51/Overwatch_cover_art.jpg",
+  "w": 300,
+  "h": 428
+ },
+ "12 Minutes": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d0/Twelve_minutes_cover.png",
+  "w": 300,
+  "h": 445
+ },
+ "13 Sentinels: Aegis Rim": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3f/13_Sentinels_Aegis_Rim_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "A Plague Tale: Innocence": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1d/A_Plague_Tale_cover_art.jpg",
+  "w": 300,
+  "h": 358
+ },
+ "A Way Out (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/83/A_Way_Out_Logo.jpg",
+  "w": 300,
+  "h": 420
+ },
+ "Absolum": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/02/Absolum_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Abzû": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/73/Abzu.jpg",
+  "w": 300,
+  "h": 430
+ },
+ "Ace Combat 8: Wings of Theve": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bd/Ace_Combat_8_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Alien: Isolation": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6e/Alien_Isolation.jpg",
+  "w": 300,
+  "h": 346
+ },
+ "Animal Well": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/65/Animal_Well_Cover_Art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Axiom Verge": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/332200/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Baba Is You": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/28/Baba_is_you_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Ball x Pit": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5c/Ball_x_Pit_cover.jpg",
+  "w": 300,
+  "h": 451
+ },
+ "Batman: Arkham Knight": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6c/Batman_Arkham_Knight_Cover_Art.jpg",
+  "w": 300,
+  "h": 384
+ },
+ "Battlefield 1": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fc/Battlefield_1_cover_art.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "Battlefield 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/87/Battlefield_6_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Big Walk": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2d/Big_Walk_cover_art.jpeg",
+  "w": 300,
+  "h": 359
+ },
+ "Blue Prince": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d4/Blue_Prince_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Broken Age": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3f/Broken_Age_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Cadence of Hyrule": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b1/Cadence_of_Hyrule.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Cairn (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3d/Cairn_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Call of Duty: Advanced Warfare": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3b/Advanced_Warfare.jpg",
+  "w": 300,
+  "h": 409
+ },
+ "Call of Duty: Black Ops 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1c/Call_of_Duty_Black_Ops_4_official_box_art.jpg",
+  "w": 300,
+  "h": 367
+ },
+ "Call of Duty: Black Ops 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c9/Call_of_Duty_Black_Ops_6_Key_Art.png",
+  "w": 300,
+  "h": 368
+ },
+ "Call of Duty: Modern Warfare (2019 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Call_of_Duty_Modern_Warfare_%282019%29_cover.jpg",
+  "w": 300,
+  "h": 374
+ },
+ "Call of Duty: Modern Warfare II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4a/Call_of_Duty_Modern_Warfare_II_Key_Art.jpg",
+  "w": 300,
+  "h": 376
+ },
+ "Carrion (video game)": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/953490/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Child of Light": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8c/Child_of_Light_art.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Cocoon (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Cocoon_Cover_Art.png",
+  "w": 300,
+  "h": 450
+ },
+ "Cult of the Lamb": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d4/Cult_of_the_Lamb_Key_Art.png",
+  "w": 300,
+  "h": 300
+ },
+ "Cuphead": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/eb/Cuphead_%28artwork%29.png",
+  "w": 300,
+  "h": 358
+ },
+ "Cyberpunk 2077": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg",
+  "w": 300,
+  "h": 353
+ },
+ "Cyberpunk 2077: Phantom Liberty": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/de/Cyberpunk_2077_Phantom_Liberty_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Dave the Diver": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1868140/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Dead Cells": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Dead_cells_cover_art.png",
+  "w": 300,
+  "h": 358
+ },
+ "Dead Space (2023 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/36/Dead_Space_2022_Teaser_Art.jpg",
+  "w": 300,
+  "h": 376
+ },
+ "Death's Door (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b5/Death%27s_Door_cover.webp",
+  "w": 300,
+  "h": 300
+ },
+ "Denshattack!": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Denshattack%21_cover_art.jpg",
+  "w": 300,
+  "h": 360
+ },
+ "Destiny (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/06/Destiny_XBO.jpg",
+  "w": 300,
+  "h": 358
+ },
+ "Destiny 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Destiny_2_%28artwork%29.jpg",
+  "w": 300,
+  "h": 354
+ },
+ "Detroit: Become Human": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ee/Detroit_Become_Human.jpg",
+  "w": 300,
+  "h": 350
+ },
+ "Devil May Cry 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cb/Devil_May_Cry_5.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Disco Elysium": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0d/Disco_Elysium_Poster.jpeg",
+  "w": 300,
+  "h": 447
+ },
+ "Dredge (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/15/Dredge_Cover_Art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Elden Ring Shadow of the Erdtree": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/de/Elden-Ring-Shadow-of-the-Erdtree-cover-art.jpg",
+  "w": 300,
+  "h": 380
+ },
+ "Far Cry 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/35/Far_cry_6_cover.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Final Fantasy XVI": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/00/Final_Fantasy_XVI_cover_art.png",
+  "w": 300,
+  "h": 330
+ },
+ "Firewatch": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a5/Firewatch_cover.jpg",
+  "w": 300,
+  "h": 348
+ },
+ "Forza Horizon 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/87/Forza_Horizon_4_cover.jpg",
+  "w": 300,
+  "h": 382
+ },
+ "Forza Horizon 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/86/Forza_Horizon_5_cover_art.jpg",
+  "w": 300,
+  "h": 383
+ },
+ "Gears 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e4/Gears_5_cover_art.png",
+  "w": 300,
+  "h": 357
+ },
+ "Ghost of Yōtei": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/18/Ghost_of_Y%C5%8Dtei_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Gran Turismo 7": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/14/Gran_Turismo_7_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Gris": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/GrisCoverImage.jpg",
+  "w": 300,
+  "h": 399
+ },
+ "Half-Life: Alyx": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/49/Half-Life_Alyx_Cover_Art.jpg",
+  "w": 300,
+  "h": 428
+ },
+ "Halo 5: Guardians": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/68/Halo_Guardians.png",
+  "w": 300,
+  "h": 382
+ },
+ "Hellblade: Senua's Sacrifice": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d4/Hellblade_-_Senua%27s_Sacrifice.jpg",
+  "w": 300,
+  "h": 418
+ },
+ "Her Story (video game)": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/368370/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Hi-Fi Rush": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fc/Hi-Fi_Rush_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Hyper Light Drifter": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/HyperLightDrifterBoxArt.png",
+  "w": 300,
+  "h": 374
+ },
+ "Immortality (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d4/Immortality_%28video_game%29_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Indiana Jones and the Great Circle": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8d/Indiana_Jones_and_the_Great_Circle-box_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Inscryption": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1092790/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Into the Breach": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/590380/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Katana Zero": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/da/Katana_Zero_cover.png",
+  "w": 300,
+  "h": 300
+ },
+ "Kena: Bridge of Spirits": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/65/Kena_Bridge_of_Spirits_key_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Kingdom Hearts III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5c/Kingdom_Hearts_III_box_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Lies of P": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/de/Lies_of_p_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Life Is Strange (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0d/Life_Is_Strange_cover_art.png",
+  "w": 300,
+  "h": 450
+ },
+ "Life Is Strange 2: Episode 1": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fa/Life_Is_Strange_2_cover.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Life Is Strange: Double Exposure": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0a/Life_Is_Strange_Double_Exposure.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Life Is Strange: True Colors": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e4/Life_Is_Strange_-_True_Colors.png",
+  "w": 300,
+  "h": 334
+ },
+ "Like a Dragon: Infinite Wealth": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0f/Like_a_Dragon_Infinite_Wealth_Cover_Art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Loop Hero": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1282730/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Lorelei and the Laser Eyes": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/74/Lorelei_and_the_Laser_Eyes_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Mafia III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/Mafia_III_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Marvel's Guardians of the Galaxy": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/22/Guardians_of_the_Galaxy_game_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Marvel's Spider-Man (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e1/Spider-Man_PS4_cover.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Marvel's Wolverine": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3d/Marvel%27s_Wolverine_cover_art.jpg",
+  "w": 300,
+  "h": 366
+ },
+ "Metal: Hellsinger": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4b/Metal_Hellsinger_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Mewgenics": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a5/Mewgenics_Poster.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Mina the Hollower": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/Mina_the_Hollower_cover_art.png",
+  "w": 300,
+  "h": 300
+ },
+ "Mixtape (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1c/Mixtape_video_game_poster.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "Monument Valley (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1a/Monument_Valley_icon_unrounded.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Mouse: P.I. for Hire": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/44/Mouse_P.I._for_Hire_Video_Game_Banner.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Neon White": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/ce/Neon_White_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Neva (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/72/Neva_cover_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Ni no Kuni II: Revenant Kingdom": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/27/Ni_no_Kuni_II_Revenant_Kingdom_cover_art.jpg",
+  "w": 300,
+  "h": 378
+ },
+ "Nier Replicant ver 1.22474487139": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/56/Nier_%28game_box_art%29.jpg",
+  "w": 300,
+  "h": 369
+ },
+ "Nier: Automata": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/21/Nier_Automata_cover_art.jpg",
+  "w": 300,
+  "h": 359
+ },
+ "Night in the Woods": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/481510/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Octopath Traveler": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/34/Octopath_Traveler.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Ori and the Blind Forest": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b2/Ori_and_the_Blind_Forest_Logo.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Ori and the Will of the Wisps": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/94/Ori_and_the_Will_of_the_Wisps.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Outer Wilds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f6/Outer_Wilds_Steam_artwork.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Overwatch (2016 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/51/Overwatch_cover_art.jpg",
+  "w": 300,
+  "h": 428
+ },
+ "PlayerUnknown's Battlegrounds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/Pubgbattlegrounds.png",
+  "w": 300,
+  "h": 450
+ },
+ "Pragmata": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Pragmata_cover.jpg/330px-Pragmata_cover.jpg",
+  "w": 300,
+  "h": 439
+ },
+ "Pyre (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/ad/Pyre_cover_art.jpg",
+  "w": 300,
+  "h": 405
+ },
+ "Resident Evil 3 (2020 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/dc/Resident_Evil_3.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Resident Evil 7: Biohazard": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Resident_Evil_7_cover_art.jpg",
+  "w": 300,
+  "h": 444
+ },
+ "Return of the Obra Dinn": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d6/Return_of_the_Obra_Dinn_logo-title.jpg",
+  "w": 300,
+  "h": 356
+ },
+ "Returnal": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/91/Returnal_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Rez Infinite": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/71/RezBoxArt.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Rise of the Tomb Raider": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/29/Rise_of_the_Tomb_Raider.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Rocket League": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Rocket_League_coverart.jpg/330px-Rocket_League_coverart.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Saros (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/95/Saros_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Sayonara Wild Hearts": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/ca/Sayonara_wild_hearts_cover.png",
+  "w": 300,
+  "h": 300
+ },
+ "Scorn (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e9/Scorn_game_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Sea of Stars": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0e/Sea_of_Stars_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Senua's Saga: Hellblade II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ed/Senua%27s_Saga_Hellblade_II_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Shovel Knight": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c8/Shovel_knight_cover.jpg",
+  "w": 300,
+  "h": 438
+ },
+ "Sifu (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e3/Sifu_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Silent Hill 2 (2024 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c1/Silent_Hill_2_remake_cover.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Silent Hill f": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7b/Silent_Hill_f_cover_art.png",
+  "w": 300,
+  "h": 450
+ },
+ "South Park: The Stick of Truth": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f3/SouthParkTheStickOfTruth.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Spelunky 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5b/Spelunky_2_logo.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Spider-Man: Miles Morales": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Spider-Man_Miles_Morales.jpeg",
+  "w": 300,
+  "h": 360
+ },
+ "Spiritfarer": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/13/Spiritfarer_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Split Fiction": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/40/Split_Fiction_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Star Wars Jedi: Survivor": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/43/Star_Wars_Jedi_Survivor.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Star Wars Outlaws": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/60/Star_Wars_Outlaws_2023.jpeg",
+  "w": 300,
+  "h": 373
+ },
+ "Star Wars: Galactic Racer": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/14/Star_Wars_Galactic_Racer_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Stardew Valley": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Logo_of_Stardew_Valley.png",
+  "w": 300,
+  "h": 450
+ },
+ "Stellar Blade": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/63/Stellar_Blade_Pre_Order_Box.png",
+  "w": 300,
+  "h": 300
+ },
+ "Sunset Overdrive": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/46/Sunset_Overdrive_cover.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Tales from the Borderlands": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/71/Tales_from_the_Borderlands_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "The Artful Escape": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f9/Artful_Escape_Header.png",
+  "w": 300,
+  "h": 450
+ },
+ "The Blood of Dawnwalker": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8c/The_Blood_of_Dawnwalker_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "The Legend of Zelda: Link's Awakening (2019 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/74/The_Legend_of_Zelda_Link%27s_Awakening_%282019_video_game%29.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "The Messenger (2018 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/The_Messenger_promo_art.png",
+  "w": 300,
+  "h": 300
+ },
+ "The Vanishing of Ethan Carter": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/98/The_Vanishing_of_Ethan_Carter.jpg",
+  "w": 300,
+  "h": 413
+ },
+ "The Walking Dead: Season Two": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/09/The_walking_dead_video_game_season_two_promo.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "The Witness (2016 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f4/The_Witness_cover.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "The Wolf Among Us": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/96/The_Wolf_Among_Us_cover_art.jpg",
+  "w": 300,
+  "h": 311
+ },
+ "Thumper (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e5/Thumper_%28video_game%29.jpg",
+  "w": 300,
+  "h": 374
+ },
+ "Transistor (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/41/Transistor_art.jpg",
+  "w": 300,
+  "h": 413
+ },
+ "Tunic (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/85/Tunic_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "UFO 50": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1147860/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Uncharted: The Lost Legacy": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/85/Uncharted_The_Lost_Legacy_box_artwork_%28fair_use%29.jpg",
+  "w": 300,
+  "h": 371
+ },
+ "Until Dawn": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d7/Until_Dawn_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Untitled Goose Game": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b2/Untitled_Goose_Game_Cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Valiant Hearts: The Great War": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ea/Valiant_Hearts_The_Great_War.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Viewfinder (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/36/Viewfinder_video_game_cover.png",
+  "w": 300,
+  "h": 450
+ },
+ "What Remains of Edith Finch": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/79/What_Remains_of_Edith_Finch_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Wolfenstein II: The New Colossus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/54/Wolfenstein-ii-the-new-colossus-cover.jpeg",
+  "w": 300,
+  "h": 401
+ },
+ "Wolfenstein: The New Order": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/95/Wolfenstein_The_New_Order_cover.jpg",
+  "w": 300,
+  "h": 368
+ },
+ "Fall Guys": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1097150/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Oxenfree": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/388880/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Undertale": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/391540/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "2XKO": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/2XKO_game_logo.svg/330px-2XKO_game_logo.svg.png",
+  "w": 300,
+  "h": 78
+ },
+ "ARC Raiders": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/73/Arc_Raiders_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Advance Wars 1+2: Re-Boot Camp": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/71/Advance_Wars_1-2_Re-Boot_Camp.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Age of Empires IV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/08/Age_of_Empires_IV_Cover_Art.png",
+  "w": 300,
+  "h": 376
+ },
+ "Age of Mythology: Retold": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cc/Age_of_Mythology_Retold_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Age of Wonders: Planetfall": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3d/Age_of_Wonders_Planetfall_cover_art.jpg",
+  "w": 300,
+  "h": 360
+ },
+ "Among Us": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9a/Among_Us_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Anno 1800": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/79/Anno_1800_cover.png",
+  "w": 300,
+  "h": 392
+ },
+ "Apex Legends": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/db/Apex_legends_cover.jpg",
+  "w": 300,
+  "h": 423
+ },
+ "Armored Core VI: Fires of Rubicon": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/89/Armored_Core_VI_Fires_of_Rubicon_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Arms (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cc/Arms_%28video_game%29.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Assassin's Creed Syndicate": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f2/Assassin%27s_Creed_Syndicate_cover.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Assassin's Creed Unity": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/41/Assassin%27s_Creed_Unity_cover.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Assassin's Creed Valhalla": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/ff/Assassin%27s_Creed_Valhalla_cover.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Assassin's Creed: Origins": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4a/Assassin%27s_Creed_Origins_Cover_Art.png",
+  "w": 300,
+  "h": 373
+ },
+ "Astral Chain": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/67/Astral_Chain.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Avatar Legends: The Fighting Game": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2424420/3f1601d47f43025ebe5a57ff3b865c6fdf3f000b/library_capsule.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Avowed": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Avowed_key_art.jpeg",
+  "w": 300,
+  "h": 450
+ },
+ "Back 4 Blood": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/60/Back_4_Blood_cover_art.jpg",
+  "w": 300,
+  "h": 416
+ },
+ "Bayonetta 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fe/Bayonetta_3_cover.webp",
+  "w": 300,
+  "h": 300
+ },
+ "BlazBlue: Cross Tag Battle": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/35/BlazBlue_Cross_Tag_Battle.png",
+  "w": 300,
+  "h": 423
+ },
+ "Borderlands 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/21/Borderlands_3_cover_art.jpg",
+  "w": 300,
+  "h": 407
+ },
+ "Bravely Default": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/be/BDFF_Logo.jpg",
+  "w": 300,
+  "h": 270
+ },
+ "Call of Duty: Black Ops III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b1/Black_Ops_3.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Call of Duty: Modern Warfare 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Call_of_Duty_Modern_Warfare_4_cover_art.png",
+  "w": 300,
+  "h": 367
+ },
+ "Call of Duty: WWII": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/18/Call_of_Duty_WWII_Cover_Art.jpg",
+  "w": 300,
+  "h": 379
+ },
+ "Call of Duty: Warzone (2020 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/65/COD_Warzone_Cover_Art.jpg",
+  "w": 300,
+  "h": 356
+ },
+ "Capcom Fighting Collection 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/54/CapcomFightingCollection2.png",
+  "w": 300,
+  "h": 300
+ },
+ "Chivalry II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Chivalry_2_cover_art.jpg",
+  "w": 300,
+  "h": 418
+ },
+ "Cities: Skylines II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/35/Cities_Skylines_II_Cover_Art.png",
+  "w": 300,
+  "h": 300
+ },
+ "Civilization VI": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3b/Civilization_VI_cover_art.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "Civilization VII": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d5/Civilization_VII_cover.png",
+  "w": 300,
+  "h": 378
+ },
+ "Company of Heroes 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/06/Company_of_Heroes_3_Cover_Art.jpg",
+  "w": 300,
+  "h": 418
+ },
+ "Crash Bandicoot 4: It's About Time": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/39/Crash_Bandicoot_4_Box_Art.jpeg",
+  "w": 300,
+  "h": 300
+ },
+ "Crash Team Racing Nitro-Fueled": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/36/Crash_Team_Racing_Nitro-Fueled_cover_art.jpg",
+  "w": 300,
+  "h": 430
+ },
+ "Crusader Kings III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Crusader_Kings_III.jpg",
+  "w": 300,
+  "h": 427
+ },
+ "DNF Duel": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8d/DNF_Duel_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Dark Souls III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bb/Dark_souls_3_cover_art.jpg",
+  "w": 300,
+  "h": 358
+ },
+ "Dead Island 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/08/Dead_Island_2_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Dead or Alive 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1d/Dead_or_Alive_6_decalless.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Demon Slayer: Kimetsu no Yaiba – The Hinokami Chronicles": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/40/Demon_Slayer_Kimetsu_no_Yaiba_%E2%80%93_The_Hinokami_Chronicles_box_art.jpg",
+  "w": 300,
+  "h": 325
+ },
+ "Desperados III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d7/Desperados_III_cover_art.jpg",
+  "w": 300,
+  "h": 420
+ },
+ "Destiny 2: Forsaken": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ec/Destiny_2_Forsaken_cover.png",
+  "w": 300,
+  "h": 450
+ },
+ "Destiny: The Taken King": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2c/Destiny_The_Taken_King_cover.png",
+  "w": 300,
+  "h": 359
+ },
+ "Deus Ex: Mankind Divided": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9a/Deus_Ex%2C_Mankind_Divided_Box_Art.jpeg",
+  "w": 300,
+  "h": 366
+ },
+ "Diablo IV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1c/Diablo_IV_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Dirt 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2d/Dirt_5_cover_art.jpg",
+  "w": 300,
+  "h": 396
+ },
+ "Dirt Rally 2.0": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/90/Dirt_Rally_2.0_artwork.jpg",
+  "w": 300,
+  "h": 397
+ },
+ "Dishonored 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5f/Dishonored_2_cover_art.jpg",
+  "w": 300,
+  "h": 368
+ },
+ "Disney Illusion Island": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b5/Disney_Illusion_Island_cover.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Disney Infinity 3.0": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/61/Disney_Infinity_3.0_%282015%29_cover.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "Disney Infinity: Marvel Super Heroes": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/63/Disney_Infinity_2.0_%282014%29_cover.jpg",
+  "w": 300,
+  "h": 427
+ },
+ "Divinity: Original Sin": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/373420/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Divinity: Original Sin II": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/435150/17d2c60b4165c5d84b375752ea44ca77141f5d9a/library_capsule.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Doom: The Dark Ages": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7f/DOOM%2C_The_Dark_Ages_Game_Cover.jpeg",
+  "w": 300,
+  "h": 401
+ },
+ "Dragon Ball FighterZ": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/ad/DBFZ_cover_art.jpg",
+  "w": 300,
+  "h": 378
+ },
+ "Dragon Ball: Sparking! Zero": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7f/DBZ_Sparking_Zero_Cover_Art.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Dragon Quest Builders": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cd/Dragon_quest_builders_art.jpg",
+  "w": 300,
+  "h": 379
+ },
+ "Dragon Quest XI": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4c/Dragon_Quest_XI_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Dragon's Dogma 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c7/Dragon%27s_Dogma_2_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Dune: Spice Wars": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/ba/Dune_Spice_Wars_Cover_Art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "EA Sports FC 24": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b3/EA_FC24_Cover.jpg",
+  "w": 300,
+  "h": 304
+ },
+ "EA Sports FC 25": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/09/EA_FC_25_Cover.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "EA Sports FC 26": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2f/FC_26_Cover.png",
+  "w": 300,
+  "h": 300
+ },
+ "EA Sports FC 27": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/48/FC_27_Cover.png",
+  "w": 300,
+  "h": 300
+ },
+ "Elden Ring Nightreign": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f0/Elden_Ring_Nightreign_cover_art.png",
+  "w": 300,
+  "h": 450
+ },
+ "Evil Genius 2: World Domination": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/700600/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "F1 2019 (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2c/F1_2019_cover_art.png",
+  "w": 300,
+  "h": 357
+ },
+ "F1 2020 (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/F1_2020_Cover.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "F1 2021 (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/86/F1_2021_cover_art.jpg",
+  "w": 300,
+  "h": 419
+ },
+ "F1 22": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/be/F1_22_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "F1 23": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5b/F1_23_cover_art.jpg",
+  "w": 300,
+  "h": 373
+ },
+ "F1 24": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/55/F1_24_cover_art.jpg",
+  "w": 300,
+  "h": 373
+ },
+ "F1 25": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9e/F1_25_cover_art.jpg",
+  "w": 300,
+  "h": 375
+ },
+ "FIFA 15": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/23/FIFA_15_Cover_Art.jpg",
+  "w": 300,
+  "h": 331
+ },
+ "FIFA 16": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/27/FIFA_16_cover.jpg",
+  "w": 300,
+  "h": 406
+ },
+ "FIFA 17": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/08/FIFA_17_cover.jpeg",
+  "w": 300,
+  "h": 358
+ },
+ "FIFA 18": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d4/FIFA18cover.png",
+  "w": 300,
+  "h": 376
+ },
+ "FIFA 19": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/71/FIFA_19_cover.jpg",
+  "w": 300,
+  "h": 359
+ },
+ "FIFA 20": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/21/FIFA_20_Standard_Edition_Cover.jpg",
+  "w": 300,
+  "h": 373
+ },
+ "FIFA 21": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bb/FIFA_21_Standard_Edition_Cover.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "FIFA 22": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6c/FIFA_22_Cover.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "FIFA 23": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a6/FIFA_23_Cover.jpg",
+  "w": 300,
+  "h": 374
+ },
+ "Fantasia: Music Evolved": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/45/Fantasia_Music_Evolved_artwork.jpeg",
+  "w": 300,
+  "h": 421
+ },
+ "Far Cry 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/63/Far_Cry_4_box_art.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Far Cry 5": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/03/Far_Cry_5_boxshot.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Fatal Fury: City of the Wolves": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/05/Fatal_Fury_City_of_the_Wolves.jpg",
+  "w": 300,
+  "h": 407
+ },
+ "Final Fantasy Resonance": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/28/Final_Fantasy_Resonance_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Final Fantasy Tactics: The Ivalice Chronicles": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4b/Fftbox.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Final Fantasy XIV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a1/Final_Fantasy_XIV%2C_A_Realm_Reborn_box_cover.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Final Fantasy XV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5a/FF_XV_cover_art.jpg",
+  "w": 300,
+  "h": 379
+ },
+ "Fire Emblem Engage": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f6/Fire_Emblem_Engage.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Fire Emblem Fates": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/1c/Fire_Emblem_Fates_special_edition_cover_art.jpg/330px-Fire_Emblem_Fates_special_edition_cover_art.jpg",
+  "w": 300,
+  "h": 218
+ },
+ "Fire Emblem: Fortune's Weave": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/af/Fire_Emblem_Fortune%27s_Weave_cover.jpg",
+  "w": 300,
+  "h": 420
+ },
+ "Fire Emblem: Three Houses": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/16/Fire_Emblem_Three_Houses.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Fortnite": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/FortniteLogo.svg/330px-FortniteLogo.svg.png",
+  "w": 300,
+  "h": 84
+ },
+ "Forza Horizon 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2e/Forza_Horizon_2_Cover_Art.png",
+  "w": 300,
+  "h": 382
+ },
+ "Forza Horizon 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/54/Forza_horizon_3_cover_art.jpg",
+  "w": 300,
+  "h": 382
+ },
+ "Forza Horizon 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/dd/Forza_Horizon_6_key_art.jpeg",
+  "w": 300,
+  "h": 381
+ },
+ "Forza Motorsport (2023 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7e/Forza_Motorsport_%282023%29_cover_art.png",
+  "w": 300,
+  "h": 376
+ },
+ "Forza Motorsport 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/44/Forza_Motorsport_6_Cover.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "Forza Motorsport 7": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2f/Forza_7_art.jpg",
+  "w": 300,
+  "h": 382
+ },
+ "Frostpunk": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Frostpunk_cover_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Frostpunk 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Frostpunk_2_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Gears Tactics": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/44/Gears_Tactics_Steam_promotional_artwork.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Gears of War 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/ff/Gears_of_War_4.jpg",
+  "w": 300,
+  "h": 354
+ },
+ "Gears of War: E-Day": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9e/Gears_of_War_E-Day_cover_art.png",
+  "w": 300,
+  "h": 456
+ },
+ "Genshin Impact": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/330px-Genshin_Impact_logo.svg.png",
+  "w": 300,
+  "h": 108
+ },
+ "Ghostrunner 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/40/Ghostrunner_2_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "God of Rock": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1851030/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Gran Turismo Sport": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/96/GT_Sport_cover_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Granblue Fantasy Versus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/23/Granblue_Fantasy_Versus.png",
+  "w": 300,
+  "h": 300
+ },
+ "Granblue Fantasy Versus: Rising": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bf/Granblue_Fantasy_Versus_Rising.png",
+  "w": 300,
+  "h": 300
+ },
+ "Guilty Gear Strive": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7d/Guilty_Gear_Strive.jpg",
+  "w": 300,
+  "h": 416
+ },
+ "Guilty Gear Xrd": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d8/Guilty_Gear_Xrd_-SIGN-_Cover.png",
+  "w": 300,
+  "h": 394
+ },
+ "Halo Wars 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f6/Hw2_coverart.png",
+  "w": 300,
+  "h": 357
+ },
+ "Helldivers II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/96/Helldivers_2_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Hitman (2016 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Hitman_2015.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Hot Wheels Unleashed": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/91/Hot_Wheels_Unleashed_cover_art.jpeg",
+  "w": 300,
+  "h": 450
+ },
+ "Hot Wheels Unleashed 2: Turbocharged": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/18/Hot_Wheels_Unleashed_2_Turbocharged_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Humankind (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0f/Humankind_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Injustice 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/36/Injustice_2_Cover.jpg",
+  "w": 300,
+  "h": 402
+ },
+ "Invincible VS": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Invincible_VS_cover_art.jpeg",
+  "w": 300,
+  "h": 400
+ },
+ "JoJo's Bizarre Adventure: All Star Battle R": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/JoJosBizarreAdventureAllStarBattle.jpg",
+  "w": 300,
+  "h": 346
+ },
+ "Jump Force": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0c/Jumpforcegame.jpg",
+  "w": 300,
+  "h": 330
+ },
+ "Jurassic World Evolution 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7e/Jurassic_World_Evolution_3_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Killer Instinct (2013 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/92/Killer_Instinct_retail_cover_art.jpg",
+  "w": 300,
+  "h": 410
+ },
+ "Killer Instinct (2013 video game)#Season Two": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/92/Killer_Instinct_retail_cover_art.jpg",
+  "w": 300,
+  "h": 410
+ },
+ "Kirby and the Forgotten Land": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e7/Kirby_and_The_Forgotten_Land_Icon.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Knockout City": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1f/Knockout_City_cover_art.png",
+  "w": 300,
+  "h": 420
+ },
+ "Kunitsu-Gami: Path of the Goddess": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/17/Kunitsu-Gami_Path_of_the_Goddess_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Lego Batman: Legacy of the Dark Knight": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/83/Lego_Batman_Legacy_of_the_Dark_Knight_cover_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Lego Dimensions": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/ff/Lego_Dimensions_PS4_Box_Cover.jpg/330px-Lego_Dimensions_PS4_Box_Cover.jpg",
+  "w": 300,
+  "h": 217
+ },
+ "Lego Party": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/26/Lego_Party_cover_artwork.jpeg",
+  "w": 300,
+  "h": 450
+ },
+ "Lego Star Wars: The Force Awakens": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/df/LegoStarWarsTheForceAwakens.jpg",
+  "w": 300,
+  "h": 322
+ },
+ "Lego Star Wars: The Skywalker Saga": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0a/Lego_Star_Wars_The_Skywalker_Saga.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Lego Voyagers": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8f/Lego_Voyagers_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Live a Live": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2014380/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Luigi's Mansion 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/38/Luigi%27s_Mansion_3.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "MLB The Show 16": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b8/MLBTheShow16.jpg",
+  "w": 300,
+  "h": 369
+ },
+ "Manor Lords": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/ba/Manor_Lords_box_art.jpg",
+  "w": 300,
+  "h": 416
+ },
+ "Marathon (2026 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d0/Marathon_2026_box_art.png",
+  "w": 300,
+  "h": 300
+ },
+ "Mario + Rabbids Kingdom Battle": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f5/Mario_%2B_Rabbids_Kingdom_Battle.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Mario + Rabbids Sparks of Hope": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/66/Mario_%2B_Rabbids_Sparks_of_Hope_cover_art.jpg",
+  "w": 300,
+  "h": 443
+ },
+ "Mario Kart 8": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b5/MarioKart8Boxart.jpg",
+  "w": 300,
+  "h": 424
+ },
+ "Mario Kart 8 Deluxe": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b5/MarioKart8Boxart.jpg",
+  "w": 300,
+  "h": 424
+ },
+ "Mario Kart Live: Home Circuit": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f5/Mario_Kart_Live_Home_Circuit.jpeg",
+  "w": 300,
+  "h": 300
+ },
+ "Mario Kart World": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/65/Mario_Kart_World_Cover_Artwork.png",
+  "w": 300,
+  "h": 420
+ },
+ "Mario Party Superstars": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1a/Mario_Party_Superstars_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Mario Tennis Aces": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/13/Mario_Tennis_Aces.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Marvel Tōkon: Fighting Souls": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8e/MarvelTokonFinal.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Marvel vs. Capcom Fighting Collection: Arcade Classics": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/68/Marvel_vs_Capcom_Fighting_Collection_Arcade_Classics_cover.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "Marvel vs. Capcom: Infinite": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/62/MvCI_Cover.png",
+  "w": 300,
+  "h": 320
+ },
+ "Meccha Chameleon": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/4704690/ac3c3c6d61e772101de5f95ac08b425e1b878ca8/library_capsule.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Mega Man 11": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/90/MM11JPNPS4.jpg",
+  "w": 300,
+  "h": 344
+ },
+ "Melty Blood: Type Lumina": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Melty_Blood_Type_Lumina_package_art.jpg",
+  "w": 300,
+  "h": 374
+ },
+ "Metro Exodus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/af/Cover_Art_of_Metro_Exodus.png",
+  "w": 300,
+  "h": 401
+ },
+ "Microsoft Flight Simulator (2020 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Microsoft_Flight_Simulator_2020_cover_art.png",
+  "w": 300,
+  "h": 420
+ },
+ "Minecraft Dungeons": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/73/Minecraft_Dungeons_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Monster Hunter Rise": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/41/Monster_hunter_rise_cover.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Monster Hunter Stories 3: Twisted Reflection": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/66/Monster_Hunter_Stories_3_cover_art.jpg",
+  "w": 300,
+  "h": 399
+ },
+ "Monster Hunter Wilds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/52/Monster_Hunter_Wilds_cover.png",
+  "w": 300,
+  "h": 401
+ },
+ "Monster Hunter World: Iceborne": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/be/Monster_Hunter_World_Iceborne_cover_art.png",
+  "w": 300,
+  "h": 332
+ },
+ "Mortal Kombat 1": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5b/Mortal_Kombat_1_key_art.jpeg",
+  "w": 300,
+  "h": 360
+ },
+ "Mortal Kombat 11": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7e/Mortal_Kombat_11_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Mortal Kombat 11: Ultimate Edition": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7e/Mortal_Kombat_11_cover_art.png",
+  "w": 300,
+  "h": 401
+ },
+ "Mortal Kombat X": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d0/Mortal_Kombat_X_Cover_Art.png",
+  "w": 300,
+  "h": 399
+ },
+ "Mortal Kombat: Legacy Kollection": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/07/Mortal_Kombat_Legacy_Kollection_%282025%29_cover.jpg",
+  "w": 300,
+  "h": 449
+ },
+ "MultiVersus": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1818750/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "My Hero Academia: All's Justice": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5a/Boku_no_Hero_Academia_Volume_1.png",
+  "w": 300,
+  "h": 471
+ },
+ "NBA 2K15": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f9/NBA_2K15_cover_art.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "NBA 2K16": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e0/NBA_2K16_cover_art.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "NBA 2K17": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a0/NBA_2K17_cover_art.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "NBA 2K18": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/82/NBA_2K18_cover_art.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "NBA 2K19": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/ac/NBA_2K19_cover_art.jpg",
+  "w": 300,
+  "h": 363
+ },
+ "NBA 2K21": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a2/NBA_2K21_-_Damian_Lilliard_cover_art.jpg",
+  "w": 300,
+  "h": 377
+ },
+ "NBA 2K23": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d7/NBA_2K23_cover_art.jpg",
+  "w": 300,
+  "h": 331
+ },
+ "NBA 2K25": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2f/NBA_2K25_cover_art.jpg",
+  "w": 300,
+  "h": 360
+ },
+ "New Pokémon Snap": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f1/Newpokemonsnap.png",
+  "w": 300,
+  "h": 300
+ },
+ "New World (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bb/New_World_Cover_art.jpg",
+  "w": 300,
+  "h": 383
+ },
+ "Nickelodeon All-Star Brawl": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1414850/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Nickelodeon All-Star Brawl 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2a/Nickelodeon_All-Star_Brawl_2_cover.jpg",
+  "w": 300,
+  "h": 366
+ },
+ "Nidhogg 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bd/Nidhogg_2_cover_art.png",
+  "w": 300,
+  "h": 360
+ },
+ "Ninja Gaiden 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8e/Ninja_Gaiden_4_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Nintendo Labo": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Labo-logo-make-play.svg/330px-Labo-logo-make-play.svg.png",
+  "w": 300,
+  "h": 185
+ },
+ "Nintendo Switch Sports": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/29/Nintendo_Switch_Sports_cover_art.jpg",
+  "w": 300,
+  "h": 423
+ },
+ "Nintendo Switch Sports Resort": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3e/Nintendo_Switch_Sports_Resort_cover_art.png",
+  "w": 300,
+  "h": 420
+ },
+ "Nioh": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fd/Nioh_cover_art.jpg",
+  "w": 300,
+  "h": 332
+ },
+ "Nioh 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/91/Nioh_2_cover_art.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "OlliOlli World": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/49/Olli_Olli_World_Cover_Art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "One-Punch Man: A Hero Nobody Knows": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/91/One-Punch_Man_game.jpg",
+  "w": 300,
+  "h": 371
+ },
+ "Onimusha: Way of the Sword": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/Onimusha_Way_of_the_Sword.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Orbitals (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1b/Orbitals_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Overcooked": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Overcooked_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Overcooked 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/03/Overcooked_2_cover_art.png",
+  "w": 300,
+  "h": 359
+ },
+ "Overwatch 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/89/Overwatch_2_Steam_artwork.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Paper Mario: The Origami King": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/59/Paper_Mario_The_Origami_King.jpg",
+  "w": 300,
+  "h": 422
+ },
+ "Party Animals (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/75/Party_Animals_cover.jpg",
+  "w": 300,
+  "h": 416
+ },
+ "Peak (video game)": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/3527290/480bd879ac737921bfa2529a6fea15961267ad21/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Persona 4 Arena Ultimax": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Persona_4_Arena_Ultimax.png",
+  "w": 300,
+  "h": 346
+ },
+ "Persona 5 Royal": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b0/Persona_5_cover_art.jpg",
+  "w": 300,
+  "h": 425
+ },
+ "Pikmin 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4d/Pikmin_icon_4.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Pillars of Eternity": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/ca/Pillars_of_Eternity.jpg",
+  "w": 300,
+  "h": 378
+ },
+ "Pillars of Eternity II: Deadfire": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/45/Pillars-deadfire_cover.jpg",
+  "w": 300,
+  "h": 298
+ },
+ "Planet Zoo 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ec/Planet_Zoo_2_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Pocket Bravery": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bd/Pocket_Bravery_-_promotional_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Pokkén Tournament": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/99/PokkenTournamentBoxart.png",
+  "w": 300,
+  "h": 361
+ },
+ "Pokémon Go": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0f/Pokemon_Go.svg/330px-Pokemon_Go.svg.png",
+  "w": 300,
+  "h": 189
+ },
+ "Pokémon Legends: Arceus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9c/Pokemon_Legends_Arceus_cover.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Pokémon Pokopia": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6a/Pok%C3%A9mon_Pokopia_box_art.png",
+  "w": 300,
+  "h": 386
+ },
+ "Prey (2017 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/29/Prey_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Prince of Persia: The Lost Crown": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a0/Prince_of_Persia_The_Lost_Crown_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Princess Peach: Showtime!": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/86/Peachshowtime.png",
+  "w": 300,
+  "h": 300
+ },
+ "Pro Evolution Soccer 2016": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/38/Pro_Evolution_Soccer_2016_cover_art.jpg",
+  "w": 300,
+  "h": 423
+ },
+ "Pro Evolution Soccer 2017": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Pro_Evolution_2017_Cover_Art.png",
+  "w": 300,
+  "h": 379
+ },
+ "Pro Evolution Soccer 2018": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Pro_Evolution_Soccer_2018_Cover_Art.png",
+  "w": 300,
+  "h": 378
+ },
+ "Pro Evolution Soccer 2019": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cf/Pro_Evolution_Soccer_2019_Cover_Art.jpg",
+  "w": 300,
+  "h": 380
+ },
+ "Project Cars 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d7/Project_CARS_2_cover_art.jpg",
+  "w": 300,
+  "h": 451
+ },
+ "Ratchet & Clank (2016 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/37/Ratchet_and_Clank_cover.jpg",
+  "w": 300,
+  "h": 400
+ },
+ "Rematch (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/47/Rematch_game_cover_art.jpg",
+  "w": 300,
+  "h": 447
+ },
+ "Remnant 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f1/Remnant_2_cover_art.jpg",
+  "w": 300,
+  "h": 374
+ },
+ "Riders Republic": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8d/Riders_Republic_cover_art.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Ring Fit Adventure": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0e/Ringfitadventure.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Rise of Incarnates": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/9f/Rise_of_Incarnates_logo.jpg",
+  "w": 300,
+  "h": 157
+ },
+ "Rising Thunder (video game)": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/06/Rising_Thunder_cover.png/330px-Rising_Thunder_cover.png",
+  "w": 300,
+  "h": 210
+ },
+ "Samurai Shodown (2019 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/ac/Samurai_Shodown_2019_cover_art.png",
+  "w": 300,
+  "h": 357
+ },
+ "Scarlet Nexus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f8/Scarlet_Nexus_cover.jpg",
+  "w": 300,
+  "h": 378
+ },
+ "Screamer (2026 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c1/Screamer_%282026%29_-_cover_art.png",
+  "w": 300,
+  "h": 376
+ },
+ "Sea of Thieves": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/77/Sea_of_thieves_cover_art.jpg",
+  "w": 300,
+  "h": 382
+ },
+ "Shadow of the Tomb Raider": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/11/Shadow_of_the_Tomb_Raider_cover.png",
+  "w": 300,
+  "h": 401
+ },
+ "Shin Megami Tensei V": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bd/Shin_Megami_Tensei_V.png",
+  "w": 300,
+  "h": 426
+ },
+ "Shinobi: Art of Vengeance": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/0e/Shinobi_Art_of_Vengeance_Cover.webp",
+  "w": 300,
+  "h": 450
+ },
+ "Skylanders: Imaginators": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/45/Skylanders_Imaginators_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Skylanders: SuperChargers": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e1/Skylanders_SuperChargers_cover_art.jpg/330px-Skylanders_SuperChargers_cover_art.jpg",
+  "w": 300,
+  "h": 240
+ },
+ "Skylanders: Trap Team": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8f/Skylanders_Trap_Team_cover_art.jpg",
+  "w": 300,
+  "h": 371
+ },
+ "Slay the Spire II": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/2868840/4bf4dad2c9c82b1989eee4a664ca7ce7bf3cc4a7/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Sonic Mania": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d2/Sonic_Mania_%28artwork%29.jpg",
+  "w": 300,
+  "h": 333
+ },
+ "Sonic Racing: CrossWorlds": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/48/Sonic_Racing_-_CrossWorlds_key_art.jpg",
+  "w": 300,
+  "h": 415
+ },
+ "Sonic Superstars": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/f7/Sonic_Superstars_Cover_Art.png",
+  "w": 300,
+  "h": 300
+ },
+ "Soulcalibur VI": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Soulcalibur_VI_cover_art.jpg",
+  "w": 300,
+  "h": 381
+ },
+ "South Park: The Fractured but Whole": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/48/South_Park_The_Fractured_but_Whole_cover_art.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Splatoon (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/bb/Splatoon.jpg",
+  "w": 300,
+  "h": 379
+ },
+ "Splatoon 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/49/Splatoon_2.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Splatoon 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4f/Splatoon.3.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Star Wars Battlefront (2015 video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/22/Star_Wars_Battlefront_2015_box.jpg",
+  "w": 300,
+  "h": 423
+ },
+ "Star Wars Jedi: Fallen Order": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/13/Cover_art_of_Star_Wars_Jedi_Fallen_Order.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Star Wars Zero Company": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/95/Star_Wars_Zero_Company_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Starfield (video game)": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Starfield_-_game_cover.png/330px-Starfield_-_game_cover.png",
+  "w": 300,
+  "h": 377
+ },
+ "Starlink: Battle for Atlas": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a3/Starlink_Battle_for_Atlas.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Street Fighter 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/9/94/Street_Fighter_6_box_art.jpg",
+  "w": 300,
+  "h": 377
+ },
+ "Street Fighter V": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/80/Street_Fighter_V_box_artwork.png",
+  "w": 300,
+  "h": 298
+ },
+ "Street Fighter V Champion Edition": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/80/Street_Fighter_V_box_artwork.png",
+  "w": 300,
+  "h": 298
+ },
+ "Street Fighter V: Arcade Edition": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/80/Street_Fighter_V_box_artwork.png",
+  "w": 300,
+  "h": 298
+ },
+ "Streets of Rage 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d2/Streets_of_Rage_4.png",
+  "w": 300,
+  "h": 401
+ },
+ "Super Mario 3D World + Bowser's Fury": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/5e/Super_Mario_3D_World_box_art.jpg",
+  "w": 300,
+  "h": 424
+ },
+ "Super Mario Maker 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c7/Super_Mario_Maker_2.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Super Mario Party": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6c/Super_Mario_Party.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Super Mario Party Jamboree": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/3a/Super_Mario_Party_Jamboree_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Super Smash Bros. for Nintendo 3DS": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c1/Super_Smash_Bros._for_Nintendo_3DS_and_Wii_U.png/330px-Super_Smash_Bros._for_Nintendo_3DS_and_Wii_U.png",
+  "w": 300,
+  "h": 211
+ },
+ "Super Smash Bros. for Wii U": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c1/Super_Smash_Bros._for_Nintendo_3DS_and_Wii_U.png/330px-Super_Smash_Bros._for_Nintendo_3DS_and_Wii_U.png",
+  "w": 300,
+  "h": 211
+ },
+ "Tales of Arise": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/15/Tales_of_Arise_Box_Art.jpg",
+  "w": 300,
+  "h": 330
+ },
+ "Teenage Mutant Ninja Turtles: Shredder's Revenge": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1e/Teenage_Mutant_Ninja_Turtles_Shredder%E2%80%99s_Revenge_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Tekken 7": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/17/Official_Tekken_7_Logo.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "Tekken 8": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b4/Tekken_8_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Tempest Rising": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/1486920/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Tetris 99": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/76/Tetris99-coverart.png",
+  "w": 300,
+  "h": 300
+ },
+ "The Alters": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/55/The_Alters_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "The Banner Saga 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4a/The_banner_saga_2_art.jpg",
+  "w": 300,
+  "h": 429
+ },
+ "The Banner Saga 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/26/The_Banner_Saga_3_cover_art.jpeg",
+  "w": 300,
+  "h": 420
+ },
+ "The Crew Motorfest": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/ea/The_Crew_Motorfest_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "The King of Fighters XIV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/4c/King_of_Fighters_XIV_cover_art.jpg",
+  "w": 300,
+  "h": 382
+ },
+ "The King of Fighters XV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/df/KOF_XV.png",
+  "w": 300,
+  "h": 520
+ },
+ "The Legend of Zelda: Echoes of Wisdom": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/1/1e/The_Legend_of_Zelda_%E2%80%93_Echoes_of_Wisdom.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "The Outer Worlds 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d9/The_Outer_Worlds_2_cover_art.png",
+  "w": 300,
+  "h": 415
+ },
+ "The Plucky Squire": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/81/The_Plucky_Squire_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "The Witcher 3: Wild Hunt – Blood and Wine": {
+  "src": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/bb/Blood_and_wine_art.jpg/330px-Blood_and_wine_art.jpg",
+  "w": 300,
+  "h": 188
+ },
+ "Titanfall (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/84/Titanfall_box_art.jpg",
+  "w": 300,
+  "h": 358
+ },
+ "Tom Clancy's Rainbow Six Siege": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/47/Tom_Clancy%27s_Rainbow_Six_Siege_cover_art.jpg",
+  "w": 300,
+  "h": 370
+ },
+ "Tom Clancy's The Division 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/af/The_Division_2_art.jpg",
+  "w": 300,
+  "h": 392
+ },
+ "Tomodachi Life (video game)": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b4/TomodachiLifeBoxartNA.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Tony Hawk's Pro Skater 1 + 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8f/Tony_Hawk_Pro_Skater_Remaster_cover_art.png",
+  "w": 300,
+  "h": 356
+ },
+ "Tooth and Tail": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/286000/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "TopSpin 2K25": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/5/55/Topspin2k25.jpeg",
+  "w": 300,
+  "h": 334
+ },
+ "Total War: Three Kingdoms": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/32/Total_War_Three_Kingdoms_cover_art.jpg",
+  "w": 300,
+  "h": 358
+ },
+ "Total War: Warhammer": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/cb/Total_War_Warhammer_cover_art.jpg",
+  "w": 300,
+  "h": 434
+ },
+ "Total War: Warhammer II": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/70/Total_War_Warhammer_II_Cover_Image.jpg",
+  "w": 300,
+  "h": 417
+ },
+ "Total War: Warhammer III": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/27/Total_War_Warhammer_3_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "Trails in the Sky 2nd Chapter": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/08/Trails_in_the_Sky_SC_artwork.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Trials Fusion": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/43/Trials_Fusion_cover_art.jpg",
+  "w": 300,
+  "h": 397
+ },
+ "Triangle Strategy": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e9/Triangle_Strategy_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Tropico 6": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/8/8b/Tropico_6_cover.jpg",
+  "w": 300,
+  "h": 426
+ },
+ "Two Point Campus": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/e/e7/Two_Point_Campus_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Two Point Museum": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/6f/Two_Point_Museum_cover_art.jpg",
+  "w": 300,
+  "h": 360
+ },
+ "Ultra Street Fighter IV": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/06/Street_Fighter_IV_%28flyer%29.jpg",
+  "w": 300,
+  "h": 418
+ },
+ "Under Night In-Birth": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/b/b8/UnderNightGameCover.jpg",
+  "w": 300,
+  "h": 428
+ },
+ "Unicorn Overlord": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/a/a1/Unicorn_Overlord_cover.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "Valheim": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/892970/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Valkyria Chronicles 4": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/6/69/Valkyria_Chronicles_4.png",
+  "w": 300,
+  "h": 425
+ },
+ "Valorant": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/330px-Valorant_logo_-_pink_color_version.svg.png",
+  "w": 300,
+  "h": 205
+ },
+ "Victoria 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/f/fb/Victoria_3_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "Virtua Fighter 5 R.E.V.O. World Stage": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c0/Virtua_Fighter_5_Box_Art.jpg",
+  "w": 300,
+  "h": 359
+ },
+ "Virtua Fighter 5: Ultimate Showdown": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c0/Virtua_Fighter_5_Box_Art.jpg",
+  "w": 300,
+  "h": 359
+ },
+ "WWE 2K24": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c5/WWE_2K24_Standard_Cover.png",
+  "w": 300,
+  "h": 378
+ },
+ "Wargroove": {
+  "src": "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/607050/library_600x900.jpg",
+  "w": 600,
+  "h": 900
+ },
+ "Warhammer 40,000: Space Marine 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/42/Warhammer_40%2C000_Space_Marine_2_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "WarioWare: Get It Together!": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c5/WarioWare_Get_it_Together_icon.png",
+  "w": 300,
+  "h": 300
+ },
+ "Wasteland 3": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/45/Wasteland_3_cover_art.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "World of Warcraft: Legion": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/22/Legion_cover.jpg",
+  "w": 300,
+  "h": 423
+ },
+ "XCOM 2": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/c/c3/XCOM_2_cover_art.jpg",
+  "w": 300,
+  "h": 401
+ },
+ "XCOM 2: War of the Chosen": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/78/War_of_the_Chosen_cover_art.jpg",
+  "w": 300,
+  "h": 450
+ },
+ "XCOM: Chimera Squad": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/d/d2/XCOM_Chimera_Squad_cover_art.jpg",
+  "w": 300,
+  "h": 425
+ },
+ "Xenoblade Chronicles X": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/7/7f/Xenoblade_Chronicles_X_-_Boxart.jpg",
+  "w": 300,
+  "h": 372
+ },
+ "Yakuza: Like a Dragon": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2f/Yakuza_like_a_dragon_cover_art.jpg",
+  "w": 300,
+  "h": 406
+ },
+ "Yoshi and the Mysterious Book": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/4/47/Yoshi_Book.png",
+  "w": 300,
+  "h": 300
+ },
+ "Yoshi's Crafted World": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/3/38/Yoshi%27s_Crafted_World.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "eFootball Pro Evolution Soccer 2020": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/2/2b/Pro_Evolution_Soccer_2020.jpg",
+  "w": 300,
+  "h": 300
+ },
+ "BattleTech": {
+  "src": "https://upload.wikimedia.org/wikipedia/en/0/08/BattleTech_cover.jpg",
+  "w": 300,
+  "h": 386
+ }
+}
