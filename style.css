@@ -4552,7 +4552,6 @@ a.cee-button {
 .bingo-cell.bingo-marked {
   background: var(--mark);
   color: var(--mark-ink);
-  font-weight: 700;
 }
 
 .bingo-cell.bingo-line {
@@ -4794,16 +4793,6 @@ a.cee-button {
   background: none !important;
 }
 
-.bingo-cell.bingo-nobg .bingo-text {
-  padding: 0;
-  background: none;
-}
-
-.bingo-free.bingo-nobg .bingo-text.bingo-blank::before {
-  padding: 0;
-  background: none;
-}
-
 .bingo-fx-shadow .bingo-text {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
 }
@@ -5001,16 +4990,6 @@ a.cee-button {
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-.bingo-btn.bingo-mini {
-  width: 32px;
-  min-height: 32px;
-}
-
-.bingo-mini svg {
-  width: 16px;
-  height: 16px;
 }
 
 .bingo-range {

@@ -737,7 +737,6 @@ export function start(area) {
       text.style.letterSpacing = st.track[i] ? st.track[i] / 100 + "em" : "";
       cell.style.alignItems = { top: "flex-start", middle: "center", bottom: "flex-end" }[st.pos[i]] || "";
       cell.classList.toggle("bingo-boxed", boxed);
-      cell.classList.toggle("bingo-nobg", st.bg[i] === "none");
       var edge = edgeOf(st, i, imageOf(i));
       cell.classList.toggle("bingo-fx-shadow", edge === "shadow");
       cell.classList.toggle("bingo-fx-outline", edge === "outline");
@@ -846,6 +845,7 @@ export function start(area) {
   }
 
   function shareLink(button) {
+    if (typeof CompressionStream !== "function") return say("This browser cannot make share links. Try an up-to-date Firefox, Chrome or Safari.");
     encode(st).then(function (hash) { copyLink(button, location.origin + location.pathname + hash); });
   }
 
@@ -962,7 +962,7 @@ export function start(area) {
         ctx.beginPath();
         ctx.rect(x, y, cell, cell);
         ctx.clip();
-        ctx.font = (marked ? "700 " : "") + size + "px " + family();
+        ctx.font = size + "px " + family();
         ctx.letterSpacing = st.track[i] * size / 100 + "px";
         var rows = wrap(ctx, value, inner).lines;
         var lh = size * 1.15;
