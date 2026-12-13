@@ -4561,12 +4561,26 @@ a.cee-button {
   margin-inline: auto;
 }
 
+.sep-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 2rem);
+  gap: 0.5rem;
+  justify-content: center;
+  margin-block: 1rem;
+}
+
 .sep-drag {
-  display: inline-flex;
-  padding: 1rem 2rem;
-  border: 1px dashed var(--rule);
-  border-radius: 12px;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--c);
   cursor: grab;
+}
+
+@media (max-width: 420px) {
+  .sep-grid {
+    grid-template-columns: repeat(5, 2.75rem);
+  }
 }
 
 .sep-drag:focus-visible {
