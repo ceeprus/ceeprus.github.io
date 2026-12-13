@@ -1,5 +1,5 @@
 <!DOCTYPE html>
 <title> </title>
 <link rel="icon" type="image/png" href="/site/projects/separator/bar.png">
-<script>var c=new URLSearchParams(location.search).get("c");if(/^[0-9a-f]{6}$/.test(c))document.querySelector("link").href="/site/projects/separator/c/"+c+".png"</script>
+<script>var q=new URLSearchParams(location.search),c=q.get("c");if(/^[0-9a-f]{6}$/.test(c))document.querySelector("link").href="/site/projects/separator/c/"+(q.get("o")==="h"?"h-":"")+c+".png"</script>
 <style>html{background:#1e1e1e}</style>

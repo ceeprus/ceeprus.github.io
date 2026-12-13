@@ -4557,29 +4557,52 @@ a.cee-button {
 }
 
 .sep {
+  --line: #4a4a4a;
   max-width: 640px;
   margin-inline: auto;
 }
 
 .sep-grid {
   display: grid;
-  grid-template-columns: repeat(10, 2rem);
-  gap: 0.5rem;
+  grid-template-columns: repeat(10, 44px);
+  gap: 0.4rem;
   justify-content: center;
   margin-block: 1rem;
 }
 
 .sep-drag {
-  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  height: 44px;
   border: 1px solid var(--rule);
-  border-radius: 50%;
-  background: var(--c);
+  border-radius: 10px;
+  background: #282828;
   cursor: grab;
 }
 
-@media (max-width: 420px) {
+.sep-drag:hover {
+  border-color: var(--ink);
+}
+
+.sep-steps {
+  display: inline-block;
+  max-width: 34rem;
+  margin: 1rem auto 0;
+  padding-left: 1.5rem;
+  text-align: left;
+  line-height: 1.6;
+}
+
+kbd {
+  padding: 0 0.3rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  font: inherit;
+}
+
+@media (max-width: 520px) {
   .sep-grid {
-    grid-template-columns: repeat(5, 2.75rem);
+    grid-template-columns: repeat(5, 44px);
   }
 }
 
