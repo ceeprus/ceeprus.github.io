@@ -4561,7 +4561,7 @@ a.cee-button {
   --muted: #aaa;
   -webkit-user-select: none;
   user-select: none;
-  max-width: 640px;
+  max-width: 760px;
   margin-inline: auto;
 }
 
@@ -4572,16 +4572,15 @@ a.cee-button {
 
 .sep-grid {
   display: grid;
-  grid-template-columns: repeat(10, 44px);
-  gap: 0.4rem;
-  justify-content: center;
-  margin-block: 0.5rem 1rem;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block: 1.75rem 1rem;
 }
 
 .sep-drag {
   display: grid;
   place-items: center;
-  height: 44px;
+  aspect-ratio: 1;
   border: 1px solid var(--rule);
   border-radius: 10px;
   background: #282828;
@@ -4592,7 +4591,33 @@ a.cee-button {
   border-color: var(--glow, var(--c));
 }
 
+.sep-drag {
+  position: relative;
+}
+
+.sep-drag::after {
+  content: "Drag me";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #121212;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  z-index: 2;
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .sep-drag:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
   .sep-drag:hover {
     border-color: var(--glow, var(--c));
     background: color-mix(in srgb, var(--glow, var(--c)) 18%, #282828);
@@ -4603,6 +4628,10 @@ a.cee-button {
 @media (prefers-reduced-motion: no-preference) {
   .sep-drag {
     transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  }
+
+  .sep-drag::after {
+    transition: opacity 0.15s, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -4622,9 +4651,15 @@ kbd {
   font: inherit;
 }
 
+.sep-drag img {
+  width: 60%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 @media (max-width: 540px) {
   .sep-grid {
-    grid-template-columns: repeat(5, 44px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
