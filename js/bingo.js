@@ -106,21 +106,78 @@ function normalize(raw) {
   return st;
 }
 
-function shareData(st) {
-  var data = { size: st.size, cells: st.cells };
-  if (st.title.trim() && st.title !== DEFAULT_TITLE) data.title = st.title;
-  if (st.freeText) data.freeText = st.freeText;
-  if (st.same) data.same = true;
-  if (st.extra.trim()) data.extra = st.extra;
-  var colors = {};
-  Object.keys(COLORS).forEach(function (key) { if (st.colors[key] !== COLORS[key]) colors[key] = st.colors[key]; });
-  if (Object.keys(colors).length) data.colors = colors;
-  if (st.mode === "play" && st.marks.indexOf(true) !== -1) data.marks = st.marks;
-  STYLE_KEYS.forEach(function (key) {
+var RS = "\u001e";
+var US = "\u001f";
+var PACK = {
+  ink: ["i", function (v) { return paletteCode(v); }, function (v) { return paletteOf(v); }],
+  scale: ["s", String, Number],
+  pos: ["p", function (v) { return v[0]; }, function (v) { return { t: "top", m: "middle", b: "bottom" }[v]; }],
+  bg: ["b", function (v) { return v === "none" ? "n" : paletteCode(v); }, function (v) { return v === "n" ? "none" : paletteOf(v); }],
+  fx: ["f", function (v) { return v[0]; }, function (v) { return { s: "shadow", o: "outline", n: "none" }[v]; }],
+  track: ["t", String, Number]
+};
+
+function paletteCode(value) {
+  return PALETTE.findIndex(function (entry) { return entry[0] === value; }).toString(36);
+}
+
+function paletteOf(code) {
+  var entry = PALETTE[parseInt(code, 36)];
+  return entry ? entry[0] : "";
+}
+
+function clean(text) {
+  return text.replace(/[\u001e\u001f]/g, " ");
+}
+
+export function packCard(st) {
+  var cells = st.cells.map(clean);
+  while (cells.length && !cells[cells.length - 1]) cells.pop();
+  var colors = Object.keys(COLORS).map(function (key) { return st.colors[key] === COLORS[key] ? "-" : paletteCode(st.colors[key]); }).join("");
+  var marks = st.mode === "play" ? st.marks.reduce(function (out, on, i) { return on ? out.concat(i) : out; }, []).join(".") : "";
+  var styles = STYLE_KEYS.map(function (key) {
     var plain = STYLE[key]();
-    if (st[key].some(function (value) { return value !== plain; })) data[key] = st[key];
+    var parts = [];
+    st[key].forEach(function (value, i) { if (value !== plain) parts.push(i + "=" + PACK[key][1](value)); });
+    return parts.length ? PACK[key][0] + parts.join(",") : "";
+  }).filter(Boolean).join(US);
+  var fields = [
+    st.size === 5 ? "" : String(st.size),
+    st.title.trim() && st.title !== DEFAULT_TITLE ? clean(st.title) : "",
+    clean(st.freeText),
+    cells.join(US),
+    st.extra.trim() ? clean(st.extra) : "",
+    colors === "----" ? "" : colors,
+    st.same ? "1" : "",
+    marks,
+    styles
+  ];
+  while (fields.length > 1 && !fields[fields.length - 1]) fields.pop();
+  return fields.join(RS);
+}
+
+export function unpackCard(text) {
+  var f = text.split(RS);
+  var size = f[0] ? Number(f[0]) : 5;
+  var raw = { size: size, title: f[1] || "", freeText: f[2] || "", cells: (f[3] || "").split(US), extra: f[4] || "", same: f[6] === "1", colors: {} };
+  Object.keys(COLORS).forEach(function (key, k) {
+    var code = (f[5] || "")[k];
+    if (code && code !== "-") raw.colors[key] = paletteOf(code);
   });
-  return data;
+  if (f[7]) {
+    raw.marks = [];
+    f[7].split(".").forEach(function (i) { raw.marks[Number(i)] = true; });
+  }
+  (f[8] || "").split(US).filter(Boolean).forEach(function (group) {
+    var key = STYLE_KEYS.find(function (each) { return PACK[each][0] === group[0]; });
+    if (!key) return;
+    raw[key] = [];
+    group.slice(1).split(",").forEach(function (part) {
+      var at = part.indexOf("=");
+      raw[key][Number(part.slice(0, at))] = PACK[key][2](part.slice(at + 1));
+    });
+  });
+  return raw;
 }
 
 function toB64(bytes) {
@@ -139,17 +196,16 @@ function piped(bytes, stream) {
 }
 
 export function encode(st) {
-  var bytes = new TextEncoder().encode(JSON.stringify(shareData(st)));
-  if (typeof CompressionStream !== "function") return Promise.resolve("#c=" + toB64(bytes));
-  return piped(bytes, new CompressionStream("deflate-raw")).then(function (packed) { return "#z=" + toB64(packed); });
+  return piped(new TextEncoder().encode(packCard(st)), new CompressionStream("deflate-raw")).then(function (packed) {
+    return "#b=" + toB64(packed);
+  });
 }
 
 export function decodeHash(hash) {
   return Promise.resolve().then(function () {
-    var bytes = fromB64(hash.slice(3));
-    return /^#z=/.test(hash) ? piped(bytes, new DecompressionStream("deflate-raw")) : bytes;
+    return piped(fromB64(hash.slice(3)), new DecompressionStream("deflate-raw"));
   }).then(function (bytes) {
-    return JSON.parse(new TextDecoder().decode(bytes));
+    return unpackCard(new TextDecoder().decode(bytes));
   });
 }
 
@@ -1371,7 +1427,7 @@ export function start(area) {
   });
 
   var hash = location.hash;
-  var linked = /^#[cz]=/.test(hash);
+  var linked = /^#b=/.test(hash);
   if (linked) history.replaceState(null, "", location.pathname);
 
   function openShared(raw) {
@@ -1404,7 +1460,7 @@ export function start(area) {
   }
 
   addEventListener("hashchange", function () {
-    if (/^#[cz]=/.test(location.hash)) location.reload();
+    if (/^#b=/.test(location.hash)) location.reload();
   });
 
   var pending = 0;
