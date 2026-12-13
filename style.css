@@ -4651,10 +4651,16 @@ kbd {
   font: inherit;
 }
 
-.sep-drag img {
-  width: 60%;
-  height: auto;
-  image-rendering: pixelated;
+.sep-drag::before {
+  content: "";
+  width: 12%;
+  height: 76%;
+  background: var(--c);
+}
+
+.sep-h .sep-drag::before {
+  width: 76%;
+  height: 12%;
 }
 
 @media (max-width: 540px) {
