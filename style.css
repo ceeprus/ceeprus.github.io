@@ -4588,9 +4588,21 @@ a.cee-button {
   cursor: grab;
 }
 
+.sep-drag:focus-visible {
+  border-color: var(--glow, var(--c));
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sep-drag:hover {
-    border-color: var(--ink);
+    border-color: var(--glow, var(--c));
+    background: color-mix(in srgb, var(--glow, var(--c)) 18%, #282828);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--glow, var(--c)) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sep-drag {
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
   }
 }
 
