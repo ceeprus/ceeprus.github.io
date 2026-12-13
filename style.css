@@ -353,9 +353,9 @@ a.cee-button {
 
 .project-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: var(--gap);
-  max-width: 800px;
+  max-width: 900px;
   margin: 2rem auto 0;
   padding: 0;
   list-style: none;
@@ -369,9 +369,9 @@ a.cee-button {
 .project-card {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.25rem var(--gap);
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 2rem var(--gap);
   border: 1px solid transparent;
   border-radius: 12px;
   background: #282828;
@@ -392,6 +392,58 @@ a.cee-button {
   margin: 0;
   color: #ccc;
   line-height: 1.5;
+}
+
+.project-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.project-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--click-hover);
+}
+
+.project-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+}
+
+.project-icon-star {
+  color: #f5c518;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.project-icon-bar {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.project-icon-pip {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+}
+
+.project-icon-grid svg {
+  stroke: #4a4a4a;
+  stroke-width: 1.5;
+}
+
+.project-icon-grid text {
+  fill: #aaa;
+  stroke: none;
+  font: 700 5.5px var(--font);
 }
 
 .project-back:focus-visible {
@@ -421,8 +473,22 @@ a.cee-button {
     border-color: var(--click);
   }
 
-  .project-card:hover h2 {
+  .project-card:hover h2,
+  .project-card:hover .project-icon {
     color: var(--ink);
+  }
+
+  .project-card:hover .project-icon-grid svg {
+    stroke: var(--ink);
+  }
+
+  .project-card:hover .project-icon-grid text {
+    fill: var(--ink);
+  }
+
+  .project-card:hover .project-icon-star,
+  .project-card:hover .project-icon img {
+    filter: brightness(1.35);
   }
 }
 
@@ -431,8 +497,16 @@ a.cee-button {
     transition: border-color 0.15s ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .project-card h2 {
+  .project-card h2,
+  .project-icon {
     transition: color 0.15s ease;
+  }
+
+  .project-icon svg,
+  .project-icon text,
+  .project-icon-star,
+  .project-icon img {
+    transition: stroke 0.15s ease, fill 0.15s ease, filter 0.15s ease;
   }
 
   .project-card:active {
@@ -451,7 +525,7 @@ a.cee-button {
   --all: #f0d2fb;
   --soft: #555;
   --muted: #bbb;
-  max-width: 1200px;
+  max-width: 900px;
   margin-inline: auto;
   text-align: left;
   -webkit-user-select: none;
@@ -1504,6 +1578,8 @@ a.cee-button {
 }
 
 .project-float {
+  max-width: 900px;
+  margin-inline: auto;
   margin-bottom: -60px;
   background: none;
   pointer-events: none;
@@ -2442,6 +2518,9 @@ a.cee-button {
 }
 
 .watch-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-left: auto;
 }
 
@@ -4267,7 +4346,7 @@ a.cee-button {
   --cell-line: #4a4a4a;
   --mark: #bb6bd9;
   --mark-ink: #121212;
-  max-width: 640px;
+  max-width: 900px;
   margin-inline: auto;
   text-align: left;
   -webkit-user-select: none;
@@ -4354,12 +4433,39 @@ a.cee-button {
   outline: none;
 }
 
+.bingo-text.bingo-blank {
+  display: inline-block;
+  width: auto;
+  min-width: 2px;
+}
+
 .bingo-text.bingo-squeeze {
   overflow-wrap: anywhere;
 }
 
-.bingo[data-mode="edit"] .bingo-free .bingo-text {
+.bingo-grid {
+  container-type: inline-size;
+}
+
+.bingo-free .bingo-text.bingo-blank::before {
+  content: "FREE";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: calc(100cqw / var(--n, 5) * 0.26);
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transform: translate(-50%, -50%);
+}
+
+.bingo[data-mode="edit"] .bingo-free .bingo-text.bingo-blank::before {
   opacity: 0.6;
+}
+
+.bingo-free.bingo-has-img .bingo-text.bingo-blank::before {
+  color: #fff;
 }
 
 .bingo-cell img {
@@ -4371,15 +4477,7 @@ a.cee-button {
   pointer-events: none;
 }
 
-.bingo-has-img {
-  align-items: flex-end;
-}
-
-.bingo-has-img .bingo-text:not(:empty),
-.bingo-has-img .bingo-text:focus {
-  padding: 0.1em 0.2em;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.65);
+.bingo-has-img .bingo-text {
   color: #fff;
 }
 
@@ -4389,6 +4487,17 @@ a.cee-button {
   inset: 0;
   background: var(--mark);
   opacity: 0.55;
+}
+
+.bingo[data-mode="edit"] .bingo-empty:not(.bingo-picked) {
+  outline: 2px dashed var(--muted);
+  outline-offset: -6px;
+}
+
+.bingo-empty-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .bingo[data-mode="edit"] .bingo-picked {
@@ -4452,6 +4561,65 @@ a.cee-button {
   outline-offset: -3px;
 }
 
+.bingo-tl {
+  border-top-left-radius: 10px;
+}
+
+.bingo-tr {
+  border-top-right-radius: 10px;
+}
+
+.bingo-bl {
+  border-bottom-left-radius: 10px;
+}
+
+.bingo-br {
+  border-bottom-right-radius: 10px;
+}
+
+.bingo .bingo-custom {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.bingo .bingo-custom:has([aria-pressed="true"]) {
+  border-color: var(--click);
+  background: var(--click);
+  color: var(--action-ink);
+}
+
+.bingo .bingo-custom button {
+  min-height: 42px;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.bingo-size {
+  width: 3.5rem;
+  min-height: 32px;
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: 700 0.9rem/1 var(--font);
+}
+
+.bingo-size[hidden] {
+  display: none;
+}
+
+.bingo-size:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .bingo[data-mode="edit"] .bingo-cell:focus-within,
 .bingo-cell:focus-visible {
   z-index: 1;
@@ -4486,6 +4654,397 @@ a.cee-button {
   cursor: pointer;
   touch-action: manipulation;
   transition: border-color 0.15s ease;
+}
+
+.bingo-colors > .bingo-row {
+  margin: 0 0 1rem;
+}
+
+.bingo-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.bingo-icon[hidden] {
+  display: none;
+}
+
+.bingo .mtg-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bingo button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bingo-btn {
+  position: relative;
+}
+
+.bingo-btn.bingo-armed {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-ink);
+}
+
+.bingo-btn.bingo-done {
+  border-color: var(--click);
+  color: var(--click);
+}
+
+.bingo-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--action-ink);
+  font: 0.8rem/1.3 var(--font);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bingo-btn[data-tip]::after {
+    animation: bingo-tip 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bingo-done svg {
+    animation: bingo-swap 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bingo-done svg {
+    animation: bingo-fade 150ms ease;
+  }
+}
+
+@keyframes bingo-tip {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+@keyframes bingo-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(3px);
+  }
+}
+
+@keyframes bingo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.bingo[data-mode="play"] .bingo-mode-label {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bingo-roll svg {
+    animation: bingo-roll 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bingo-roll svg {
+    animation: bingo-fade 150ms ease;
+  }
+}
+
+@keyframes bingo-roll {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+.bingo-cell {
+  font-family: var(--bingo-font, inherit);
+}
+
+.bingo .bingo-title {
+  font-family: var(--bingo-font, var(--font));
+}
+
+.bingo-boxed .bingo-text:not(.bingo-blank) {
+  padding: 0.1em 0.2em;
+  border-radius: 4px;
+}
+
+.bingo-boxed .bingo-text.bingo-blank {
+  background: none !important;
+}
+
+.bingo-cell.bingo-nobg .bingo-text {
+  padding: 0;
+  background: none;
+}
+
+.bingo-free.bingo-nobg .bingo-text.bingo-blank::before {
+  padding: 0;
+  background: none;
+}
+
+.bingo-fx-shadow .bingo-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
+}
+
+.bingo-fx-outline .bingo-text,
+.bingo-free.bingo-has-img.bingo-fx-outline .bingo-text.bingo-blank::before {
+  -webkit-text-stroke: 0.14em #000;
+  paint-order: stroke fill;
+}
+
+.bingo-swatch.bingo-none {
+  background: linear-gradient(to top right, transparent 44%, #e5484d 44% 56%, transparent 56%), var(--bg);
+}
+
+.bingo-btn.bingo-labeled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+}
+
+.bingo-btn.bingo-labeled[hidden] {
+  display: none;
+}
+
+.bingo-btn.bingo-labeled[aria-pressed="true"] {
+  border-color: var(--click);
+  background: var(--click);
+  color: var(--action-ink);
+}
+
+.bingo-square button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.bingo-square .mtg-chips button,
+.bingo-square .bingo-btn.bingo-labeled {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.bingo-square .mtg-chips span {
+  color: inherit;
+  font-size: inherit;
+}
+
+.bingo-square .bingo-btn.bingo-mini {
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  justify-self: end;
+}
+
+.bingo-square .bingo-mini svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bingo-prop.bingo-slider {
+  min-height: 28px;
+}
+
+.bingo-font {
+  align-items: center;
+}
+
+.bingo-font-name {
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bingo-font-name:empty {
+  display: none;
+}
+
+.bingo-card {
+  position: relative;
+}
+
+.bingo-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.bingo-opts .mtg-chips button,
+.bingo-opts .bingo-custom {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.bingo .bingo-opts svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.bingo[data-mode="play"] .bingo-opts,
+.bingo[data-mode="play"] .bingo-square {
+  display: none;
+}
+
+.bingo-square {
+  margin-top: 1rem;
+  padding: var(--gap);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.bingo-square[hidden] {
+  display: none;
+}
+
+.bingo-square textarea {
+  height: calc(4.5em + 1.2rem + 2px);
+  resize: none;
+}
+
+.bingo-square .bingo-swatches {
+  margin-bottom: 0;
+}
+
+.bingo-square output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bingo-cell.bingo-drop,
+.bingo-square.bingo-drop {
+  outline: 2px dashed var(--click);
+  outline-offset: -4px;
+}
+
+.bingo-prop {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.bingo-prop:not(.bingo-slider) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+
+.bingo-prop:not(.bingo-slider) .bingo-prop-icon {
+  justify-self: start;
+}
+
+.bingo-prop.bingo-slider {
+  grid-template-columns: 6.25rem minmax(0, 1fr) 2.75rem 28px;
+  margin-top: 1.25rem;
+}
+
+.bingo-slider + .bingo-slider {
+  margin-top: 0.5rem;
+}
+
+.bingo-prop-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.bingo-prop-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bingo-btn.bingo-icon[aria-pressed="true"] {
+  border-color: var(--click);
+  background: var(--click);
+  color: var(--action-ink);
+}
+
+.bingo-slider output {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bingo-btn.bingo-mini {
+  width: 32px;
+  min-height: 32px;
+}
+
+.bingo-mini svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bingo-range {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--click);
+}
+
+@media (min-width: 1440px) {
+  .bingo-opts {
+    position: absolute;
+    top: 56px;
+    right: calc(100% + 0.75rem);
+    flex-direction: column;
+    width: 9rem;
+    margin: 0;
+  }
+
+  .bingo-opts .mtg-chips {
+    flex-direction: column;
+  }
+
+  .bingo-opts .bingo-size {
+    width: 2.75rem;
+  }
+
+  .bingo-square {
+    position: absolute;
+    top: 56px;
+    left: calc(100% + 0.75rem);
+    width: 21rem;
+    margin: 0;
+  }
 }
 
 .bingo-undo {
@@ -4561,6 +5120,16 @@ a.cee-button {
   --muted: #aaa;
   -webkit-user-select: none;
   user-select: none;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.bingo > :not(.project-top) {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.sep > :not(.project-top) {
   max-width: 760px;
   margin-inline: auto;
 }

@@ -61,6 +61,16 @@ function icon(d) {
   return svg;
 }
 
+function wheel() {
+  var svg = svgEl("svg", { viewBox: "0 0 40 40", width: "20", height: "20", "aria-hidden": "true", focusable: "false" });
+  var g = svgEl("g", { transform: "translate(20 22)" });
+  ["M0 0V-15A15 15 0 0 1 13-7.5Z", "M0 0L13-7.5A15 15 0 0 1 13 7.5Z", "M0 0L13 7.5A15 15 0 0 1 0 15Z", "M0 0V15A15 15 0 0 1-13 7.5Z", "M0 0L-13 7.5A15 15 0 0 1-13-7.5Z", "M0 0L-13-7.5A15 15 0 0 1 0-15Z"].forEach(function (d, i) {
+    g.append(svgEl("path", { d: d, style: "fill:currentColor;stroke:none;opacity:" + (i % 2 ? "0.45" : "1") }));
+  });
+  svg.append(g, svgEl("path", { d: "M15 0h10l-5 8z", style: "fill:currentColor;stroke:none" }));
+  return svg;
+}
+
 function youtube() {
   var svg = svgEl("svg", { viewBox: "0 0 24 24", width: "22", height: "22", "aria-hidden": "true", focusable: "false" });
   svg.append(svgEl("rect", { x: "1.5", y: "5", width: "21", height: "14", rx: "4", style: "fill:#ff0033;stroke:none" }));
@@ -290,7 +300,7 @@ export function start(area) {
       el.people.append(h("button", { type: "button", class: "watch-icon watch-zip", onclick: chooseZip, "aria-label": tip, "data-tip": tip }, brand("letterboxd"), icon(ICONS.upload)), aniListPicker());
     }
     el.people.append(h("button", { type: "button", class: "watch-ghost watch-export-btn", onclick: openExport }, icon(ICONS.download), "Export"));
-    el.people.append(h("button", { type: "button", class: "mtg-go watch-pick", onclick: openWheel, text: state.b ? "Pick for us" : "Pick for me" }));
+    el.people.append(h("button", { type: "button", class: "mtg-go watch-pick", onclick: openWheel }, wheel(), state.b ? "Pick for us" : "Pick for me"));
   }
 
   function removeProfile(p) {

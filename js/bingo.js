@@ -1,7 +1,14 @@
 var KEY = "bingo-card";
 var BACKUP = "bingo-card-mine";
 var SIZES = [3, 4, 5];
+var DEFAULT_TITLE = "B I N G O !";
+var MIN_SIZE = 2;
+var MAX_SIZE = 10;
 var MIN_FONT = 9;
+var MIN_SCALE = 50;
+var MAX_SCALE = 150;
+var PIPS = [[12, 12], [7.5, 7.5, 16.5, 16.5], [7.5, 7.5, 12, 12, 16.5, 16.5], [7.5, 7.5, 16.5, 7.5, 7.5, 16.5, 16.5, 16.5], [7.5, 7.5, 16.5, 7.5, 12, 12, 7.5, 16.5, 16.5, 16.5], [7.5, 7.5, 16.5, 7.5, 7.5, 12, 16.5, 12, 7.5, 16.5, 16.5, 16.5]];
+var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var SAME_FLOOR = 14;
 var IMG_SIDE = 320;
 var IMG_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/;
@@ -30,23 +37,59 @@ function inkOn(hex) {
   return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255 > 0.55 ? "#121212" : "#ffffff";
 }
 
+function inkOf(value) {
+  return inPalette(value) ? value : "";
+}
+
+function scaleOf(value) {
+  return Number.isInteger(value) && value >= MIN_SCALE && value <= MAX_SCALE ? value : 100;
+}
+
+function oneOf(list) {
+  return function (value) { return list.indexOf(value) !== -1 ? value : ""; };
+}
+
+var STYLE = {
+  ink: inkOf,
+  scale: scaleOf,
+  pos: oneOf(["top", "middle", "bottom"]),
+  bg: function (value) { return value === "none" || inPalette(value) ? value : ""; },
+  fx: oneOf(["shadow", "outline", "none"]),
+  track: function (value) { return Number.isInteger(value) && value >= -20 && value <= 20 ? value : 0; }
+};
+var STYLE_KEYS = Object.keys(STYLE);
+var FONT_RE = /^data:[\w\/+.-]*;base64,[A-Za-z0-9+\/=]+$/;
+
+function styled(item, from) {
+  STYLE_KEYS.forEach(function (key) { item[key] = STYLE[key](from && from[key]); });
+  return item;
+}
+
+function emptyStyles() {
+  var out = {};
+  STYLE_KEYS.forEach(function (key) { out[key] = []; });
+  return out;
+}
+
 function blank(size) {
-  return { title: "", size: size, free: true, freeText: "FREE", freeImage: "", same: false, cells: [], images: [], parked: [], extra: "", marks: [], mode: "edit", colors: Object.assign({}, COLORS) };
+  return Object.assign({ title: "", size: size, free: true, freeText: "", freeImage: "", same: false, cells: [], images: [], parked: [], extra: "", marks: [], mode: "edit", font: null, colors: Object.assign({}, COLORS) }, emptyStyles());
 }
 
 function normalize(raw) {
   raw = raw && typeof raw === "object" ? raw : {};
-  var size = SIZES.indexOf(raw.size) !== -1 ? raw.size : 5;
+  var size = Number.isInteger(raw.size) && raw.size >= MIN_SIZE && raw.size <= MAX_SIZE ? raw.size : 5;
   var st = blank(size);
   st.title = str(raw.title, 80);
-  st.free = raw.free !== false;
-  st.freeText = typeof raw.freeText === "string" ? raw.freeText.slice(0, 60) : "FREE";
+  st.freeText = typeof raw.freeText === "string" && raw.freeText !== "FREE" ? raw.freeText.slice(0, 60) : "";
   st.same = raw.same === true;
   st.extra = str(raw.extra, 20000);
   st.mode = raw.mode === "play" ? "play" : "edit";
   st.freeImage = pic(raw.freeImage);
+  if (raw.font && typeof raw.font.data === "string" && raw.font.data.length < 3000000 && FONT_RE.test(raw.font.data)) {
+    st.font = { name: str(raw.font.name, 80) || "Custom font", data: raw.font.data };
+  }
   st.parked = (Array.isArray(raw.parked) ? raw.parked : []).slice(0, 200).map(function (item) {
-    return { text: str(item && item.text, 300), img: pic(item && item.img) };
+    return styled({ text: str(item && item.text, 300), img: pic(item && item.img) }, item);
   }).filter(function (item) { return item.img; });
   var colors = raw.colors && typeof raw.colors === "object" ? raw.colors : {};
   Object.keys(COLORS).forEach(function (key) {
@@ -56,24 +99,62 @@ function normalize(raw) {
     st.cells.push(str(Array.isArray(raw.cells) ? raw.cells[i] : "", 300));
     st.images.push(pic(Array.isArray(raw.images) ? raw.images[i] : ""));
     st.marks.push(Array.isArray(raw.marks) && raw.marks[i] === true);
+    STYLE_KEYS.forEach(function (key) {
+      st[key].push(STYLE[key](Array.isArray(raw[key]) ? raw[key][i] : undefined));
+    });
   }
   return st;
 }
 
-function encode(st) {
-  var data = { title: st.title, size: st.size, free: st.free, freeText: st.freeText, same: st.same, cells: st.cells, extra: st.extra, colors: st.colors };
+function shareData(st) {
+  var data = { size: st.size, cells: st.cells };
+  if (st.title.trim() && st.title !== DEFAULT_TITLE) data.title = st.title;
+  if (st.freeText) data.freeText = st.freeText;
+  if (st.same) data.same = true;
+  if (st.extra.trim()) data.extra = st.extra;
+  var colors = {};
+  Object.keys(COLORS).forEach(function (key) { if (st.colors[key] !== COLORS[key]) colors[key] = st.colors[key]; });
+  if (Object.keys(colors).length) data.colors = colors;
+  if (st.mode === "play" && st.marks.indexOf(true) !== -1) data.marks = st.marks;
+  STYLE_KEYS.forEach(function (key) {
+    var plain = STYLE[key]();
+    if (st[key].some(function (value) { return value !== plain; })) data[key] = st[key];
+  });
+  return data;
+}
+
+function toB64(bytes) {
   var bin = "";
-  new TextEncoder().encode(JSON.stringify(data)).forEach(function (byte) { bin += String.fromCharCode(byte); });
+  bytes.forEach(function (byte) { bin += String.fromCharCode(byte); });
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function decode(text) {
+function fromB64(text) {
   var bin = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })));
+  return Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+}
+
+function piped(bytes, stream) {
+  return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+}
+
+export function encode(st) {
+  var bytes = new TextEncoder().encode(JSON.stringify(shareData(st)));
+  if (typeof CompressionStream !== "function") return Promise.resolve("#c=" + toB64(bytes));
+  return piped(bytes, new CompressionStream("deflate-raw")).then(function (packed) { return "#z=" + toB64(packed); });
+}
+
+export function decodeHash(hash) {
+  return Promise.resolve().then(function () {
+    var bytes = fromB64(hash.slice(3));
+    return /^#z=/.test(hash) ? piped(bytes, new DecompressionStream("deflate-raw")) : bytes;
+  }).then(function (bytes) {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  });
 }
 
 function lines(text) {
-  return text.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+  return text.split(/[\n,]/).map(function (line) { return line.trim(); }).filter(Boolean);
 }
 
 function shuffled(list) {
@@ -85,6 +166,10 @@ function shuffled(list) {
     out[j] = keep;
   }
   return out;
+}
+
+function edgeOf(st, i, img) {
+  return st.fx[i] || (img && (st.bg[i] === "" || st.bg[i] === "none") ? "outline" : "");
 }
 
 function center(st) {
@@ -100,26 +185,51 @@ function slots(st) {
 function pool(st) {
   var out = [];
   var add = function (i) {
-    if (st.cells[i].trim() || st.images[i]) out.push({ text: st.cells[i], img: st.images[i] });
+    if (!st.cells[i].trim() && !st.images[i]) return;
+    var item = { text: st.cells[i], img: st.images[i] };
+    STYLE_KEYS.forEach(function (key) { item[key] = st[key][i]; });
+    out.push(item);
   };
   slots(st).forEach(add);
   var c = center(st);
   if (c !== -1) add(c);
-  return out.concat(st.parked, lines(st.extra).map(function (text) { return { text: text, img: "" }; }));
+  return out.concat(st.parked, lines(st.extra).map(function (text) { return styled({ text: text, img: "" }); }));
 }
 
 function fill(st, changes, list) {
-  var next = normalize(Object.assign({}, st, { cells: [], images: [], marks: [], parked: [] }, changes));
+  var next = normalize(Object.assign({}, st, { cells: [], images: [], marks: [], parked: [] }, emptyStyles(), changes));
   var open = slots(next);
   open.forEach(function (i, k) {
     var item = list[k] || { text: "", img: "" };
     next.cells[i] = item.text;
     next.images[i] = item.img;
+    STYLE_KEYS.forEach(function (key) { next[key][i] = STYLE[key](item[key]); });
   });
   var rest = list.slice(open.length);
   next.parked = rest.filter(function (item) { return item.img; });
   next.extra = rest.filter(function (item) { return !item.img && item.text.trim(); })
     .map(function (item) { return item.text.replace(/\s*\n\s*/g, " "); }).join("\n");
+  return next;
+}
+
+function emptySlots(st) {
+  return slots(st).filter(function (i) { return !st.cells[i].trim() && !st.images[i]; });
+}
+
+export function fillEmpty(st) {
+  var open = emptySlots(st);
+  var list = shuffled(st.parked.concat(lines(st.extra).map(function (text) { return styled({ text: text, img: "" }); })));
+  var next = normalize(Object.assign({}, st, { parked: [] }));
+  open.forEach(function (i, k) {
+    var item = list[k];
+    if (!item) return;
+    next.cells[i] = item.text;
+    next.images[i] = item.img;
+    STYLE_KEYS.forEach(function (key) { next[key][i] = STYLE[key](item[key]); });
+  });
+  var rest = list.slice(open.length);
+  next.parked = rest.filter(function (item) { return item.img; });
+  next.extra = rest.filter(function (item) { return !item.img; }).map(function (item) { return item.text; }).join("\n");
   return next;
 }
 
@@ -187,9 +297,9 @@ function wrap(ctx, text, width) {
   return { lines: out, fits: fits };
 }
 
-function canvasSize(ctx, text, w, h, max) {
+function canvasSize(ctx, text, w, h, max, fam) {
   for (var size = max; size > 12; size--) {
-    ctx.font = size + 'px "Cee Mono", monospace';
+    ctx.font = size + "px " + fam;
     var r = wrap(ctx, text, w);
     if (r.fits && r.lines.length * size * 1.15 <= h) return size;
   }
@@ -202,7 +312,17 @@ export function start(area) {
   var status = $("status");
   var title = $("title");
   var extra = $("extra");
+  var sizeInput = $("size");
   var file = $("file");
+  var squareBox = $("square");
+  var squareText = $("square-text");
+  var scaleInput = $("scale");
+  var trackInput = $("track");
+  var live = $("live");
+  var emptyCount = area.querySelector('[data-act="first-empty"]');
+  var fillButton = area.querySelector('[data-act="fill-empty"]');
+  var clearBtn = area.querySelector('[data-act="clear"]');
+  var armTimer = 0;
   var plainOnly = true;
   var picked = -1;
   var lastWon = 0;
@@ -254,7 +374,58 @@ export function start(area) {
     status.append(" ", button);
   }
 
+  function done(button, text) {
+    live.textContent = text;
+    if (!button) return;
+    clearTimeout(button.doneTimer);
+    if (button.classList.contains("bingo-icon")) {
+      if (!button.idle) button.idle = button.innerHTML;
+      button.innerHTML = CHECK;
+    }
+    button.dataset.tip = text;
+    button.classList.add("bingo-done");
+    button.doneTimer = setTimeout(function () {
+      button.classList.remove("bingo-done");
+      delete button.dataset.tip;
+      if (button.idle) button.innerHTML = button.idle;
+    }, 1800);
+  }
+
+  function disarm() {
+    clearTimeout(armTimer);
+    clearBtn.classList.remove("bingo-armed");
+    delete clearBtn.dataset.tip;
+    clearBtn.setAttribute("aria-label", "Clear card");
+    clearBtn.title = "Clear card";
+  }
+
+  var face = -1;
+
+  function roll(animate) {
+    var next = Math.floor(Math.random() * (face < 0 ? 6 : 5));
+    face = face >= 0 && next >= face ? next + 1 : next;
+    var dots = "";
+    for (var k = 0; k < PIPS[face].length; k += 2) dots += '<circle cx="' + PIPS[face][k] + '" cy="' + PIPS[face][k + 1] + '" r="1.4" fill="currentColor" stroke="none"/>';
+    area.querySelectorAll('[data-act="shuffle"]').forEach(function (button) {
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/>' + dots + "</svg>Shuffle";
+      button.classList.remove("bingo-roll");
+      if (animate) {
+        void button.offsetWidth;
+        button.classList.add("bingo-roll");
+      }
+    });
+  }
+
+  var styleUndo = null;
+
+  function styleApplied() {
+    return !!styleUndo && STYLE_KEYS.every(function (key) {
+      return st[key].every(function (value) { return value === styleUndo.used[key]; });
+    });
+  }
+
   function change(next, message) {
+    styleUndo = null;
     undo = st;
     st = next;
     build();
@@ -277,7 +448,8 @@ export function start(area) {
     grid.style.setProperty("--n", st.size);
     for (var i = 0; i < st.size * st.size; i++) {
       var cell = document.createElement("div");
-      cell.className = "bingo-cell";
+      var n = st.size;
+      cell.className = "bingo-cell" + (i === 0 ? " bingo-tl" : "") + (i === n - 1 ? " bingo-tr" : "") + (i === n * (n - 1) ? " bingo-bl" : "") + (i === n * n - 1 ? " bingo-br" : "");
       cell.dataset.i = i;
       var text = document.createElement("span");
       text.className = "bingo-text";
@@ -301,10 +473,10 @@ export function start(area) {
     area.querySelectorAll("[data-size]").forEach(function (chip) {
       chip.setAttribute("aria-pressed", String(Number(chip.dataset.size) === st.size));
     });
-    var free = area.querySelector('[data-toggle="free"]');
-    free.setAttribute("aria-pressed", String(st.free && st.size % 2 === 1));
-    free.setAttribute("aria-disabled", String(st.size % 2 === 0));
-    free.title = st.size % 2 ? "" : "Only odd sizes have a center square";
+    var custom = SIZES.indexOf(st.size) === -1;
+    area.querySelector('[data-act="custom-size"]').setAttribute("aria-pressed", String(custom));
+    if (custom) sizeInput.hidden = false;
+    if (document.activeElement !== sizeInput) sizeInput.value = st.size;
     area.querySelector('[data-toggle="same"]').setAttribute("aria-pressed", String(st.same));
     area.style.setProperty("--cell-bg", st.colors.bg);
     area.style.setProperty("--cell-ink", st.colors.text);
@@ -351,6 +523,146 @@ export function start(area) {
     remove.hidden = picked === -1 || !imageOf(picked);
   }
 
+  function panel() {
+    var show = picked !== -1 && st.mode === "edit";
+    squareBox.hidden = !show;
+    if (!show) return;
+    var free = picked === center(st);
+    squareText.maxLength = free ? 60 : 300;
+    squareText.placeholder = free ? "FREE" : "";
+    if (document.activeElement !== squareText) squareText.value = free ? st.freeText : st.cells[picked];
+    squareBox.querySelectorAll("[data-ink]").forEach(function (swatch) {
+      swatch.setAttribute("aria-pressed", String(swatch.dataset.ink === st.ink[picked]));
+    });
+    scaleInput.value = st.scale[picked];
+    $("scale-out").textContent = st.scale[picked] + "%";
+    area.querySelector('[data-act="reset-scale"]').hidden = st.scale[picked] === 100;
+    trackInput.value = st.track[picked];
+    $("track-out").textContent = (st.track[picked] > 0 ? "+" : "") + st.track[picked];
+    area.querySelector('[data-act="reset-track"]').hidden = st.track[picked] === 0;
+    var all = area.querySelector('[data-act="style-all"]');
+    var applied = styleApplied();
+    var plain = STYLE_KEYS.every(function (key) { return st[key][picked] === STYLE[key](); });
+    all.hidden = !applied && plain;
+    all.setAttribute("aria-pressed", String(applied));
+    all.lastChild.textContent = applied ? "Undo every square" : "Every square";
+    area.querySelector('[data-act="style-reset"]').hidden = plain;
+    area.querySelector('[data-act="style-reset-all"]').hidden = STYLE_KEYS.every(function (key) {
+      return st[key].every(function (value) { return value === STYLE[key](); });
+    });
+    var pos = st.pos[picked] || "middle";
+    squareBox.querySelectorAll("[data-pos]").forEach(function (chip) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.pos === pos));
+    });
+    squareBox.querySelectorAll("[data-bg]").forEach(function (swatch) {
+      swatch.setAttribute("aria-pressed", String(swatch.dataset.bg === st.bg[picked]));
+    });
+    squareBox.querySelectorAll("[data-fx]").forEach(function (chip) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.fx === edgeOf(st, picked, imageOf(picked))));
+    });
+    pictureButtons();
+  }
+
+  function buildBgs() {
+    var box = $("bg");
+    [["none", "No background"]].concat(PALETTE).forEach(function (entry) {
+      var swatch = document.createElement("button");
+      swatch.type = "button";
+      swatch.className = "bingo-swatch" + (entry[0] === "none" ? " bingo-none" : "");
+      swatch.dataset.bg = entry[0];
+      if (entry[0] !== "none") swatch.style.background = entry[0];
+      swatch.title = entry[1];
+      swatch.setAttribute("aria-label", entry[1]);
+      box.appendChild(swatch);
+    });
+  }
+
+  var FONT_FAMILY = '"BingoCustom", "Cee Mono", monospace';
+  var fontFace = null;
+
+  function loadFont() {
+    if (fontFace) document.fonts.delete(fontFace);
+    fontFace = null;
+    area.style.removeProperty("--bingo-font");
+    $("font-name").textContent = st.font ? st.font.name : "";
+    area.querySelector('[data-act="drop-font"]').hidden = !st.font;
+    if (!st.font) return fit();
+    var face = new FontFace("BingoCustom", "url(" + st.font.data + ")");
+    return face.load().then(function () {
+      document.fonts.add(face);
+      fontFace = face;
+      area.style.setProperty("--bingo-font", FONT_FAMILY);
+      fit();
+    }, function () {
+      st.font = null;
+      save();
+      $("font-name").textContent = "";
+      area.querySelector('[data-act="drop-font"]').hidden = true;
+      say("That font file could not be read. Try a TTF, OTF or WOFF file.");
+    });
+  }
+
+  function family() {
+    return fontFace ? FONT_FAMILY : '"Cee Mono", monospace';
+  }
+
+  function buildInks() {
+    var box = $("ink");
+    PALETTE.forEach(function (entry) {
+      var swatch = document.createElement("button");
+      swatch.type = "button";
+      swatch.className = "bingo-swatch";
+      swatch.dataset.ink = entry[0];
+      swatch.style.background = entry[0];
+      swatch.title = entry[1];
+      swatch.setAttribute("aria-label", entry[1]);
+      box.appendChild(swatch);
+    });
+  }
+
+  function pick(i) {
+    picked = i;
+    grid.querySelectorAll(".bingo-cell").forEach(function (cell) {
+      cell.classList.toggle("bingo-picked", Number(cell.dataset.i) === i);
+    });
+    panel();
+  }
+
+  function setText(i, value) {
+    if (i === center(st)) st.freeText = value;
+    else st.cells[i] = value;
+    save();
+    empties();
+  }
+
+  function empties() {
+    var open = st.mode === "edit" ? emptySlots(st) : [];
+    grid.querySelectorAll(".bingo-cell").forEach(function (cell) {
+      cell.classList.toggle("bingo-empty", open.indexOf(Number(cell.dataset.i)) !== -1);
+    });
+    emptyCount.hidden = !open.length;
+    emptyCount.textContent = open.length + (open.length === 1 ? " empty square" : " empty squares");
+    fillButton.hidden = !open.length || !(st.parked.length || lines(st.extra).length);
+  }
+
+  function moveTo(i, atStart) {
+    var cell = grid.children[i];
+    if (!cell) return;
+    if (st.mode === "play") return cell.focus();
+    focusEnd(cell.firstChild);
+    if (atStart) getSelection().collapse(cell.firstChild, 0);
+  }
+
+  function caretAt(text) {
+    var sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return null;
+    var range = document.createRange();
+    range.selectNodeContents(text);
+    range.setEnd(sel.focusNode, sel.focusOffset);
+    var before = range.toString().length;
+    return { start: before === 0, end: before >= text.textContent.length };
+  }
+
   function paint() {
     var play = st.mode === "play";
     var c = center(st);
@@ -361,7 +673,18 @@ export function start(area) {
       var free = i === c;
       var value = free ? st.freeText : st.cells[i];
       if (document.activeElement !== text) text.textContent = value;
+      text.classList.toggle("bingo-blank", !value);
       var marked = free || st.marks[i];
+      var boxed = st.bg[i] !== "" && st.bg[i] !== "none";
+      text.style.background = boxed ? st.bg[i] + "a6" : "";
+      text.style.color = boxed ? st.ink[i] || inkOn(st.bg[i]) : st.ink[i] && !(play && marked) ? st.ink[i] : "";
+      text.style.letterSpacing = st.track[i] ? st.track[i] / 100 + "em" : "";
+      cell.style.alignItems = { top: "flex-start", middle: "center", bottom: "flex-end" }[st.pos[i]] || "";
+      cell.classList.toggle("bingo-boxed", boxed);
+      cell.classList.toggle("bingo-nobg", st.bg[i] === "none");
+      var edge = edgeOf(st, i, imageOf(i));
+      cell.classList.toggle("bingo-fx-shadow", edge === "shadow");
+      cell.classList.toggle("bingo-fx-outline", edge === "outline");
       var src = imageOf(i);
       var img = cell.querySelector("img");
       if (src) {
@@ -388,7 +711,7 @@ export function start(area) {
         cell.tabIndex = free ? -1 : 0;
         cell.setAttribute("aria-pressed", String(marked));
         if (value.trim()) cell.removeAttribute("aria-label");
-        else cell.setAttribute("aria-label", src ? "Picture square" : "Empty square");
+        else cell.setAttribute("aria-label", src ? "Image square" : "Empty square");
       } else {
         cell.removeAttribute("role");
         cell.removeAttribute("tabindex");
@@ -400,11 +723,12 @@ export function start(area) {
         text.setAttribute("aria-label", free ? "Free square" : "Row " + (Math.floor(i / st.size) + 1) + ", column " + (i % st.size + 1));
       }
     });
-    pictureButtons();
+    panel();
     if (play && won.count !== lastWon) {
       say(won.count ? "Bingo! " + won.count + (won.count === 1 ? " line." : " lines.") : "");
     }
     lastWon = play ? won.count : 0;
+    empties();
     fit();
   }
 
@@ -451,7 +775,7 @@ export function start(area) {
     var shared = filled.length ? Math.min.apply(null, filled) : SAME_FLOOR;
     cells.forEach(function (cell, k) {
       if (sizes[k] === null) cell.firstChild.style.fontSize = "";
-      else apply(cell, st.same ? Math.min(shared, sizes[k]) : sizes[k]);
+      else apply(cell, (st.same ? Math.min(shared, sizes[k]) : sizes[k]) * st.scale[Number(cell.dataset.i)] / 100);
     });
   }
 
@@ -465,8 +789,11 @@ export function start(area) {
     sel.addRange(range);
   }
 
-  function shareLink() {
-    var link = location.origin + location.pathname + "#c=" + encode(st);
+  function shareLink(button) {
+    encode(st).then(function (hash) { copyLink(button, location.origin + location.pathname + hash); });
+  }
+
+  function copyLink(button, link) {
     var show = function () {
       status.textContent = "Copy this link: ";
       var input = document.createElement("input");
@@ -478,9 +805,9 @@ export function start(area) {
       input.select();
     };
     if (!navigator.clipboard) return show();
-    var pics = st.freeImage || st.parked.length || st.images.some(Boolean);
+    var pics = st.freeImage || st.parked.length || st.images.some(Boolean) || st.font;
     navigator.clipboard.writeText(link).then(function () {
-      say(pics ? "Link copied. Pictures are too big for a link, so it carries the text only." : "Link copied. Friends who open it get this card and can shuffle their own.");
+      done(button, pics ? "Copied, text only" : "Link copied");
     }, show);
   }
 
@@ -505,8 +832,7 @@ export function start(area) {
     ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, x, y, size, size);
   }
 
-  function saveImage() {
-    say("Making image…");
+  function saveImage(button) {
     var fonts = document.fonts ? Promise.all([
       document.fonts.load('40px "Cee Mono"'),
       document.fonts.load('700 40px "Cee Mono"')
@@ -514,14 +840,15 @@ export function start(area) {
     var count = st.size * st.size;
     var srcs = [];
     for (var i = 0; i < count; i++) srcs.push(imageOf(i));
-    Promise.all([fonts.catch(function () {}), Promise.all(srcs.map(loadImg))]).then(function (done) {
-      var pics = done[1];
+    Promise.all([fonts.catch(function () {}), Promise.all(srcs.map(loadImg))]).then(function (loaded) {
+      var pics = loaded[1];
       var colors = st.colors;
       var n = st.size;
       var pad = 48;
       var width = 1200;
       var gap = 4;
-      var top = st.title.trim() ? 130 : 0;
+      var heading = st.title.trim() ? st.title : DEFAULT_TITLE;
+      var top = 130;
       var canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = width + top;
@@ -530,13 +857,13 @@ export function start(area) {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      if (top) {
+      {
         ctx.fillStyle = "#fff";
         var tsize = 64;
         do {
-          ctx.font = "700 " + tsize + 'px "Cee Mono", monospace';
-        } while (ctx.measureText(st.title).width > width - pad * 2 && --tsize > 20);
-        ctx.fillText(st.title, width / 2, pad + 40);
+          ctx.font = "700 " + tsize + "px " + family();
+        } while (ctx.measureText(heading).width > width - pad * 2 && --tsize > 20);
+        ctx.fillText(heading, width / 2, pad + 40);
       }
       var gridSize = width - pad * 2;
       var cell = (gridSize - gap * (n + 1)) / n;
@@ -544,9 +871,9 @@ export function start(area) {
       var c = center(st);
       var won = lineCells(st);
       var play = st.mode === "play";
-      var texts = st.cells.map(function (value, i) { return i === c ? st.freeText : value; });
+      var texts = st.cells.map(function (value, i) { return i === c ? st.freeText || "FREE" : value; });
       var sizes = texts.map(function (value, i) {
-        return value.trim() ? canvasSize(ctx, value, inner, pics[i] ? inner * 0.42 : inner, Math.floor(cell * 0.34)) : 0;
+        return value.trim() ? canvasSize(ctx, value, inner, pics[i] ? inner * 0.42 : inner, Math.floor(cell * 0.34), family()) : 0;
       });
       var floor = Math.round(cell * 0.11);
       var filled = sizes.filter(function (size) { return size >= floor; });
@@ -574,26 +901,46 @@ export function start(area) {
           ctx.strokeRect(x + 3, y + 3, cell - 6, cell - 6);
         }
         if (!value.trim()) return;
-        var size = st.same ? Math.min(shared, sizes[i]) : sizes[i];
+        var size = Math.round((st.same ? Math.min(shared, sizes[i]) : sizes[i]) * st.scale[i] / 100);
         ctx.save();
         ctx.beginPath();
         ctx.rect(x, y, cell, cell);
         ctx.clip();
-        ctx.font = (marked ? "700 " : "") + size + 'px "Cee Mono", monospace';
+        ctx.font = (marked ? "700 " : "") + size + "px " + family();
+        ctx.letterSpacing = st.track[i] * size / 100 + "px";
         var rows = wrap(ctx, value, inner).lines;
         var lh = size * 1.15;
-        var mid = y + cell / 2;
-        if (pics[i]) {
-          mid = y + cell - 12 - rows.length * lh / 2;
-          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
-          ctx.fillRect(x + 6, mid - rows.length * lh / 2 - 4, cell - 12, rows.length * lh + 8);
-          ctx.fillStyle = "#fff";
+        var half = rows.length * lh / 2;
+        var pos = st.pos[i] || "middle";
+        var mid = pos === "top" ? y + 12 + half : pos === "bottom" ? y + cell - 12 - half : y + cell / 2;
+        var boxed = st.bg[i] !== "" && st.bg[i] !== "none";
+        if (boxed) {
+          ctx.fillStyle = st.bg[i] + "a6";
+          ctx.fillRect(x + 6, mid - half - 4, cell - 12, rows.length * lh + 8);
+          ctx.fillStyle = st.ink[i] || inkOn(st.bg[i]);
+        } else if (pics[i]) {
+          ctx.fillStyle = st.ink[i] || "#fff";
         } else {
-          ctx.fillStyle = marked ? inkOn(colors.mark) : colors.text;
-          if (i === c && !play) ctx.globalAlpha = 0.6;
+          ctx.fillStyle = marked ? inkOn(colors.mark) : st.ink[i] || colors.text;
+          if (i === c && !play && !st.freeText) ctx.globalAlpha = 0.6;
+        }
+        var edge = edgeOf(st, i, pics[i]);
+        if (edge === "shadow") {
+          ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+          ctx.shadowBlur = size * 0.2;
+          ctx.shadowOffsetY = size * 0.04;
         }
         rows.forEach(function (row, k) {
-          ctx.fillText(row, x + cell / 2, mid + (k - (rows.length - 1) / 2) * lh);
+          var ty = mid + (k - (rows.length - 1) / 2) * lh;
+          if (edge === "outline") {
+            ctx.save();
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = size * 0.28;
+            ctx.lineJoin = "round";
+            ctx.strokeText(row, x + cell / 2, ty);
+            ctx.restore();
+          }
+          ctx.fillText(row, x + cell / 2, ty);
         });
         ctx.restore();
       });
@@ -604,15 +951,15 @@ export function start(area) {
         link.download = slug(st.title) + ".png";
         link.click();
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
-        say("Image saved.");
+        done(button, "Image saved");
       });
     });
   }
 
   function setPicture(i, source) {
-    if (!source || !/^image\//.test(source.type)) return say("That file is not a picture.");
-    if (source.size > 25 * 1024 * 1024) return say("That picture is too big. Use one under 25 MB.");
-    say("Adding picture…");
+    if (!source || !/^image\//.test(source.type)) return say("That file is not an image.");
+    if (source.size > 25 * 1024 * 1024) return say("That image is too big. Use one under 25 MB.");
+    say("Adding image…");
     createImageBitmap(source).then(function (bitmap) {
       var scale = Math.min(1, IMG_SIDE / Math.max(bitmap.width, bitmap.height));
       var canvas = document.createElement("canvas");
@@ -626,9 +973,9 @@ export function start(area) {
       if (i === center(st)) next.freeImage = url;
       else next.images[i] = url;
       picked = i;
-      change(next, "Picture added.");
+      change(next, "Image added.");
     }, function () {
-      say("Could not read that picture. Try a PNG, JPG or WebP.");
+      say("Could not read that image. Try a PNG, JPG or WebP.");
     });
   }
 
@@ -636,7 +983,7 @@ export function start(area) {
     var next = normalize(st);
     if (i === center(st)) next.freeImage = "";
     else next.images[i] = "";
-    change(next, "Picture removed.");
+    change(next, "Image removed.");
   }
 
   grid.addEventListener("input", function (event) {
@@ -650,9 +997,9 @@ export function start(area) {
       focusEnd(text);
       say("That square is full.");
     }
-    if (i === center(st)) st.freeText = value;
-    else st.cells[i] = value;
-    save();
+    setText(i, value);
+    text.classList.toggle("bingo-blank", !value);
+    if (i === picked && document.activeElement !== squareText) squareText.value = value;
     fit(text.parentNode);
   });
 
@@ -673,28 +1020,107 @@ export function start(area) {
   grid.addEventListener("focusin", function (event) {
     var text = event.target.closest(".bingo-text");
     if (!text) return;
-    picked = Number(text.parentNode.dataset.i);
-    grid.querySelectorAll(".bingo-picked").forEach(function (cell) { cell.classList.remove("bingo-picked"); });
-    text.parentNode.classList.add("bingo-picked");
-    pictureButtons();
+    pick(Number(text.parentNode.dataset.i));
+  });
+
+  squareText.addEventListener("input", function () {
+    if (picked === -1) return;
+    var cell = grid.children[picked];
+    setText(picked, squareText.value);
+    cell.firstChild.textContent = squareText.value;
+    cell.firstChild.classList.toggle("bingo-blank", !squareText.value);
+    fit(cell);
+  });
+
+  trackInput.addEventListener("input", function () {
+    if (picked === -1) return;
+    st.track[picked] = STYLE.track(Number(trackInput.value));
+    paint();
+    save();
+  });
+
+  scaleInput.addEventListener("input", function () {
+    if (picked === -1) return;
+    st.scale[picked] = scaleOf(Number(scaleInput.value));
+    panel();
+    fit();
+    save();
+  });
+
+  clearBtn.addEventListener("blur", disarm);
+
+  document.addEventListener("pointerdown", function (event) {
+    if (picked === -1 || event.target.closest(".bingo-grid, .bingo-square, button, input, textarea, label, details")) return;
+    pick(-1);
   });
 
   var hasFiles = function (event) {
     return event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types, "Files") !== -1;
   };
 
+  var dropOn = null;
+
+  function dropTarget(node) {
+    if (dropOn === node) return;
+    if (dropOn) dropOn.classList.remove("bingo-drop");
+    dropOn = node;
+    if (node) node.classList.add("bingo-drop");
+  }
+
   grid.addEventListener("dragover", function (event) {
     if (!hasFiles(event)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = st.mode === "edit" ? "copy" : "none";
+    dropTarget(st.mode === "edit" ? event.target.closest(".bingo-cell") : null);
   });
 
   grid.addEventListener("drop", function (event) {
     if (!hasFiles(event)) return;
     event.preventDefault();
+    dropTarget(null);
     var cell = event.target.closest(".bingo-cell");
-    if (st.mode !== "edit") return say("Switch to Edit to add pictures.");
+    if (st.mode !== "edit") return say("Switch to Edit to add images.");
     if (cell && event.dataTransfer.files.length) setPicture(Number(cell.dataset.i), event.dataTransfer.files[0]);
+  });
+
+  squareBox.addEventListener("dragover", function (event) {
+    if (!hasFiles(event) || picked === -1) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    dropTarget(squareBox);
+  });
+
+  squareBox.addEventListener("drop", function (event) {
+    if (!hasFiles(event) || picked === -1) return;
+    event.preventDefault();
+    dropTarget(null);
+    if (event.dataTransfer.files.length) setPicture(picked, event.dataTransfer.files[0]);
+  });
+
+  ["dragleave", "dragend"].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      if (type === "dragend" || !event.relatedTarget || !dropOn || !dropOn.contains(event.relatedTarget)) dropTarget(null);
+    });
+  });
+
+  $("font-file").addEventListener("change", function () {
+    var source = $("font-file").files[0];
+    $("font-file").value = "";
+    if (!source) return;
+    if (source.size > 2 * 1024 * 1024) return say("That font is too big. Use one under 2 MB.");
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data = String(reader.result).replace(/^data:[^;,]*;base64,/, "data:font/" + (source.name.split(".").pop() || "ttf").toLowerCase() + ";base64,");
+      if (!FONT_RE.test(data)) return say("That font file could not be read. Try a TTF, OTF or WOFF file.");
+      st.font = { name: source.name.replace(/\.[^.]+$/, "").slice(0, 80) || "Custom font", data: data };
+      loadFont().then(function () {
+        var button = area.querySelector('[data-act="pick-font"]');
+        if (st.font && !save(true)) say("The font works now but is too big to keep after a reload.");
+        else if (st.font) done(button, "Font added");
+      });
+    };
+    reader.onerror = function () { say("Could not read that font file."); };
+    reader.readAsDataURL(source);
   });
 
   file.addEventListener("change", function () {
@@ -710,6 +1136,25 @@ export function start(area) {
     var cell = event.target.closest(".bingo-cell");
     if (!cell) return;
     if (event.isComposing || event.keyCode === 229) return;
+    var i = Number(cell.dataset.i);
+    var n = st.size;
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[event.key];
+    if (step && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      var to = i + step;
+      if (to < 0 || to >= n * n) return;
+      if (st.mode === "edit") {
+        var at = caretAt(cell.firstChild);
+        var multi = cell.firstChild.textContent.indexOf("\n") !== -1;
+        if (!at) return;
+        if (step === -1 && !at.start) return;
+        if (step === 1 && !at.end) return;
+        if (step === -n && multi && !at.start) return;
+        if (step === n && multi && !at.end) return;
+      }
+      event.preventDefault();
+      moveTo(to, step === 1);
+      return;
+    }
     if (st.mode === "edit" && event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       var next = cell.nextElementSibling;
@@ -740,9 +1185,24 @@ export function start(area) {
     save();
   });
 
+  sizeInput.addEventListener("blur", function (event) {
+    if (SIZES.indexOf(st.size) !== -1 && !(event.relatedTarget && event.relatedTarget.dataset.act === "custom-size")) sizeInput.hidden = true;
+  });
+
+  sizeInput.addEventListener("change", function () {
+    var size = Math.round(Number(sizeInput.value));
+    if (!(size >= MIN_SIZE && size <= MAX_SIZE)) {
+      sizeInput.value = st.size;
+      return say("Pick a size from " + MIN_SIZE + " to " + MAX_SIZE + ".");
+    }
+    sizeInput.value = size;
+    if (size !== st.size) change(resize(st, size), "Card is now " + size + "×" + size + ".");
+  });
+
   extra.addEventListener("input", function () {
     st.extra = extra.value;
     save();
+    empties();
   });
 
   area.addEventListener("click", function (event) {
@@ -756,21 +1216,37 @@ export function start(area) {
       save();
     } else if (button.dataset.size) {
       var size = Number(button.dataset.size);
+      sizeInput.hidden = true;
       if (size !== st.size) change(resize(st, size), "Card is now " + size + "×" + size + ".");
-    } else if (button.dataset.toggle === "free") {
-      if (st.size % 2 === 0) return;
-      st.free = !st.free;
-      build();
-      save();
+    } else if (button.dataset.act === "custom-size") {
+      if (!sizeInput.hidden && SIZES.indexOf(st.size) !== -1) {
+        sizeInput.hidden = true;
+        return;
+      }
+      sizeInput.hidden = false;
+      sizeInput.value = st.size;
+      sizeInput.focus();
+      sizeInput.select();
     } else if (button.dataset.toggle === "same") {
       st.same = !st.same;
       sync();
       fit();
       save();
     } else if (button.dataset.act === "shuffle") {
+      roll(true);
       change(shuffle(st), "Shuffled.");
     } else if (button.dataset.act === "clear") {
-      change(normalize(Object.assign({}, st, { title: "", cells: [], images: [], parked: [], freeImage: "", marks: [], extra: "" })), "Card cleared.");
+      if (!clearBtn.classList.contains("bingo-armed")) {
+        clearBtn.classList.add("bingo-armed");
+        clearBtn.dataset.tip = "Click again to clear";
+        clearBtn.setAttribute("aria-label", "Click again to clear the card");
+        clearBtn.title = "Click again to clear the card";
+        live.textContent = "Click again to clear the card.";
+        armTimer = setTimeout(disarm, 4000);
+        return;
+      }
+      disarm();
+      change(normalize(Object.assign({}, st, { title: "", cells: [], images: [], parked: [], freeImage: "", marks: [], extra: "" }, emptyStyles())), "Card cleared.");
     } else if (button.dataset.act === "unmark") {
       change(normalize(Object.assign({}, st, { marks: [] })), "Marks cleared.");
     } else if (button.dataset.act === "undo" && undo) {
@@ -779,6 +1255,84 @@ export function start(area) {
       build();
       save();
       say("Undone.");
+    } else if (button.dataset.act === "reset-track") {
+      if (picked === -1) return;
+      st.track[picked] = 0;
+      trackInput.focus();
+      paint();
+      save();
+    } else if (button.dataset.act === "reset-scale") {
+      if (picked === -1) return;
+      st.scale[picked] = 100;
+      scaleInput.focus();
+      panel();
+      fit();
+      save();
+    } else if (button.dataset.pos) {
+      if (picked === -1) return;
+      st.pos[picked] = button.dataset.pos;
+      paint();
+      fit();
+      save();
+    } else if (button.dataset.bg) {
+      if (picked === -1) return;
+      st.bg[picked] = st.bg[picked] === button.dataset.bg ? "" : button.dataset.bg;
+      paint();
+      save();
+    } else if (button.dataset.fx) {
+      if (picked === -1) return;
+      var want = edgeOf(st, picked, imageOf(picked)) === button.dataset.fx ? "none" : button.dataset.fx;
+      st.fx[picked] = "";
+      if (edgeOf(st, picked, imageOf(picked)) !== (want === "none" ? "" : want)) st.fx[picked] = want;
+      paint();
+      save();
+    } else if (button.dataset.act === "style-all") {
+      if (picked === -1) return;
+      if (styleApplied()) {
+        STYLE_KEYS.forEach(function (key) { st[key] = styleUndo.before[key]; });
+        styleUndo = null;
+        paint();
+        save();
+        live.textContent = "Square styles restored.";
+        return;
+      }
+      var from = picked;
+      styleUndo = { before: {}, used: {} };
+      STYLE_KEYS.forEach(function (key) {
+        styleUndo.before[key] = st[key].slice();
+        styleUndo.used[key] = st[key][from];
+        st[key] = st[key].map(function () { return st[key][from]; });
+      });
+      paint();
+      save();
+      live.textContent = "Used on every square.";
+    } else if (button.dataset.act === "first-empty") {
+      var first = grid.querySelector(".bingo-empty");
+      if (first) moveTo(Number(first.dataset.i));
+    } else if (button.dataset.act === "fill-empty") {
+      var before = emptySlots(st).length;
+      var filled = fillEmpty(st);
+      var left = emptySlots(filled).length;
+      change(filled, (before - left) + (before - left === 1 ? " square filled" : " squares filled") + (left ? ", " + left + " still empty." : "."));
+    } else if (button.dataset.act === "style-reset-all") {
+      change(normalize(Object.assign({}, st, emptyStyles())), "Every square is back to defaults.");
+    } else if (button.dataset.act === "style-reset") {
+      if (picked === -1) return;
+      STYLE_KEYS.forEach(function (key) { st[key][picked] = STYLE[key](); });
+      paint();
+      save();
+      live.textContent = "Square back to defaults.";
+    } else if (button.dataset.act === "pick-font") {
+      $("font-file").click();
+    } else if (button.dataset.act === "drop-font") {
+      st.font = null;
+      save();
+      loadFont();
+    } else if (button.dataset.ink !== undefined) {
+      if (picked === -1) return;
+      st.ink[picked] = st.ink[picked] === button.dataset.ink ? "" : button.dataset.ink;
+      paint();
+      save();
     } else if (button.dataset.swatch) {
       st.colors[button.dataset.row] = button.dataset.swatch;
       sync();
@@ -788,7 +1342,7 @@ export function start(area) {
       sync();
       save();
     } else if (button.dataset.act === "pick-image") {
-      if (picked === -1) say("Click a square first, then Add picture.");
+      if (picked === -1) say("Click a square first, then Image.");
       else file.click();
     } else if (button.dataset.act === "drop-image") {
       if (picked !== -1) removePicture(picked);
@@ -806,41 +1360,51 @@ export function start(area) {
       }
       undo = null;
       build();
+      loadFont();
       save();
       say("Your card is back.");
     } else if (button.dataset.act === "share") {
-      shareLink();
+      shareLink(button);
     } else if (button.dataset.act === "image") {
-      saveImage();
+      saveImage(button);
     }
   });
 
   var hash = location.hash;
-  var opened = /^#c=/.test(hash);
-  var broken = false;
-  var full = false;
-  if (opened) {
-    try {
-      var shared = normalize(decode(hash.slice(3)));
-      shared.mode = "play";
-      if (pool(st).length && !backup()) {
-        try {
-          localStorage.setItem(BACKUP, JSON.stringify(st));
-        } catch (error) {
-          full = true;
-        }
+  var linked = /^#[cz]=/.test(hash);
+  if (linked) history.replaceState(null, "", location.pathname);
+
+  function openShared(raw) {
+    var shared = normalize(raw);
+    shared.mode = "play";
+    if (pool(st).length && !backup()) {
+      try {
+        localStorage.setItem(BACKUP, JSON.stringify(st));
+      } catch (error) {
+        history.replaceState(null, "", location.pathname + hash);
+        return "full";
       }
-      if (full) opened = false;
-      else st = shared;
-    } catch (error) {
-      opened = false;
-      broken = true;
     }
-    if (!full) history.replaceState(null, "", location.pathname);
+    st = shared;
+    build();
+    loadFont();
+    save();
+    return "opened";
+  }
+
+  function announce(result) {
+    $("mine").hidden = !backup();
+    if (result === "opened") {
+      say("Opened a shared card." + (backup() ? " Your own card is saved until you pick Keep this one." : ""));
+    } else if (result === "full") {
+      say("No room to keep your own card, so the shared card was not opened. Remove some images and reload.");
+    } else if (result === "broken") {
+      say("That link is broken. Ask for a new one.");
+    }
   }
 
   addEventListener("hashchange", function () {
-    if (/^#c=/.test(location.hash)) location.reload();
+    if (/^#[cz]=/.test(location.hash)) location.reload();
   });
 
   var pending = 0;
@@ -851,15 +1415,14 @@ export function start(area) {
   if (document.fonts) document.fonts.ready.then(function () { fit(); });
 
   buildColors();
+  buildInks();
+  buildBgs();
+  roll(false);
   build();
+  loadFont();
   $("mine").hidden = !backup();
-  if (opened) {
-    save();
-    say("Opened a shared card. New card shuffles your own copy." + (backup() ? " Your own card is saved until you pick Keep this one." : ""));
-  } else if (full) {
-    say("No room to keep your own card, so the shared card was not opened. Remove some pictures and reload.");
-  } else if (broken) {
-    say("That link is broken. Ask for a new one.");
+  if (linked) {
+    decodeHash(hash).then(openShared, function () { return "broken"; }).then(announce);
   } else if (st.mode === "edit") {
     status.textContent = "";
   }

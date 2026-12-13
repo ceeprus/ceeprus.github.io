@@ -6,11 +6,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#1e1e1e" />
-  <style data-inline>@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }:root { --bg: #1e1e1e; --ink: #fff; --bar: #000; --accent: #bb6bd9; --rule: #ccc; --note: #2196f3; --action: #f00; --action-hover: #ff4d4d; --action-ink: #121212; --click: #bb6bd9; --click-hover: #d08ee6; --font: "Cee Mono", "Courier New", Courier, monospace; --font-head: var(--font); --gap: 16px; --thumb: 400px; color-scheme: dark; }*, ::before, ::after { box-sizing: border-box; }html { font-size: 93.75%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }body { margin: 0px; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--font); }h1 { margin: 10px 0px; font: 400 2.4rem/1.5 var(--font-head); }a { color: inherit; }a:hover { color: var(--accent); }.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }.bar { background: var(--bar); text-align: center; animation: 0.4s ease 0s 1 normal none running bar-in; }.bar nav { display: flex; flex-wrap: wrap; justify-content: center; padding: 1px 0px; }.bar a, .bar button { position: relative; min-width: 44px; padding: 0px 24px; border: 0px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }.bar a::before, .bar button::before { content: ""; position: absolute; inset: -11px 0px; }.bar a:focus-visible, .bar button:focus-visible { outline-offset: 1px; }.bar a:hover, .bar button:hover { color: var(--accent); }.bar a[aria-current="page"], .bar a.accent { color: var(--accent); }@media (max-width: 480px){.bar a, .bar button { padding: 0px 12px; }}@media (max-width: 360px){.bar a, .bar button { padding: 0px 7px; }}@keyframes bar-in { 
+  <style data-inline>@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }:root { --bg: #1e1e1e; --ink: #fff; --bar: #000; --accent: #bb6bd9; --rule: #ccc; --note: #2196f3; --action: #f00; --action-hover: #ff4d4d; --action-ink: #121212; --click: #bb6bd9; --click-hover: #d08ee6; --font: "Cee Mono", "Courier New", Courier, monospace; --font-head: var(--font); --gap: 16px; --thumb: 400px; color-scheme: dark; }*, ::before, ::after { box-sizing: border-box; }html { font-size: 93.75%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }body { margin: 0px; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--font); }h1 { margin: 10px 0px; font: 400 2.4rem/1.5 var(--font-head); }img { max-width: 100%; height: auto; }a { color: inherit; }a:hover { color: var(--accent); }.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }.bar { background: var(--bar); text-align: center; animation: 0.4s ease 0s 1 normal none running bar-in; }.bar nav { display: flex; flex-wrap: wrap; justify-content: center; padding: 1px 0px; }.bar a, .bar button { position: relative; min-width: 44px; padding: 0px 24px; border: 0px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }.bar a::before, .bar button::before { content: ""; position: absolute; inset: -11px 0px; }.bar a:focus-visible, .bar button:focus-visible { outline-offset: 1px; }.bar a:hover, .bar button:hover { color: var(--accent); }.bar a[aria-current="page"], .bar a.accent { color: var(--accent); }@media (max-width: 480px){.bar a, .bar button { padding: 0px 12px; }}@media (max-width: 360px){.bar a, .bar button { padding: 0px 7px; }}@keyframes bar-in { 
   0% { transform: translateY(-100%); opacity: 0; }
   100% { transform: none; opacity: 1; }
-}.page { padding: var(--gap); text-align: center; }.gallery { max-width: 800px; margin-inline: auto; }.note { padding: 0.5rem; border: 1px solid var(--note); }.ceeNoSelect { -webkit-user-select: none; user-select: none; }@media (prefers-reduced-motion: reduce){.bar, .buttonclick:active { animation: auto ease 0s 1 normal none running none; }}.project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--gap); max-width: 800px; margin: 2rem auto 0px; padding: 0px; list-style: none; text-align: left; }.project-list li { display: flex; }.project-card { display: flex; flex: 1 1 0%; flex-direction: column; gap: 0.5rem; padding: 1.25rem var(--gap); border: 1px solid transparent; border-radius: 12px; background: rgb(40, 40, 40); color: var(--ink); text-decoration: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }.project-card h2 { margin: 0px; color: var(--click-hover); font: 700 1.3rem/1.2 var(--font-head); }.project-card p { margin: 0px; color: rgb(204, 204, 204); line-height: 1.5; }.project-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }@media (hover: hover) and (pointer: fine){.project-card:hover { border-color: var(--click); }.project-card:hover h2 { color: var(--ink); }}@media (prefers-reduced-motion: no-preference){.project-card { transition: border-color 0.15s, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }.project-card h2 { transition: color 0.15s; }.project-card:active { transform: scale(0.98); }}</style>
-  <link rel="prefetch" href="/style.css?v=137" as="style" />
+}.page { padding: var(--gap); text-align: center; }.gallery { max-width: 800px; margin-inline: auto; }.note { padding: 0.5rem; border: 1px solid var(--note); }.ceeNoSelect { -webkit-user-select: none; user-select: none; }@media (prefers-reduced-motion: reduce){.bar, .buttonclick:active { animation: auto ease 0s 1 normal none running none; }}.project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--gap); max-width: 900px; margin: 2rem auto 0px; padding: 0px; list-style: none; text-align: left; }.project-list li { display: flex; }.project-card { display: flex; flex: 1 1 0%; align-items: flex-start; gap: 1rem; padding: 2rem var(--gap); border: 1px solid transparent; border-radius: 12px; background: rgb(40, 40, 40); color: var(--ink); text-decoration: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }.project-card h2 { margin: 0px; color: var(--click-hover); font: 700 1.3rem/1.2 var(--font-head); }.project-card p { margin: 0px; color: rgb(204, 204, 204); line-height: 1.5; }.project-card > div { display: flex; flex-direction: column; gap: 0.5rem; }.project-icon { position: relative; display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; color: var(--click-hover); }.project-icon svg { width: 100%; height: 100%; fill: none; stroke: currentcolor; }.project-icon-star { color: rgb(245, 197, 24); font-size: 34px; line-height: 1; }.project-icon-bar { width: 32px; height: 32px; image-rendering: pixelated; }.project-icon-pip { position: absolute; width: 15px; height: 15px; }.project-icon-grid svg { stroke: rgb(74, 74, 74); stroke-width: 1.5; }.project-icon-grid text { fill: rgb(170, 170, 170); stroke: none; font: 700 5.5px var(--font); }.project-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }@media (hover: hover) and (pointer: fine){.project-card:hover { border-color: var(--click); }.project-card:hover h2, .project-card:hover .project-icon { color: var(--ink); }.project-card:hover .project-icon-grid svg { stroke: var(--ink); }.project-card:hover .project-icon-grid text { fill: var(--ink); }.project-card:hover .project-icon-star, .project-card:hover .project-icon img { filter: brightness(1.35); }}@media (prefers-reduced-motion: no-preference){.project-card { transition: border-color 0.15s, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }.project-card h2, .project-icon { transition: color 0.15s; }.project-icon svg, .project-icon text, .project-icon-star, .project-icon img { transition: stroke 0.15s, fill 0.15s, filter 0.15s; }.project-card:active { transform: scale(0.98); }}</style>
+  <link rel="prefetch" href="/style.css?v=179" as="style" />
   <script>if (/^#e=/.test(location.hash)) location.replace("/site/projects/meet/" + location.hash);</script>
   <link rel="icon" type="image/png" href="/img/favicon-white.png" />
 </head>
@@ -31,39 +31,57 @@
   <main class="page">
     <ul class="project-list">
       <li>
-        <a class="project-card" href="/site/projects/meet/">
-          <h2>Meet</h2>
-          <p>Pick dates or a time range, share the link, and everyone marks when they are free.</p>
-        </a>
-      </li>
-      <li>
-        <a class="project-card" href="/site/projects/mtg/">
-          <h2>MTG</h2>
-          <p>Magic rules cheat sheet with card lookup.</p>
-        </a>
-      </li>
-      <li>
-        <a class="project-card" href="/site/projects/goty/">
-          <h2>GOTY</h2>
-          <p>The Game Awards nominees since 2014.</p>
-        </a>
-      </li>
-      <li>
-        <a class="project-card" href="/site/projects/watch/">
-          <h2>Watch Together</h2>
-          <p>Get movie recommendations, lets you upload multiple archives to recommend new stuff.</p>
-        </a>
-      </li>
-      <li>
         <a class="project-card" href="/site/projects/bingo/">
-          <h2>Bingo</h2>
-          <p>Make a bingo card, type straight into the squares, shuffle, share a link or save it as an image.</p>
+          <span class="project-icon project-icon-grid" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="5"/><path d="M8.6 1v38M16.2 1v38M23.8 1v38M31.4 1v38M1 8.6h38M1 16.2h38M1 23.8h38M1 31.4h38"/><text x="20" y="22" text-anchor="middle">FREE</text></svg></span>
+          <div>
+            <h2>Bingo</h2>
+            <p>Make a bingo card, share it as a link or save it as an image.</p>
+          </div>
         </a>
       </li>
       <li>
         <a class="project-card" href="/site/projects/separator/">
-          <h2>Bookmark Separator</h2>
-          <p>Grey divider for the Chrome bookmarks bar. Drag it up and clear its name.</p>
+          <span class="project-icon" aria-hidden="true"><img class="project-icon-bar" src="/site/projects/separator/bar.png" alt=""></span>
+          <div>
+            <h2>Bookmark Separator</h2>
+            <p>Divider for the Chrome bookmarks bar.</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="project-card" href="/site/projects/goty/">
+          <span class="project-icon" aria-hidden="true"><span class="project-icon-star">&#9733;</span></span>
+          <div>
+            <h2>GOTY</h2>
+            <p>The Game Awards nominees since 2014.</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="project-card" href="/site/projects/meet/">
+          <span class="project-icon" aria-hidden="true"><svg viewBox="0 0 40 40" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="32" height="29" rx="4"/><path d="M4 15h32M12 4v6M28 4v6"/><g stroke="none"><rect x="10" y="20" width="6" height="5" fill="#bb6bd9"/><rect x="17" y="20" width="6" height="5" fill="#f0d2fb"/><rect x="17" y="27" width="6" height="5" fill="#6f4787"/><rect x="24" y="27" width="6" height="5" fill="#9656b4"/></g></svg></span>
+          <div>
+            <h2>Meet</h2>
+            <p>Pick dates or a time range, share the link, and everyone marks when they are free.</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="project-card" href="/site/projects/mtg/">
+          <span class="project-icon" aria-hidden="true"><img class="project-icon-pip" src="https://svgs.scryfall.io/card-symbols/W.svg" alt="" style="left:12.5px;top:-0.5px"><img class="project-icon-pip" src="https://svgs.scryfall.io/card-symbols/U.svg" alt="" style="left:24.9px;top:8.5px"><img class="project-icon-pip" src="https://svgs.scryfall.io/card-symbols/B.svg" alt="" style="left:20.1px;top:23px"><img class="project-icon-pip" src="https://svgs.scryfall.io/card-symbols/R.svg" alt="" style="left:4.9px;top:23px"><img class="project-icon-pip" src="https://svgs.scryfall.io/card-symbols/G.svg" alt="" style="left:0.1px;top:8.5px"></span>
+          <div>
+            <h2>MTG</h2>
+            <p>Magic rules cheat sheet with card lookup.</p>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="project-card" href="/site/projects/watch/">
+          <span class="project-icon" aria-hidden="true"><svg viewBox="0 0 40 40" stroke="none"><g transform="translate(20 22)"><path d="M0 0V-15A15 15 0 0 1 13-7.5Z" fill="#bb6bd9"/><path d="M0 0L13-7.5A15 15 0 0 1 13 7.5Z" fill="#4b3a57"/><path d="M0 0L13 7.5A15 15 0 0 1 0 15Z" fill="#9656b4"/><path d="M0 0V15A15 15 0 0 1-13 7.5Z" fill="#6f4787"/><path d="M0 0L-13 7.5A15 15 0 0 1-13-7.5Z" fill="#f0d2fb"/><path d="M0 0L-13-7.5A15 15 0 0 1 0-15Z" fill="#4b3a57"/><circle r="3" fill="#282828"/></g><path d="M16 1h8l-4 7z" fill="currentColor"/></svg></span>
+          <div>
+            <h2>Watch Together</h2>
+            <p>Get movie recommendations, lets you upload multiple archives to recommend new stuff.</p>
+          </div>
         </a>
       </li>
     </ul>

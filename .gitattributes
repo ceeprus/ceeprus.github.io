@@ -7,3 +7,4 @@
 *.txt text eol=lf
 *.bin binary
 *.js text eol=lf
+*.svg text eol=lf
