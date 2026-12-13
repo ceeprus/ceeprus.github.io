@@ -4555,3 +4555,26 @@ a.cee-button {
     transform: scale(0.97);
   }
 }
+
+.sep {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.sep-drag {
+  display: inline-flex;
+  padding: 1rem 2rem;
+  border: 1px dashed var(--rule);
+  border-radius: 12px;
+  cursor: grab;
+}
+
+.sep-drag:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sep-hint {
+  color: #aaa;
+  font-size: 0.9rem;
+}

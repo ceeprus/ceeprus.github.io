@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Bookmark Separator</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e1e1e" />
+  <style data-inline>@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }@font-face { font-family: "Cee Mono"; src: url("/fonts/CeeMono-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }:root { --bg: #1e1e1e; --ink: #fff; --bar: #000; --accent: #bb6bd9; --rule: #ccc; --note: #2196f3; --action: #f00; --action-hover: #ff4d4d; --action-ink: #121212; --click: #bb6bd9; --click-hover: #d08ee6; --font: "Cee Mono", "Courier New", Courier, monospace; --font-head: var(--font); --gap: 16px; --thumb: 400px; color-scheme: dark; }*, ::before, ::after { box-sizing: border-box; }html { font-size: 93.75%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }body { margin: 0px; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--font); }h1 { margin: 10px 0px; font: 400 2.4rem/1.5 var(--font-head); }img { max-width: 100%; height: auto; }a { color: inherit; }a:hover { color: var(--accent); }.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }.bar { background: var(--bar); text-align: center; animation: 0.4s ease 0s 1 normal none running bar-in; }.bar nav { display: flex; flex-wrap: wrap; justify-content: center; padding: 1px 0px; }.bar a, .bar button { position: relative; min-width: 44px; padding: 0px 24px; border: 0px; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }.bar a::before, .bar button::before { content: ""; position: absolute; inset: -11px 0px; }.bar a:focus-visible, .bar button:focus-visible { outline-offset: 1px; }.bar a:hover, .bar button:hover { color: var(--accent); }.bar a[aria-current="page"], .bar a.accent { color: var(--accent); }@media (max-width: 480px){.bar a, .bar button { padding: 0px 12px; }}@media (max-width: 360px){.bar a, .bar button { padding: 0px 7px; }}@keyframes bar-in { 
+  0% { transform: translateY(-100%); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}.page { padding: var(--gap); text-align: center; }.ceeNoSelect { -webkit-user-select: none; user-select: none; }.reset { margin-top: 3rem; padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }.reset:hover { border-color: var(--ink); }@media (prefers-reduced-motion: reduce){.bar, .buttonclick:active { animation: auto ease 0s 1 normal none running none; }}.project-back:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }@media (prefers-reduced-motion: no-preference){.project-back, .mtg-clear { transition: border-color 0.15s, color 0.15s, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }.project-back:active, .mtg-clear:active { transform: scale(0.97); }}.project-top { position: sticky; top: 0px; z-index: 3; display: flex; align-items: start; gap: 0.5rem; padding: 0.5rem 0px; background: var(--bg); text-align: left; }.project-back { box-sizing: border-box; display: flex; flex: 0 0 auto; align-items: center; min-height: 44px; margin: 0px; padding-block: 0px; background: var(--bg); text-decoration: none; }.sep { max-width: 640px; margin-inline: auto; }.sep-drag { display: inline-flex; padding: 1rem 2rem; border: 1px dashed var(--rule); border-radius: 12px; cursor: grab; }.sep-drag:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }.sep-hint { color: rgb(170, 170, 170); font-size: 0.9rem; }</style>
+  <link rel="stylesheet" href="/style.css?v=132" media="print" onload="this.media='all'" data-full />
+  <link rel="icon" type="image/png" href="/img/favicon-white.png" />
+</head>
+
+<body>
+  <header class="bar ceeNoSelect">
+    <nav aria-label="Main">
+      <a href="/index.html">Home</a>
+      <a href="/site/about.html">About</a>
+      <a href="????????????">404</a>
+      <a href="/site/fun.html">Okayu</a>
+      <a href="/site/projects.html" aria-current="page">Projects</a>
+      <a href="/site/cevap.html" tabindex="-1" aria-hidden="true"> </a>
+    </nav>
+    <h1 class="sr-only">Bookmark Separator</h1>
+  </header>
+
+  <main class="page">
+    <div class="sep">
+      <div class="project-top">
+        <a class="reset project-back" href="/site/projects.html">Back</a>
+      </div>
+      <p>Drag the bar to your bookmarks bar.</p>
+      <a class="sep-drag" href="/site/projects/separator/bar.html"><img src="/site/projects/separator/bar.png" alt="" width="48" height="48"></a>
+      <p class="sep-hint">Then edit it: clear the name, keep the URL. Open it once so the icon loads. Add <code>?1</code>, <code>?2</code> to the URL for more.</p>
+    </div>
+  </main>
+</body>
+
+</html>
