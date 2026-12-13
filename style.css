@@ -4558,8 +4558,16 @@ a.cee-button {
 
 .sep {
   --line: #4a4a4a;
+  --muted: #aaa;
+  -webkit-user-select: none;
+  user-select: none;
   max-width: 640px;
   margin-inline: auto;
+}
+
+.sep-title {
+  margin: 1.5rem 0 0;
+  font: 700 1.2rem/1.3 var(--font-head);
 }
 
 .sep-grid {
@@ -4567,7 +4575,7 @@ a.cee-button {
   grid-template-columns: repeat(10, 44px);
   gap: 0.4rem;
   justify-content: center;
-  margin-block: 1rem;
+  margin-block: 0.5rem 1rem;
 }
 
 .sep-drag {
@@ -4580,8 +4588,10 @@ a.cee-button {
   cursor: grab;
 }
 
-.sep-drag:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .sep-drag:hover {
+    border-color: var(--ink);
+  }
 }
 
 .sep-steps {
@@ -4600,7 +4610,7 @@ kbd {
   font: inherit;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 540px) {
   .sep-grid {
     grid-template-columns: repeat(5, 44px);
   }
@@ -4612,6 +4622,7 @@ kbd {
 }
 
 .sep-hint {
-  color: #aaa;
+  margin: 0.25rem 0;
+  color: var(--muted);
   font-size: 0.9rem;
 }
