@@ -3459,7 +3459,7 @@ a.cee-button {
   overflow: hidden;
   margin-top: -0.3rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3469,15 +3469,22 @@ a.cee-button {
   position: absolute;
   top: 5px;
   right: 5px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid #000;
-  border-radius: 50%;
-  background: var(--muted);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--p-glass);
+  color: var(--p-ink-2);
+}
+
+.play-tile-own svg {
+  width: 14px;
+  height: 14px;
 }
 
 .play-tile-both {
-  background: var(--both);
+  color: var(--both);
 }
 
 .play-tile-sale {
@@ -3486,9 +3493,9 @@ a.cee-button {
   right: 5px;
   padding: 1px 4px;
   border-radius: 4px;
-  background: #4c6b22;
-  color: #beee11;
-  font-size: 0.75rem;
+  background: var(--p-sale-bg);
+  color: var(--p-sale);
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -3496,7 +3503,7 @@ a.cee-button {
 }
 
 .play-tile-own + .play-tile-sale {
-  right: 22px;
+  right: 29px;
 }
 
 .play-tile:focus-visible {
@@ -3771,7 +3778,7 @@ a.cee-button {
 
 .play-wall[data-size="xs"] .play-tile-name {
   min-height: 1.3em;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   -webkit-line-clamp: 1;
 }
 
@@ -3821,10 +3828,14 @@ a.cee-button {
   letter-spacing: 0.04em;
 }
 
+.play-initials::before {
+  content: attr(data-initials);
+}
+
 .play-tile-badge {
   margin-top: -0.3rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6090,7 +6101,7 @@ kbd {
     --play-media-h: 110px;
   }
 
-  .play-media-box {
+  .play .play-media > .play-media-box {
     padding: 56px 8px 72px;
   }
 
@@ -6131,7 +6142,7 @@ kbd {
 
 .play-import-msg a,
 .play-import-steps a:not(.watch-ghost) {
-  color: var(--click);
+  color: var(--p-accent-soft);
   text-underline-offset: 3px;
 }
 
@@ -6148,7 +6159,7 @@ kbd {
 }
 
 .play-import-steps li::marker {
-  color: var(--accent);
+  color: var(--p-accent-soft);
   font-weight: 700;
 }
 
@@ -6164,7 +6175,7 @@ kbd {
 
 .play-import-progress li.play-import-done::after {
   content: " \2713";
-  color: var(--accent);
+  color: var(--p-accent-soft);
 }
 
 .play-import-card {
@@ -6256,7 +6267,7 @@ kbd {
   padding: 0.3rem 0.5rem;
   background: rgba(0, 0, 0, 0.75);
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   text-align: left;
   text-overflow: ellipsis;
@@ -6335,7 +6346,10 @@ kbd {
 }
 
 .play .play-import-advanced summary {
-  width: max-content;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: 0.25rem;
   font-weight: 400;
   cursor: pointer;
   list-style: none;
@@ -6388,7 +6402,7 @@ kbd {
 
 .play .play-import-name {
   padding: 0.3rem 0.5rem;
-  border-color: transparent;
+  border-color: transparent transparent var(--p-line);
   background: transparent;
   font-size: 1.15rem;
   font-weight: 700;
@@ -6402,7 +6416,7 @@ kbd {
 
 .play .play-import-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
   gap: 0.5rem;
   margin: 0;
 }
@@ -6417,7 +6431,7 @@ kbd {
 
 .play .play-import-stats dt {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-import-stats dd {
@@ -6569,7 +6583,7 @@ kbd {
 
 .play-tag-hint {
   margin: 0.4rem 0.25rem 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play-tag-opts {
@@ -6784,8 +6798,8 @@ kbd {
 
 .play-pick[aria-pressed="true"] img,
 .play-pick[aria-pressed="true"] .play-tile-art {
-  border-color: var(--both);
-  box-shadow: 0 0 0 2px var(--both);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .play-pick-mark {
@@ -6797,8 +6811,8 @@ kbd {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--both);
-  color: #000;
+  background: var(--accent);
+  color: var(--action-ink);
   opacity: 0;
   transform: scale(0.6);
 }
@@ -6875,7 +6889,7 @@ kbd {
   padding: 0 0.35rem;
   border-radius: 4px;
   background: var(--bg);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play-plat-pop .play-plat-name {
@@ -6907,7 +6921,7 @@ kbd {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.35);
   color: var(--ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play-meta-chip svg {
@@ -6931,7 +6945,7 @@ kbd {
 .play .play-seg button {
   min-height: 38px;
   border-color: transparent;
-  border-radius: 8px;
+  border-radius: 4px;
   background: none;
 }
 
@@ -6949,7 +6963,7 @@ kbd {
 }
 
 .play .play-links {
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.35rem;
   margin-top: 0.75rem;
 }
@@ -7381,7 +7395,6 @@ kbd {
   width: 14px;
   height: 14px;
   transform: rotate(90deg);
-  transition: transform 160ms ease-out;
 }
 
 .play .play-desc-more[aria-expanded="true"] {
@@ -7431,7 +7444,7 @@ kbd {
 }
 
 .play .play-filter-row .watch-label {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-filter-row .watch-tab-icon,
@@ -7624,7 +7637,6 @@ kbd {
 
 .play .play-spin-won {
   filter: brightness(1.15) drop-shadow(0 0 6px rgba(187, 107, 217, 0.6));
-  transform: scale(1.04);
 }
 
 .play .play-spin-won .play-spin-edge {
@@ -7640,12 +7652,11 @@ kbd {
   position: absolute;
   top: -10px;
   left: 50%;
-  width: 0;
-  height: 0;
+  width: 24px;
+  height: 26px;
   margin-left: -12px;
-  border-top: 26px solid var(--p-ink);
-  border-right: 12px solid transparent;
-  border-left: 12px solid transparent;
+  background: var(--p-ink);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
 }
 
@@ -7727,7 +7738,7 @@ kbd {
 
 .play .play-spin-tag {
   margin: 0;
-  color: var(--accent);
+  color: var(--p-accent-soft);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -7938,7 +7949,7 @@ kbd {
 }
 
 .play .play-spin-thumb .play-initials {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .play .play-spin-name {
@@ -8224,7 +8235,7 @@ kbd {
 
 .play .play-like-mark {
   flex: none;
-  color: var(--accent);
+  color: var(--p-accent-soft);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1;
@@ -8244,6 +8255,7 @@ kbd {
   padding: 0.05rem 0.4rem;
   border-radius: 8px;
   background: var(--p-fill-3);
+  color: var(--p-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -8595,7 +8607,7 @@ html:has(.play dialog[open]) {
 }
 
 .play .play-plat-group .play-plat-head {
-  color: var(--brand, var(--muted));
+  color: var(--p-ink-2);
 }
 
 .play .play-plat-group .play-plat-head svg,
@@ -8636,8 +8648,8 @@ html:has(.play dialog[open]) {
 
 .play {
   --p-page: #191919;
-  --p-sunk: #151515;
-  --p-panel: #282828;
+  --p-sunk: #111111;
+  --p-panel: #2c2c2c;
   --p-slab: #242424;
   --p-raised: #3a3a3a;
   --p-line-soft: #343434;
@@ -8663,7 +8675,7 @@ html:has(.play dialog[open]) {
   --p-like: #e5484d;
   --p-no-ink: #ffb3ba;
   --p-sale: #beee11;
-  --p-sale-bg: #4c6b22;
+  --p-sale-bg: #46641f;
   --p-itch: #fa5c5c;
   --b-pc: #4cc2ff;
   --b-playstation: #4b9dff;
@@ -8690,7 +8702,7 @@ html:has(.play dialog[open]) {
   border-radius: 4px;
   background: rgba(0, 0, 0, 0.75);
   color: var(--p-ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -8856,7 +8868,7 @@ html:has(.play dialog[open]) {
 .play .play-tile .play-tile-why {
   inset: 0 0 auto;
   overflow: hidden;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   white-space: normal;
   display: flex;
@@ -8988,13 +9000,13 @@ html:has(.play dialog[open]) {
 .play .play-filter-row .watch-range-head {
   height: 18px;
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 18px;
 }
 
 .play .play-filter-row .watch-range-val {
   color: var(--p-ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -9201,7 +9213,7 @@ body.play-bg-e.play-scrolled .play .project-top {
   border-radius: 6px;
   background: var(--p-sunk);
   color: var(--p-ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   white-space: nowrap;
   opacity: 0;
@@ -9244,8 +9256,10 @@ body.play-bg-e.play-scrolled .play .project-top {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .play .play-tile:hover .play-tile-long .play-tile-run {
-    transform: none;
+  .play .play-tile-run,
+  .play .play-tile:hover .play-tile-long .play-tile-run,
+  .play .play-tile:focus-visible .play-tile-long .play-tile-run {
+    transition: none;
   }
 }
 
@@ -9298,7 +9312,7 @@ body.play-bg-e.play-scrolled .play .project-top {
   padding: 0 0.5rem;
   border-radius: 8px;
   color: var(--p-ink-2);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 
@@ -9356,7 +9370,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 .play .play-set-title {
   margin: 0.15rem 0.5rem 0.2rem;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-set {
@@ -9383,7 +9397,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play-set-desc {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.35;
 }
 
@@ -9470,7 +9484,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .play-players-note {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-players-flip {
@@ -9534,8 +9548,6 @@ body.play-bg-e.play-scrolled .play .project-top {
   background: var(--p-glass);
   box-shadow: 0 4px 14px var(--p-shade);
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 140ms ease-out, transform 140ms ease-out;
   --qb: clamp(18px, calc((100cqi - 16px) / 5), 30px);
   max-width: 100%;
   padding: 2px;
@@ -9580,13 +9592,13 @@ body.play-bg-e.play-scrolled .play .project-top {
 .play .play-ai {
   display: inline-grid;
   place-items: center;
-  height: 22px;
+  height: 24px;
   margin-left: 0.35rem;
   padding: 0 0.45rem;
   border: 1px solid var(--p-edge-2);
   border-radius: 4px;
   color: var(--p-ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   vertical-align: middle;
@@ -9668,7 +9680,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .project-top .play-cmd > .watch-tabs .watch-tab-n {
   margin-left: 6px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .project-top .play-view-btn {
@@ -9708,6 +9720,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .play-find-in {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -9794,7 +9807,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .play-dd-tip {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-dd-pop .mtg-chips {
@@ -9814,7 +9827,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 .play .play-dd-pop .watch-range-head {
   display: flex;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-dd-pop .watch-range-val {
@@ -9931,7 +9944,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .play-seeds-head .watch-meta {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .play .play-seeds-pop .play-seed-list {
@@ -10090,7 +10103,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 .play .project-top .play-active-row .watch-chip {
   min-height: 28px;
   padding-block: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 .play .play-dd-pop .mtg-chips button {
@@ -10170,7 +10183,7 @@ body.play-bg-e.play-scrolled .play .project-top {
 .play .play-top-eyebrow {
   margin: 0;
   color: var(--p-ink-2);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -10248,7 +10261,7 @@ body.play-bg-e.play-scrolled .play .project-top {
   gap: 0.4rem;
   align-self: flex-end;
   color: var(--p-ink-2);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -10349,7 +10362,7 @@ body.play-bg-e.play-scrolled .play .project-top {
   border-radius: 50%;
   background: var(--p-glass);
   color: var(--p-ink);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
@@ -10481,6 +10494,183 @@ body.play-scrolled .play .play-active-row {
   position: absolute;
   top: 2px;
   right: 0;
-  font-size: 0.62rem;
+  font-size: 0.8rem;
   line-height: 1;
+}
+
+.play .play-set-reset[data-armed] {
+  color: var(--p-no-ink);
+}
+
+@media (min-width: 761px) and (max-width: 1399px) {
+  .play .project-top .watch-people .watch-pick {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+
+  .play .project-top .watch-people .watch-pick svg {
+    margin: 0;
+  }
+
+  .play .project-top .play-dd-v {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1279px) {
+  .play .project-top .play-find {
+    flex-basis: 120px !important;
+  }
+}
+
+.play:not(.play-no-reason) .play-wall:not([data-size="xs"]) .play-tile:is(:hover, :focus-visible) .play-tile-why ~ :is(.play-tile-own, .play-tile-sale) {
+  top: 34px;
+}
+
+@media (max-width: 380px) {
+  .play .play-top-acts .play-quick {
+    --qb: 28px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play .play-spin-stepper .play-spin-step:not([aria-disabled="true"]):hover,
+  .play .play-spin-seg .watch-mode:not([aria-pressed="true"]):hover {
+    background: var(--p-fill-2);
+    color: var(--p-ink);
+  }
+}
+
+@media (forced-colors: active) {
+  .play .play-spin-pointer {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .play .play-spin-seg .watch-mode[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.play .play-media-stack:not(.play-media-stack-playing):has(> :only-child) {
+  grid-template-rows: minmax(0, 1fr);
+  width: calc(var(--play-media-h) * 16 / 9);
+}
+
+@media (max-width: 480px) {
+  .play .watch-detail-box {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding: 0.75rem;
+  }
+
+  .play .play-players-head > svg {
+    display: none;
+  }
+}
+
+.play .play-stars .watch-half {
+  width: 24px;
+  height: 48px;
+}
+
+.play .play-stars .watch-half svg {
+  width: 48px;
+  height: 48px;
+}
+
+.play .play-stars .watch-half-r svg {
+  margin-left: -24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play dialog :is(button, a):not(.play-spin-disc):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play .watch-more-text:not(.play-set-reset):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .play .play-log-btn[aria-pressed="true"]:hover {
+    filter: brightness(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play .play-desc-more svg {
+    transition: transform 160ms ease-out;
+  }
+}
+
+.play .watch-detail-box .watch-overview {
+  max-width: 75ch;
+}
+
+.play dialog :where(.watch-ghost, .mtg-go) {
+  border-radius: 8px;
+}
+
+@media (forced-colors: active) {
+  .play-media-play::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+.play-import-steps ~ .play-import-msg:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .play .play-quick {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play .play-quick {
+    transition: opacity 140ms ease-out, transform 140ms ease-out;
+  }
+
+  .play .play-quick-btn:active,
+  .play .play-tile:active img,
+  .play .play-tile:active .play-tile-art,
+  .play .play-top-poster:active {
+    transform: scale(0.96);
+  }
+}
+
+.play .play-tile-why > .play-why-short,
+.play .play-wall[data-size="s"] .play-tile-why > .play-why-long {
+  display: none;
+}
+
+.play .play-wall[data-size="s"] .play-tile-why > .play-why-short {
+  display: inline;
+}
+
+.play .play-quick-btn {
+  font: inherit;
+}
+
+@media (max-width: 760px) {
+  .play .project-top .watch-people {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+  }
 }

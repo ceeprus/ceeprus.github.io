@@ -341,7 +341,7 @@
           var r = rows && rows[0];
           return r ? { rush: r.hastily || 0, main: r.normally || 0, full: r.completely || 0 } : null;
         });
-      });
+      }).then(function (b) { return b && (b.main > 300 * 3600 || (b.full && b.main > b.full)) ? null : b; });
     }
 
     function itch(path, page) {
@@ -408,7 +408,7 @@
 
     function steamPrices(ids, cc) {
       if (!/^[A-Z]{2}$/.test(cc || "")) return Promise.resolve({});
-      return bulk(function (id) { return "sprice:" + id + ":" + cc; }, DAY / 4, ids, 100, function (chunk) { return post("prices", cc + ":" + chunk.join(",")); });
+      return bulk(function (id) { return "sprice2:" + id + ":" + cc; }, DAY / 4, ids, 100, function (chunk) { return post("prices", cc + ":" + chunk.join(",")); });
     }
 
     function playthrough(title) {

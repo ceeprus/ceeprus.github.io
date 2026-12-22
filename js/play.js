@@ -65,7 +65,7 @@ function icon(d) {
 function brand(name, size) {
   var px = String(size || 16);
   if (name === "backloggd") {
-    return h("img", { class: "play-brand", src: "https://backloggd.com/favicon.ico", alt: "", width: px, height: px, decoding: "async", draggable: "false", referrerpolicy: "no-referrer", onerror: function (e) { var g = window.PlayIcons && window.PlayIcons.el("import-backloggd", +px); if (g) e.target.replaceWith(g); else e.target.remove(); } });
+    return h("img", { class: "play-brand", src: "https://backloggd.com/favicon.ico", alt: "", width: px, height: px, decoding: "async", draggable: "false", referrerpolicy: "no-referrer", onerror: function (e) { var g = window.PlayIcons && window.PlayIcons.el("import-backloggd", +px); if (g) { g.classList.add("play-brand"); e.target.replaceWith(g); } else e.target.remove(); } });
   }
   var d = window.PlayBrands && window.PlayBrands[name];
   if (!d) return name === "steam" && window.PlayIcons ? window.PlayIcons.el("import-steam", +px) : null;
@@ -108,6 +108,31 @@ function h(tag, attrs) {
     if (child == null || child === false) continue;
     node.append(child);
   }
+  return node;
+}
+
+function onBackdrop(box, close) {
+  var down = null;
+  box.addEventListener("pointerdown", function (e) { down = e.target; });
+  box.addEventListener("click", function (e) {
+    var start = down;
+    down = null;
+    if (e.target !== box || start !== box) return;
+    var r = box.getBoundingClientRect();
+    if (box.tagName === "DIALOG" && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    close();
+  });
+}
+
+function setKids(node, kids) {
+  node.replaceChildren.apply(node, kids.filter(Boolean));
+  return node;
+}
+
+function nameFrom(node, rest) {
+  var words = function (n) { return n.nodeType === 3 ? n.textContent.trim() : Array.prototype.map.call(n.childNodes, words).filter(Boolean).join(" "); };
+  var seen = words(node);
+  node.setAttribute("aria-label", seen.replace(/\s+/g, " ") + ": " + rest);
   return node;
 }
 
@@ -174,7 +199,7 @@ var ITCH_TAGS = {
 var ITCH_EXTRA = [["tag-cozy", "Cozy"], ["tag-pixel-art", "Pixel art"], ["tag-roguelike", "Roguelike"], ["tag-metroidvania", "Metroidvania"], ["tag-short", "Short"], ["tag-atmospheric", "Atmospheric"], ["tag-psychological-horror", "Psychological horror"], ["tag-story-rich", "Story rich"], ["tag-retro", "Retro"], ["tag-cute", "Cute"], ["tag-low-poly", "Low poly"], ["tag-game-jam", "Game jam"]];
 var ITCH_ADULT = /\b(nsfw|18\+|hentai|porn\w*|adult|erotic\w*|lewd|sex\w*|nude\w*)\b/i;
 var STATUS_NAMES = [["played", "Played"], ["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"]];
-var SUB_NAMES = [["played", "Played"], ["completed", "Completed"], ["retired", "Retired"], ["shelved", "Shelved"], ["abandoned", "Abandoned"]];
+var SUB_NAMES = [["played", "Just played"], ["completed", "Completed"], ["retired", "Retired"], ["shelved", "Shelved"], ["abandoned", "Abandoned"]];
 var SHELVES = [["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"], ["played", "Played"], ["no", "Not interested"]];
 var LIB_SORTS = [["recent", "Recently added", "sort-new"], ["hours", "Hours", "sort-hours"], ["rating", "Rating", "sort-rating"], ["name", "Name", "sort-name"]];
 var SIZES = [["xs", "XS", 88], ["s", "S", 112], ["m", "M", 140], ["l", "L", 180]];
@@ -253,8 +278,8 @@ export function start(area) {
   var fileInput = h("input", { type: "file", accept: ".json,application/json", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
   var dialog = h("dialog", { class: "watch-trailer-box watch-export-box", "aria-labelledby": "PlayDialogTitle" });
   var detailBox = h("dialog", { class: "watch-trailer-box watch-detail-box", "aria-label": "Game details" });
-  area.append(fileInput, dialog, detailBox);
-  [dialog, detailBox].forEach(function (box) { box.addEventListener("click", function (e) { if (e.target === box) box.close(); }); });
+  area.append(dialog, detailBox);
+  [dialog, detailBox].forEach(function (box) { onBackdrop(box, function () { box.close(); }); });
   el.below = h("div", { class: "play-below" });
   el.top = h("section", { class: "play-top", "aria-label": "Top pick for you", hidden: true });
   el.list.before(el.below, el.top);
@@ -378,7 +403,7 @@ export function start(area) {
     }
     el.people.append(
       moreMenu(),
-      h("button", { type: "button", class: "mtg-go watch-pick", onclick: openWheel }, wheelIcon(), state.b ? "Pick for us" : "Pick for me"));
+      h("button", { type: "button", class: "mtg-go watch-pick", title: state.b ? "Pick for us" : "Pick for me", onclick: openWheel }, wheelIcon(), state.b ? "Pick for us" : "Pick for me"));
   }
 
   function openFriend() {
@@ -434,7 +459,10 @@ export function start(area) {
 
   new MutationObserver(function () {
     var t = dialog.querySelector("#PlayDialogTitle");
-    if (dialog.dataset.brand && t && !t.querySelector(".play-brand")) t.prepend(brand(dialog.dataset.brand));
+    if (!dialog.dataset.brand || !t || t.hasAttribute("data-branded")) return;
+    t.setAttribute("data-branded", "");
+    var mark = brand(dialog.dataset.brand);
+    if (mark) t.prepend(mark);
   }).observe(dialog, { childList: true, subtree: true });
 
   function addSource(p, friend) {
@@ -474,14 +502,31 @@ export function start(area) {
         msg.textContent = "";
       } }, h("span", { class: "play-set-text" }, h("span", { class: "play-set-name", text: name }), h("span", { class: "play-set-desc", text: desc })), h("span", { class: "play-switch", "aria-hidden": "true" }));
     };
+    var reset = h("button", { type: "button", class: "watch-more-text play-set-reset", onclick: function () { resetSettings(); }, text: "Reset" });
     var panel = h("div", { class: "watch-pop watch-pop-right play-more-pop", id: "PlayMore", hidden: true },
-      h("div", { class: "play-set-head" }, h("strong", { text: "Settings" }), h("button", { type: "button", class: "watch-more-text play-set-reset", onclick: function () {
-        state.opts = {};
-        try { localStorage.removeItem("play-settings"); localStorage.removeItem("play-itch"); } catch (err) {}
-        panel.querySelectorAll("[data-set]").forEach(function (b) { b.setAttribute("aria-checked", String(opt(b.getAttribute("data-set")))); });
-        setOpt("prices", opt("prices"));
-        msg.textContent = "Settings are back to their defaults.";
-      }, text: "Reset" })));
+      h("div", { class: "play-set-head" }, h("strong", { text: "Settings" }), reset));
+    var resetTimer = null;
+    function disarmReset() {
+      clearTimeout(resetTimer);
+      reset.removeAttribute("data-armed");
+      reset.textContent = "Reset";
+    }
+    reset.addEventListener("blur", disarmReset);
+    function resetSettings() {
+      if (!reset.hasAttribute("data-armed")) {
+        reset.setAttribute("data-armed", "");
+        reset.textContent = "Press again to reset";
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(disarmReset, 4000);
+        return;
+      }
+      disarmReset();
+      state.opts = {};
+      try { localStorage.removeItem("play-settings"); localStorage.removeItem("play-itch"); } catch (err) {}
+      panel.querySelectorAll("[data-set]").forEach(function (b) { b.setAttribute("aria-checked", String(opt(b.getAttribute("data-set")))); });
+      setOpt("prices", opt("prices"));
+      msg.textContent = "Settings are back to their defaults.";
+    }
     SETTINGS.forEach(function (g) {
       var box = h("div", { class: "play-set-group", role: "group", "aria-labelledby": "PlaySet-" + g[0] }, h("span", { class: "watch-label play-set-title", id: "PlaySet-" + g[0], text: g[1] }));
       g[2].forEach(function (x) { box.append(row(x[0], x[1], x[2])); });
@@ -501,6 +546,7 @@ export function start(area) {
       var r = trigger.getBoundingClientRect();
       panel.style.setProperty("--pin-top", Math.round(r.bottom + 6) + "px");
       panel.style.setProperty("--pin-right", Math.max(8, Math.round(document.documentElement.clientWidth - r.right)) + "px");
+      disarmReset();
       wipe.removeAttribute("data-armed");
       wipe.lastChild.textContent = "Clear all saved data";
       msg.textContent = "";
@@ -1689,7 +1735,7 @@ export function start(area) {
     if (row.cover) list.push(row.cover);
     if (!steamFirst && row.steam) list.push(steamArt(row.steam, "library_600x900"));
     if (row.steam) list.push(steamArt(row.steam, "header"));
-    var fallback = function () { return h("span", { class: cls + "-art play-initials", "aria-hidden": "true", text: initials(row.title) }); };
+    var fallback = function () { return h("span", { class: cls + "-art play-initials", "aria-hidden": "true", "data-initials": initials(row.title) }); };
     if (!list.length) return fallback();
     var i = 0;
     var wide = function (u) { return /header\.jpg$/.test(u) ? "play-art-wide" : ""; };
@@ -1902,12 +1948,12 @@ export function start(area) {
     var rateRow = h("div", { class: "play-log-rate" }, stars,
       rating == null ? null : h("span", { class: "play-stars-val", "aria-hidden": "true", text: rating + " / 5" }),
       rating != null ? h("button", { type: "button", class: "watch-more-text", "data-k": "r-clear", "aria-label": "Clear rating", onclick: function () { change("r-0.5", { rating: null }); }, text: "Clear" }) : null,
-      logBtn("like", cur.liked ? "Liked" : "Like", pic("like", ICONS.heart), cur.liked, function () { change("like", { liked: !cur.liked }); }, "Like"));
+      logBtn("like", cur.liked ? "Liked" : "Like", pic("like", ICONS.heart), cur.liked, function () { change("like", { liked: !cur.liked }); }));
     var hidden = row.collection && state.series.has(row.collection.id);
     var disc = h("div", { class: "watch-row play-actions play-quiet", role: "group", "aria-label": "Suggestions" },
       logBtn("more", "More like this", pic("more-like", ICONS.match), cur.more, function () { change("more", { more: !cur.more, no: false }); }),
       logBtn("no", "Not interested", pic("not-interested", ICONS.cross), cur.no, function () { change("no", { no: !cur.no, more: false }); }),
-      row.collection ? logBtn("series", "Hide series", pic("hide-series", ICONS.ban), hidden, function () { hideSeries(row).then(function () { drawEditor(box, row, "series"); }); }, "Hide the " + row.collection.name + " series") : null);
+      row.collection ? logBtn("series", "Hide series", pic("hide-series", ICONS.ban), hidden, function () { hideSeries(row).then(function () { drawEditor(box, row, "series"); }); }, "Hide series: " + row.collection.name) : null);
     var acted = cur.status || cur.rating != null || cur.liked || cur.more || cur.no;
     box.replaceChildren(status, subs || "", rateRow, disc, acted ? h("p", { class: "play-effect", role: "status", "aria-live": "polite", text: effectText(cur) }) : "");
     if (acted) teachDone(true);
@@ -1983,7 +2029,7 @@ export function start(area) {
     }
     rows.slice(0, state.shown).forEach(function (row) { el.list.append(wall ? tile(row) : card(row)); });
     if (rows.length > state.shown) el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.shown += STEP; renderList(); }, text: "Show more (" + (rows.length - state.shown) + " left)" })));
-    else if (!search && state.filters.view !== "library" && !moreState().done) {
+    else if (!search && state.filters.view !== "library" && !moreState().done && (rows.length || moreState().failed || moreState().auto >= AUTO_PAGES)) {
       var m = moreState();
       el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", disabled: m.busy, onclick: function () { m.failed = false; m.auto = 0; loadMore(); }, text: m.busy ? "Loading more games…" : m.failed ? "Couldn't load more games. Try again" : "Load more games" }), m.failed));
     }
@@ -2012,7 +2058,7 @@ export function start(area) {
       } }, icon(d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"));
     };
     var reason = !why ? null : /^like /.test(why) ? "Plays like " + why.slice(5) : why.charAt(0).toUpperCase() + why.slice(1);
-    el.top.replaceChildren(
+    setKids(el.top, [
       big ? h("div", { class: "play-top-bg", "aria-hidden": "true", style: "background-image:url(\"" + big + "\")" }) : null,
       h("button", { type: "button", class: "play-top-poster", "aria-label": "Open " + title, title: "Open " + title, onclick: function () { openDetail(row); } }, coverImg(row)),
       h("div", { class: "play-top-text" },
@@ -2020,7 +2066,7 @@ export function start(area) {
         h("h2", { class: "play-top-title", title: title, text: title }),
         h("p", { class: "play-top-meta" }, row.year ? h("span", { class: "watch-year", text: String(row.year) }) : null, reason ? h("span", { class: "play-top-why" }, h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }), seed ? seedArt({ id: seed.dbId, icon: seed.icon, steam: seed.steam }) : null, h("span", { text: reason })) : null),
         h("div", { class: "play-top-acts" }, quickBar(row), h("button", { type: "button", class: "watch-ghost play-top-open", onclick: function () { openDetail(row); } }, "Open"))),
-      top.length > 1 ? h("div", { class: "play-top-nav" }, step(-1, "play-top-prev"), h("span", { class: "play-top-n", text: (at + 1) + " / " + top.length }), step(1, "play-top-next")) : null);
+      top.length > 1 ? h("div", { class: "play-top-nav" }, step(-1, "play-top-prev"), h("span", { class: "play-top-n", text: (at + 1) + " / " + top.length }), step(1, "play-top-next")) : null]);
   }
 
   function moreState() {
@@ -2161,6 +2207,16 @@ export function start(area) {
     return h("span", { class: "play-price" + (p.discount ? " play-price-sale" : "") }, p.discount ? h("b", { text: "-" + p.discount + "%" }) : null, h("span", { text: String(p.text || "").replace(/\s+[A-Z]{3}$/, "") }));
   }
 
+  function clampedDesc(text) {
+    var p = h("p", { class: "watch-overview play-clamp", text: text });
+    if (text.length <= 260) return p;
+    return h("div", { class: "play-desc" }, p, h("button", { type: "button", class: "play-desc-more", "aria-expanded": "false", onclick: function (e) {
+      var open = !p.classList.toggle("play-clamp");
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+      e.currentTarget.firstChild.textContent = open ? "Less" : "More";
+    } }, h("span", { text: "More" }), pic("next")));
+  }
+
   function hrs(sec) { var h0 = sec / 3600; return h0 < 1 ? "<1 h" : (h0 < 10 ? Math.round(h0 * 2) / 2 : Math.round(h0)) + " h"; }
 
   function beatTag(b) { return b && b.main ? h("span", { class: "play-price", text: hrs(b.main) }) : null; }
@@ -2283,14 +2339,8 @@ export function start(area) {
     if (row.series) owned.push(row.series + " more in the " + (row.collection ? row.collection.name : "same") + " series");
     var why = reasonOf(row);
     var actions = inDialog ? editor(row) : h("div", { class: "watch-row play-actions" },
-      h("button", { type: "button", class: "watch-ghost watch-export-btn", "aria-label": "Log " + title, onclick: function () { openDetail(row); } }, pic("played", ICONS.star), "Log it"));
-    var desc = row.description ? h("p", { class: "watch-overview" + (inDialog ? " play-clamp" : ""), text: row.description }) : null;
-    var descMore = inDialog && desc && row.description.length > 260 ? h("button", { type: "button", class: "play-desc-more", "aria-expanded": "false", onclick: function (e) {
-      var open = !e.currentTarget.previousSibling.classList.toggle("play-clamp");
-      e.currentTarget.setAttribute("aria-expanded", String(open));
-      e.currentTarget.firstChild.textContent = open ? "Less" : "More";
-    } }, h("span", { text: "More" }), pic("next")) : null;
-    if (descMore) desc = h("div", { class: "play-desc" }, desc, descMore);
+      h("button", { type: "button", class: "watch-ghost watch-export-btn", "aria-label": "Log it: " + title, onclick: function () { openDetail(row); } }, pic("played", ICONS.star), "Log it"));
+    var desc = !row.description ? null : inDialog ? clampedDesc(row.description) : h("p", { class: "watch-overview", text: row.description });
     var info = h("div", { class: "watch-info" },
       h("h3", null, title, " ", h("span", { class: "watch-year", text: row.year ? String(row.year) : "" }), inDialog && row.ai ? h("span", { class: "play-ai play-tip", tabindex: "0", "data-tip": "AI disclosure on Steam: " + row.ai, "aria-label": "Discloses AI-generated content on Steam: " + row.ai, text: "AI" }) : null),
       inDialog ? metaChips(row) : h("p", { class: "watch-meta", text: bits }),
@@ -2299,9 +2349,9 @@ export function start(area) {
       desc,
       actions,
       h("div", { class: "watch-links" + (inDialog ? " play-links" : "") },
-        row.steam ? h("a", { class: "watch-ghost watch-export-btn play-steam-link", href: "https://store.steampowered.com/app/" + row.steam + "/", target: "_blank", rel: "noopener", "aria-label": "Steam: " + title + (opt("prices") ? priceLabel(row.price) : "") }, pic("import-steam"), "Steam", opt("prices") ? priceTag(row.price) : null) : null,
+        row.steam ? nameFrom(h("a", { class: "watch-ghost watch-export-btn play-steam-link", href: "https://store.steampowered.com/app/" + row.steam + "/", target: "_blank", rel: "noopener" }, pic("import-steam"), "Steam", " ", opt("prices") ? priceTag(row.price) : null), title + (opt("prices") ? priceLabel(row.price) : "")) : null,
         row.steam ? h("a", { class: "watch-ghost watch-export-btn", href: "https://steamdb.info/app/" + row.steam + "/", target: "_blank", rel: "noopener", "aria-label": "SteamDB price history: " + title }, pic("sort-rating"), "SteamDB") : null,
-        inDialog && title ? h("a", { class: "watch-ghost watch-export-btn", href: "https://howlongtobeat.com/?q=" + encodeURIComponent(title), target: "_blank", rel: "noopener", "aria-label": "How long to beat: " + title + (opt("hltb") ? beatLabel(row.beat) : ""), title: opt("hltb") ? beatLabel(row.beat).slice(2) || null : null }, pic("sort-hours"), "HLTB", opt("hltb") ? beatTag(row.beat) : null) : null,
+        inDialog && title ? nameFrom(h("a", { class: "watch-ghost watch-export-btn", href: "https://howlongtobeat.com/?q=" + encodeURIComponent(title), target: "_blank", rel: "noopener", title: opt("hltb") ? beatLabel(row.beat).slice(2) || null : null }, pic("sort-hours"), "HLTB", " ", opt("hltb") ? beatTag(row.beat) : null), "How long to beat " + title + (opt("hltb") ? beatLabel(row.beat) : "")) : null,
         row.slug ? h("a", { class: "watch-ghost watch-export-btn", href: "https://www.backloggd.com/games/" + row.slug + "/", target: "_blank", rel: "noopener", "aria-label": "Backloggd: " + title }, pic("import-backloggd"), "Backloggd") : null,
         row.slug ? h("a", { class: "watch-ghost watch-export-btn", href: "https://www.igdb.com/games/" + row.slug, target: "_blank", rel: "noopener", "aria-label": "IGDB: " + title }, pic("igdb"), "IGDB") : null,
         inDialog && row.steam ? h("a", { class: "watch-ghost watch-export-btn play-link-icon", href: "https://www.protondb.com/app/" + row.steam, target: "_blank", rel: "noopener", "aria-label": "ProtonDB, Linux and Steam Deck reports: " + title, title: "ProtonDB: Linux and Steam Deck reports" }, brand("linux")) : null));
@@ -2407,7 +2457,7 @@ export function start(area) {
           g.session ? h("li", { class: "play-meta-chip" }, pic("sort-hours", ICONS.match), h("span", { text: g.session })) : null,
           null),
         g.platforms ? h("p", { class: "watch-meta", text: g.platforms }) : null,
-        h("p", { class: "watch-overview play-clamp", text: String(g.description || r.text || (g.title ? "" : "Loading from itch.io…")).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); }) }),
+        clampedDesc(String(g.description || r.text || (g.title ? "" : "Loading from itch.io…")).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })),
         h("div", { class: "watch-links play-links" }, h("a", { class: "mtg-go play-itch-open", href: r.url, target: "_blank", rel: "noopener" }, "Open on itch.io")));
       var chipList = info.querySelector(".play-meta");
       tags.forEach(function (t) { chipList.append(h("li", { class: "play-meta-chip play-meta-genre" }, h("span", { class: "play-meta-dot", "aria-hidden": "true" }), h("span", { text: t.replace(/-/g, " ") }))); });
@@ -2431,10 +2481,10 @@ export function start(area) {
   function itchTile(r) {
     if (/&#?\w+;/.test(r.title)) r.title = r.title.replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&amp;/g, "&");
     var free = !r.price || /^\D*0(\.0+)?$/.test(r.price);
-    return h("button", { type: "button", class: "play-tile play-itch-tile", title: r.title, "aria-label": r.title + (free ? ", free" : ", " + r.price), onclick: function () { openItch(r); } },
+    return h("button", { type: "button", class: "play-tile play-itch-tile", title: r.title, "aria-label": r.title + (free ? ", Free" : ", " + r.price), onclick: function () { openItch(r); } },
       r.image ? h("img", { src: r.image, alt: "", width: "315", height: "250", loading: "lazy", decoding: "async", draggable: "false", referrerpolicy: "no-referrer" }) : h("span", { class: "play-tile-art" }),
-      h("span", { class: "play-tile-name", "aria-hidden": "true", text: r.title }),
-      h("span", { class: "play-itch-price" + (free ? " play-itch-free" : ""), "aria-hidden": "true", text: free ? "Free" : r.price }));
+      tileName(r.title),
+      h("span", { class: "play-itch-price" + (free ? " play-itch-free" : ""), "aria-hidden": "true", text: " " + (free ? "Free" : r.price) }));
   }
 
   function tileName(title) {
@@ -2481,14 +2531,26 @@ export function start(area) {
     var why = reasonOf(row);
     var owned = (row.ownedBy || []).length;
     var sale = opt("prices") && row.price && row.price.discount > 0 ? row.price.discount : 0;
-    var label = title + (row.year ? ", " + row.year : "") + (why ? ". " + why : "") + (owned === 2 && why !== "you both own it" ? ". You both own it" : owned === 1 ? ". One of you owns it" : "") + (sale ? ". " + sale + "% off on Steam" : "");
+    var label = title + (sale ? " -" + sale + "%" : "") + (row.year ? ", " + row.year : "") + (why ? ". " + why : "") + (owned === 2 && why !== "you both own it" ? ". You both own it" : owned === 1 ? ". One of you owns it" : "") + (sale ? ". On sale on Steam" : "");
     var tileBtn = h("button", { type: "button", class: "play-tile", "data-id": String(row.id), "aria-label": label, title: title, onclick: function () { openDetail(row); } },
       coverImg(row),
       tileName(title),
-      why ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, /^like /.test(why) ? h("span", { class: "play-like-mark", text: "\u2248" }) : pic(/owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like", ICONS.match), (function () { var sd = (row.fromA || [])[0] || (row.fromB || [])[0]; return sd ? seedArt({ id: sd.dbId, icon: sd.icon, steam: sd.steam }) : null; })(), h("span", { text: why.replace(/^like /, "") })) : null,
-      owned ? h("span", { class: "play-tile-own" + (owned === 2 ? " play-tile-both" : ""), "aria-hidden": "true" }) : null,
-      sale ? h("span", { class: "play-tile-sale", "aria-hidden": "true", text: "-" + sale + "%" }) : null);
-    return h("div", { class: "play-cell" }, tileBtn, quickBar(row));
+      why ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, /^like /.test(why) ? h("span", { class: "play-like-mark", text: "\u2248" }) : pic(/owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like", ICONS.match), (function () { var sd = (row.fromA || [])[0] || (row.fromB || [])[0]; return sd ? seedArt({ id: sd.dbId, icon: sd.icon, steam: sd.steam }) : null; })(), h("span", { class: "play-why-long", text: why.replace(/^like /, "") }), h("span", { class: "play-why-short", text: /owns? it$/.test(why) ? "Owned" : /wants? it$/.test(why) ? "Wanted" : why.replace(/^like /, "") })) : null,
+      owned ? h("span", { class: "play-tile-own" + (owned === 2 ? " play-tile-both" : ""), "aria-hidden": "true" }, pic("library", ICONS.check)) : null,
+      sale ? h("span", { class: "play-tile-sale", "aria-hidden": "true", text: " -" + sale + "%" }) : null);
+    var bar = quickBar(row);
+    bar.querySelectorAll(".play-quick-btn").forEach(function (q) { q.tabIndex = -1; });
+    tileBtn.setAttribute("aria-keyshortcuts", "ArrowRight");
+    var cell = h("div", { class: "play-cell" }, tileBtn, bar);
+    cell.addEventListener("keydown", function (e) {
+      var list = Array.prototype.filter.call(cell.querySelectorAll(".play-quick-btn"), function (q) { return q.offsetParent !== null; });
+      var at = list.indexOf(document.activeElement);
+      if (e.target === tileBtn && (e.key === "ArrowRight" || e.key === "ArrowDown") && list.length) { e.preventDefault(); list[0].focus(); return; }
+      if (at < 0) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); list[(at + (e.key === "ArrowRight" ? 1 : list.length - 1)) % list.length].focus(); }
+      else if (e.key === "Escape" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); tileBtn.focus(); }
+    });
+    return cell;
   }
 
   function quickBar(row) {
@@ -2561,7 +2623,8 @@ export function start(area) {
     detailBox.dataset.index = String(Math.max(0, Array.prototype.indexOf.call(el.list.querySelectorAll(".play-tile"), el.list.querySelector('.play-tile[data-id="' + row.id + '"]'))));
     detailBox.showModal();
     var first = detailBox.querySelector('.play-log [aria-pressed="true"]') || detailBox.querySelector(".play-log button");
-    if (first) first.focus();
+    if (first) first.focus({ preventScroll: true });
+    detailBox.scrollTop = 0;
     steamExtras(row);
     if (row.described) return;
     db.details(row.id).then(function (g) {
@@ -2578,9 +2641,11 @@ export function start(area) {
     var active = document.activeElement;
     var k = active && active.getAttribute("data-k");
     var label = active && active.getAttribute("aria-label");
+    var top = detailBox.scrollTop;
     fillDetail(row);
     var again = (k && detailBox.querySelector('[data-k="' + k + '"]')) || (label && Array.from(detailBox.querySelectorAll("[aria-label]")).filter(function (n) { return n.getAttribute("aria-label") === label; })[0]);
-    if (again) again.focus();
+    if (again) again.focus({ preventScroll: true });
+    detailBox.scrollTop = top;
   }
 
   function hideSeries(row) {
@@ -2660,7 +2725,7 @@ export function start(area) {
     if (!spinBox) {
       spinBox = h("dialog", { class: "watch-trailer-box play-spin-box" });
       area.append(spinBox);
-      spinBox.addEventListener("click", function (e) { if (e.target === spinBox) spinBox.close(); });
+      onBackdrop(spinBox, function () { spinBox.close(); });
       spinBox.addEventListener("keydown", function (e) {
         if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && spinGo) { e.preventDefault(); spinGo(); }
       });
@@ -2742,7 +2807,7 @@ export function start(area) {
       var v = addIn.value.trim().toLowerCase();
       if (!v) return;
       var hit = addPick.filter(function (c) { return named(c).toLowerCase() === v; })[0] || (exact ? null : addPick.filter(function (c) { return named(c).toLowerCase().indexOf(v) >= 0; })[0]);
-      if (!hit) { if (!exact) told.textContent = "No game by that name in these results."; return; }
+      if (!hit) { if (!exact) { told.textContent = "No game by that name in these results."; now.textContent = told.textContent; } return; }
       gone.delete(hit.row.id);
       pool.push(hit);
       addIn.value = "";
@@ -2785,11 +2850,12 @@ export function start(area) {
       told.textContent = name + " removed from the wheel.";
       disc.focus();
     }, text: "Remove from wheel" });
-    var back = h("button", { type: "button", class: "watch-ghost", onclick: function () { reset(); disc.focus(); }, text: "Close" });
+    var back = h("button", { type: "button", class: "watch-ghost", onclick: function () { reset(); disc.focus(); }, text: "Back to wheel" });
     var card = h("div", { class: "play-spin-card", role: "group", "aria-labelledby": "PlaySpinWon" }, cardArt,
       h("div", { class: "play-spin-card-body" }, tag, title, why, h("div", { class: "play-spin-acts" }, open, again, drop, back)));
     var win = h("div", { class: "play-spin-win", hidden: true }, card);
-    win.addEventListener("click", function (e) { if (e.target === win) { reset(); disc.focus(); } });
+    onBackdrop(win, function () { reset(); disc.focus(); });
+    spinBox.oncancel = function (e) { if (!win.hidden) { e.preventDefault(); reset(); disc.focus(); } };
 
     var stage = h("div", { class: "play-spin-stage" }, h("div", { class: "play-spin-room" }, disc), now, win);
     var field = function (label, node) { return h("div", { class: "play-spin-field" }, h("span", { class: "play-spin-label", text: label }), node); };
@@ -2813,7 +2879,7 @@ export function start(area) {
     }
 
     function resize(n) {
-      n = Math.max(1, Math.min(100, Math.round(n) || pool.length));
+      n = Math.max(4, Math.min(100, Math.round(n) || pool.length));
       if (n >= 4) {
         count = n;
         spinSave("count", n);
@@ -2849,7 +2915,7 @@ export function start(area) {
           var fs = Math.max(wide * 0.7, Math.min(wide, room / (name.length * 0.62))), max = Math.floor(room / (fs * 0.62));
           if (name.length > max) name = name.slice(0, Math.max(1, max - 1)).trim() + "…";
           var t = svgEl("text", { x: String(R * 0.9), y: "0", "text-anchor": "end", "dominant-baseline": "central", class: "play-spin-text", "font-size": fs.toFixed(2), transform: n === 1 ? "" : "rotate(" + (deg - 90) + ")" });
-          if (n === 1) { t.setAttribute("x", "0"); t.setAttribute("text-anchor", "middle"); }
+          if (n === 1) { t.setAttribute("x", "0"); t.setAttribute("y", String(-R * 0.5)); t.setAttribute("text-anchor", "middle"); }
           t.textContent = name;
           return t;
         };
@@ -2904,7 +2970,7 @@ export function start(area) {
       draw();
       list();
       countIn.value = String(n);
-      if (n <= 1) less.setAttribute("aria-disabled", "true"); else less.removeAttribute("aria-disabled");
+      if (n <= 4) less.setAttribute("aria-disabled", "true"); else less.removeAttribute("aria-disabled");
       if (n >= 100 || !candidates(false).length) more.setAttribute("aria-disabled", "true"); else more.removeAttribute("aria-disabled");
       if (n) go.removeAttribute("aria-disabled"); else go.setAttribute("aria-disabled", "true");
       now.textContent = n ? "" : all ? "The wheel is empty. Add a game or raise the count." : state.rows.length ? "Nothing fits these filters. Loosen them or pick from another list." : "Games are still loading. Try again in a moment.";
@@ -2949,7 +3015,7 @@ export function start(area) {
       var name = c.row.title || "";
       var line = c.why ? c.why.charAt(0).toUpperCase() + c.why.slice(1) : "";
       cardArt.replaceChildren(art(c.row, c.steam, "play-spin-card", 120, 160));
-      title.replaceChildren(h("span", { text: name }), c.row.year ? h("span", { class: "watch-year", text: String(c.row.year) }) : null);
+      setKids(title, [h("span", { text: name }), c.row.year ? h("span", { class: "watch-year", text: String(c.row.year) }) : null]);
       why.textContent = line;
       now.textContent = name;
       win.hidden = false;
@@ -2987,6 +3053,7 @@ export function start(area) {
       var over = Math.min(3, (a - s.from) * 180 / Math.PI * 0.6), wind = 240, run = 5200 + Math.random() * 800, settle = 420;
       var start = angle, t0 = null, prevT = 0, prevA = angle, frame = 0, last = under(), lastTick = 0, flap = 0;
       var calm = function () {
+        go.textContent = "Spin";
         svg.style.filter = "";
         pointer.style.transform = "";
       };
@@ -3034,6 +3101,7 @@ export function start(area) {
         svg.style.transform = "rotate(" + angle + "deg)";
         if (finish) land(won, at);
       };
+      go.textContent = "Stop";
     }
 
     update();

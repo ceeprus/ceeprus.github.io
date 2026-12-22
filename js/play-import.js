@@ -90,9 +90,9 @@
     var stats = h("dl", { class: "play-import-stats" });
     info.stats.forEach(function (st) { stats.append(h("div", null, h("dt", { text: st[1] }), h("dd", { text: String(st[0]) }))); });
     var top = info.top.length ? h("div", { class: "play-import-top" }, h("span", { class: "watch-label", text: "Recently played" }),
-      h("ul", null, info.top.map(function (t) {
+      h.apply(null, ["ul", null].concat(info.top.map(function (t) {
         return h("li", null, t.icon ? h("img", { src: t.icon, alt: "", width: "24", height: "24", loading: "lazy", onerror: function (e) { e.target.remove(); } }) : null, h("span", { class: "play-import-top-title", text: t.title }), h("span", { class: "watch-meta", text: t.note }));
-      }))) : null;
+      })))) : null;
     var box = h("div", { class: "play-import-card", role: "group", "aria-label": o.title },
       h("div", { class: "play-import-who" }, face, h("div", { class: "play-import-who-text" }, h("span", { class: "watch-label", text: o.source || "Profile" }), name)),
       stats, top,
@@ -254,7 +254,7 @@
       var name = String(body.user || ctx.nextName()).slice(0, 30);
       var c = card(ctx, { profile: p, name: name, title: body.user ? "Backloggd: " + body.user : "Backloggd export", source: "Backloggd", info: backloggdStats(p), text: backloggdText(p),
         exists: function (n) { return ctx.profiles.some(function (x) { return x.name === n; }); }, cancel: function () { ctx.dialog.close(); }, say: m.say });
-      box.replaceChildren(c.node);
+      box.replaceChildren(c.node, m.node);
       m.say("Read " + plural(p.entries.length, "game") + ". Check and add.", false, true);
       c.focus();
     }
@@ -292,7 +292,7 @@
       box.replaceChildren(h("ol", { class: "play-import-steps" },
         h("li", null, "Install ", link(ctx, VIOLENTMONKEY, "Violentmonkey"), " in your browser."),
         h("li", null, "Install the ", link(ctx, EXPORT_SCRIPT, "Play Together script"), "."),
-        h("li", null, h("div", { class: "watch-row" }, h("button", { type: "button", class: "mtg-go", onclick: function () { window.location.reload(); }, text: "Reload this page" })))), fileBox());
+        h("li", null, h("div", { class: "watch-row" }, h("button", { type: "button", class: "mtg-go", onclick: function () { window.location.reload(); }, text: "Reload this page" })))), m.node, fileBox());
       m.say("");
     }
     function bridgeView() {
@@ -345,7 +345,7 @@
           }
         });
       }
-      box.replaceChildren(row, fileBox());
+      box.replaceChildren(row, m.node, fileBox());
       whoami();
     }
     function render() {
@@ -356,7 +356,7 @@
     readyListener = function () { if (ctx.dialog.open && box.parentNode === ctx.dialog && !bridged) render(); };
     window.addEventListener("play-backloggd-ready", readyListener);
     ctx.dialog.addEventListener("close", halt, { once: true });
-    ctx.dialog.replaceChildren(head(ctx, "Add from Backloggd"), box, m.node);
+    ctx.dialog.replaceChildren(head(ctx, "Add from Backloggd"), box);
     ctx.dialog.classList.add("play-import-dialog");
     ctx.dialog.addEventListener("close", function () { ctx.dialog.classList.remove("play-import-dialog"); }, { once: true });
     ctx.dialog.showModal();

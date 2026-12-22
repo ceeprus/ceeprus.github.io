@@ -58,7 +58,8 @@
     var count = h("span", { class: "play-media-count", "aria-live": "polite" });
     var close = h("button", { type: "button", class: "watch-ghost play-media-close", onclick: shut, text: "Close" });
     var thumbs = h("div", { class: "play-media-thumbs", role: "group", "aria-label": "All images" });
-    var box = h("div", { class: "play-media-box", role: "dialog", "aria-modal": "true", "aria-label": title + " images", hidden: true, onkeydown: key, onclick: function (e) { if (e.target === box) shut(); } },
+    var downOn = null;
+    var box = h("div", { class: "play-media-box", role: "dialog", "aria-modal": "true", "aria-label": title + " images", hidden: true, onkeydown: key, onpointerdown: function (e) { downOn = e.target; }, onclick: function (e) { var start = downOn; downOn = null; if (e.target === box && start === box) shut(); } },
       h("div", { class: "play-media-bar" }, count, close),
       stage,
       thumbs,
@@ -69,7 +70,7 @@
     list.forEach(function (it) {
       if (it.kind === "video" || it.kind === "gameplay") {
         var gp = it.kind === "gameplay";
-        video(it, gp ? "Gameplay, no commentary" : "Trailer", gp ? [it.channel, it.length].filter(Boolean).join(" · ") : "", (gp ? "Play gameplay video, no commentary: " : "Play trailer: ") + title + (gp && it.channel ? ", by " + it.channel : ""));
+        video(it, gp ? "Gameplay, no commentary" : "Trailer", gp ? [it.channel, it.length].filter(Boolean).join(" · ") : "", (gp ? "Gameplay, no commentary" + ([it.channel, it.length].filter(Boolean).length ? " " + [it.channel, it.length].filter(Boolean).join(" · ") : "") : "Trailer") + ": play, " + title);
       } else shots.push({ thumb: image(it.id, "screenshot_med"), full: image(it.id, "1080p"), label: (it.kind === "artwork" ? "Artwork" : "Screenshot") + ": " + title });
     });
     quads(shots);
@@ -103,7 +104,7 @@
       cell.append(h("button", { type: "button", class: "play-media-tile play-media-trailer", "aria-label": label, onclick: function () { play(cell, it); } },
         h("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(it.id) + "/hqdefault.jpg", alt: "", width: "480", height: "360", loading: "lazy", decoding: "async", draggable: "false" }),
         h("span", { class: "play-media-play", "aria-hidden": "true" }),
-        h("span", { class: "play-media-caption", "aria-hidden": "true" }, h("b", { text: head }), sub ? h("span", { text: sub }) : null)));
+        h("span", { class: "play-media-caption", "aria-hidden": "true" }, h("b", { text: head }), sub ? " " : null, sub ? h("span", { text: sub }) : null)));
     }
 
     function quads(set) {
