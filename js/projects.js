@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=182";
+  var V = "?v=249";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 
@@ -52,13 +52,28 @@
       start: function (area) { return MtgLookup.start(area); }
     },
     {
-      area: ".watch",
+      area: ".watch:not(.play)",
       status: '[data-watch="status"]',
       fail: "Could not load Watch Together. Check your connection.",
       load: function () {
         return addTag("script", { src: "/js/watch-core.js" + V })
           .then(function () { return addTag("script", { src: "/js/watch-tmdb.js" + V }); })
           .then(function () { return import("/js/watch.js" + V); });
+      },
+      start: function (area, module) { return module.start(area); }
+    },
+    {
+      area: ".play",
+      status: '[data-play="status"]',
+      fail: "Could not load Play Together. Check your connection.",
+      load: function () {
+        return addTag("script", { src: "/js/play-core.js" + V })
+          .then(function () { return addTag("script", { src: "/js/play-igdb.js" + V }); })
+          .then(function () { return addTag("script", { src: "/js/play-icons.js" + V }); })
+          .then(function () { return addTag("script", { src: "/js/play-brands.js" + V }); })
+          .then(function () { return addTag("script", { src: "/js/play-media.js" + V }); })
+          .then(function () { return addTag("script", { src: "/js/play-import.js" + V }); })
+          .then(function () { return import("/js/play.js" + V); });
       },
       start: function (area, module) { return module.start(area); }
     },
