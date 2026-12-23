@@ -295,7 +295,8 @@
       box.replaceChildren(h("ol", { class: "play-import-steps" },
         h("li", null, "Install ", link(ctx, VIOLENTMONKEY, "Violentmonkey"), " in your browser."),
         h("li", null, "Install the ", link(ctx, EXPORT_SCRIPT, "Play Together script"), "."),
-        h("li", null, h("div", { class: "watch-row" }, h("button", { type: "button", class: "mtg-go", onclick: function () { window.location.reload(); }, text: "Reload this page" })))), m.node, fileBox());
+        h("li", null, h("div", { class: "watch-row" }, h("button", { type: "button", class: "mtg-go", onclick: function () { window.location.reload(); }, text: "Reload this page" }))),
+        h("li", null, "After the import you can delete the script and Violentmonkey; your games stay saved here. Install it again only to import newer changes.")), m.node, fileBox());
       m.say("");
     }
     function bridgeView() {
