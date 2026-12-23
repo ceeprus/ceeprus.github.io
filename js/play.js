@@ -202,15 +202,15 @@ var PLATFORM_NAMES = [["pc", "PC"], ["playstation", "PlayStation"], ["xbox", "Xb
 var VIEWS = ["all", "itch", "library"];
 var SETTINGS = [
   ["wall", "Wall", [
-    ["prices", "Prices and discounts", "Sale badges on covers, the price filter and the Steam price on game pages.", true],
+    ["prices", "Prices and discounts", "Sale badges on covers, the price filter and the Steam price on game pages.", false],
     ["stags", "Steam tags in Tags", "Adds Steam's own tags to the Tags picker, next to genres and modes.", true],
     ["quick", "Quick actions on covers", "Played, Playing, Want to play and Not interested buttons when you hover a cover.", true],
     ["reason", "Reason on hover", "The \u2248 line on a cover that names the game a suggestion plays like.", true],
     ["toppick", "Show Top pick", "A band above the wall with your best suggestion, why it fits and quick actions.", true],
-    ["hideAi", "Hide AI-disclosed games", "Leaves out Steam games whose store page discloses AI-generated content.", false]
+    ["hideAi", "Hide AI-disclosed games", "Leaves out Steam games whose store page discloses AI-generated content.", true]
   ]],
   ["game", "Game page", [
-    ["video", "Gameplay video", "A no-commentary playthrough from YouTube next to the trailer.", true],
+    ["video", "Gameplay video", "A no-commentary playthrough from YouTube next to the trailer.", false],
     ["community", "From players", "Screenshots, artwork and videos posted by players on Steam Community.", true],
     ["hltb", "Hours to beat", "Main-story and 100% hours on the HLTB link.", true]
   ]],
@@ -1246,12 +1246,13 @@ export function start(area) {
   function loved(id) { return C.effectOf(state.log[id]).seed > 0; }
 
   function renderStart(a) {
-    var show = state.startOn = (!a || !!state.noSeeds) && logSeeds() < 3 && !state.skipped;
+    var show = state.startOn = !state.skipped && (state.picking || ((!a || !!state.noSeeds) && logSeeds() < 3));
     if (!show) {
       if (!el.start.hidden && el.start.contains(document.activeElement)) state.seedFocus = "add";
       el.start.hidden = true;
       return;
     }
+    state.picking = true;
     if (!picker) picker = startPicker();
     picker.paint();
     el.start.hidden = state.filters.view !== "all" || !!state.search;
@@ -1280,10 +1281,11 @@ export function start(area) {
       if (open) search.input.focus();
     } }, icon(ICONS.search));
     var other = h("button", { type: "button", class: "watch-ghost", onclick: function () { load(page + 1); }, text: "Show other games" });
+    var done = h("button", { type: "button", class: "watch-ghost", onclick: skipStart, text: "Skip" });
     el.start.append(
       h("div", { class: "play-start-head" },
-        h("h2", { class: "play-start-title", text: "Pick 3 games you love" }), note,
-        h("div", { class: "play-start-tools" }, searchBtn, other, h("button", { type: "button", class: "watch-ghost", onclick: skipStart, text: "Skip" }))),
+        h("h2", { class: "play-start-title", text: "Pick games you love" }), note,
+        h("div", { class: "play-start-tools" }, searchBtn, other, done)),
       searchBox, grid,
       h("p", { class: "watch-meta play-start-alt", text: "Or bring your Steam library or Backloggd from the buttons above." }));
     function toggle(g) {
@@ -1314,7 +1316,9 @@ export function start(area) {
     }
     function paint() {
       var count = logSeeds();
-      note.textContent = Math.min(count, 3) + " of 3 picked" + (count ? ". The wall already follows them." : ". Click covers to tune the wall.");
+      note.textContent = count ? count + " picked. The wall already follows them" + (count < 3 ? "; 3 or more works best." : ". Pick as many as you like, then Done.") : "Pick at least 3. Click covers to tune the wall.";
+      done.textContent = count >= 3 ? "Done" : "Skip";
+      done.classList.toggle("mtg-go", count >= 3);
       grid.querySelectorAll(".play-pick").forEach(function (b) { b.setAttribute("aria-pressed", String(loved(+b.getAttribute("data-id")))); });
     }
     load(1);
