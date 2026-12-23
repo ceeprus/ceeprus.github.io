@@ -3632,7 +3632,11 @@ export function start(area) {
     }).then(build);
   }
 
-  var spinFrom = "top", spinBox = null, spinStop = null, spinGo = null, spinSound = null, spinAudio = null, spinSeq = 0;
+  var spinFrom = "top", spinBox = null, spinStop = null, spinGo = null, spinAudio = null, spinSeq = 0, spinTab = 0;
+  var WHEEL = {
+    wheelSound: ["tick", /^(tick|soft|off)$/], wheelVol: [50, [0, 100]], wheelTime: [6, [3, 15]], wheelSlow: [false], wheelTitle: [true],
+    wheelWin: ["chime", /^(chime|fanfare|off)$/], wheelWinVol: [50, [0, 100]], wheelConfetti: [true], wheelPulse: [true], wheelPopup: [true], wheelMsg: ["Play this one!"], wheelAuto: [false]
+  };
   var SPIN_COLORS = ["#4a3d55", "#2f4250", "#4d4232", "#36463a", "#523a40", "#3c3c48"];
 
   function spinSetting(key, ok, fallback) {
@@ -3676,19 +3680,55 @@ export function start(area) {
     return rows.map(function (row) { return { row: row, why: reasonOf(row) }; });
   }
 
-  function spinBlip(freq, len, vol) {
-    if (!spinSound) return;
+  function wheelOpt(k) {
+    var d = WHEEL[k], v = savedOpts()[k];
+    if (typeof v !== typeof d[0]) return d[0];
+    if (d[1] instanceof RegExp) return d[1].test(v) ? v : d[0];
+    if (d[1]) return isFinite(v) ? Math.min(d[1][1], Math.max(d[1][0], v)) : d[0];
+    return v;
+  }
+
+  function setWheel(k, v) {
+    var o = savedOpts(true);
+    if (v === null) delete o[k];
+    else o[k] = v;
+    try { localStorage.setItem("play-settings", JSON.stringify(o)); } catch (e) { note(state.note = NOTES.settings); }
+  }
+
+  function spinEar() {
     var Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
+    if (!Ctx) return null;
     spinAudio = spinAudio || new Ctx();
+    if (spinAudio.state === "suspended") spinAudio.resume();
+    return spinAudio;
+  }
+
+  function spinBlip(freq, len, vol, type) {
+    if (!(vol > 0) || !spinEar()) return;
     var t = spinAudio.currentTime, osc = spinAudio.createOscillator(), gain = spinAudio.createGain();
-    osc.type = "triangle";
+    osc.type = type || "triangle";
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(vol, t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
     osc.connect(gain).connect(spinAudio.destination);
     osc.start(t);
     osc.stop(t + len);
+  }
+
+  function spinTick(kind) {
+    var v = wheelOpt("wheelVol") / 50;
+    if (kind === "tick") spinBlip(1800, 0.025, 0.035 * v);
+    else if (kind === "soft") spinBlip(700, 0.03, 0.05 * v, "sine");
+  }
+
+  function spinCheer(kind) {
+    var v = wheelOpt("wheelWinVol") / 50;
+    if (kind === "chime") {
+      spinBlip(660, 0.14, 0.06 * v);
+      setTimeout(function () { spinBlip(990, 0.22, 0.05 * v); }, 90);
+    } else if (kind === "fanfare") {
+      [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { spinBlip(f, i === 3 ? 0.45 : 0.13, 0.06 * v); }, i * 110); });
+    }
   }
 
   function openWheel() { renderSpin(false); }
@@ -3714,7 +3754,7 @@ export function start(area) {
     var src = srcs.filter(function (s) { return s.key === spinFrom; })[0] || srcs[0];
     spinFrom = src.key;
     var count = +spinSetting("count", function (v) { return /^\d+$/.test(v) && +v >= 4 && +v <= 100; }, "12");
-    var R = 104, angle = 0, pool = spinPool(src, count), gone = new Set(), slices = [], groups = [], current = null, addPick = [];
+    var R = 104, angle = 0, pool = spinPool(src, count), gone = new Set(), slices = [], groups = [], current = null, addPick = [], autoGo = 0;
     var word = state.b ? "Pick for us" : "Pick for me";
     spinBox.setAttribute("aria-label", word);
 
@@ -3728,13 +3768,7 @@ export function start(area) {
       spinFrom = x[0];
       renderSpin(true);
     });
-    var sound = h("button", { type: "button", class: "watch-ghost play-spin-sound", "aria-pressed": String(!!spinSound), onclick: function () {
-      spinSound = !spinSound;
-      sound.setAttribute("aria-pressed", String(spinSound));
-      store.set("o:spin-sound", spinSound).catch(function () {});
-      spinBlip(1600, 0.03, 0.05);
-    }, text: "Sound" });
-    if (spinSound === null) store.get("o:spin-sound").then(function (v) { spinSound = v === true; sound.setAttribute("aria-pressed", String(spinSound)); }, function () { spinSound = false; });
+    var gear = h("button", { type: "button", class: "watch-ghost play-spin-gear", "aria-label": "Wheel options", title: "Wheel options", "aria-expanded": "false", "aria-controls": "PlaySpinOptions", onclick: function () { showOpts(optsBox.hidden); } }, icon("M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1M15 4.5v4M9 10v4M17 15.5v4"));
     var close = h("button", { type: "button", class: "watch-ghost", onclick: function () { spinBox.close(); }, text: "Close" });
 
     var countIn = h("input", { type: "number", min: "4", max: "100", step: "1", inputmode: "numeric", class: "play-spin-count", "aria-label": "Games on the wheel", value: String(pool.length) });
@@ -3812,8 +3846,19 @@ export function start(area) {
       openDetail(current.lib ? rowOf(current.row) : current.row);
       detailBox.addEventListener("close", function () { if (spinBox.open && open.isConnected) open.focus(); }, { once: true });
     }, text: "Open" });
+    var wanted = function (row) { return /^(wishlist|backlog)$/.test(effective(row.id).status || ""); };
+    var want = h("button", { type: "button", class: "watch-ghost play-spin-want", "aria-pressed": "false", onclick: function () {
+      if (!current) return;
+      var row = current.lib ? rowOf(current.row) : current.row, on = !wanted(row), name = row.title || "";
+      writeLog(row, { status: on ? "wishlist" : null }).then(function (ok) {
+        if (!ok) return;
+        want.setAttribute("aria-pressed", String(wanted(row)));
+        told.textContent = on ? name + " added to Want to play." : name + " removed from Want to play.";
+        return build();
+      });
+    }, text: "Want to play" });
     var again = h("button", { type: "button", class: "watch-ghost", onclick: function () { spin(); }, text: "Spin again" });
-    var drop = h("button", { type: "button", class: "watch-ghost", onclick: function () {
+    var dropIt = function () {
       if (!current) return;
       var name = current.row.title || "";
       gone.add(current.row.id);
@@ -3822,18 +3867,24 @@ export function start(area) {
       update();
       told.textContent = name + " removed from the wheel.";
       disc.focus();
-    }, text: "Remove from wheel" });
+    };
+    var drop = h("button", { type: "button", class: "watch-ghost", onclick: dropIt, text: "Remove from wheel" });
     var back = h("button", { type: "button", class: "watch-ghost", onclick: function () { reset(); disc.focus(); }, text: "Back to wheel" });
     var card = h("div", { class: "play-spin-card", role: "group", "aria-labelledby": "PlaySpinWon" }, cardArt,
-      h("div", { class: "play-spin-card-body" }, tag, title, why, h("div", { class: "play-spin-acts" }, open, again, drop, back)));
+      h("div", { class: "play-spin-card-body" }, tag, title, why, h("div", { class: "play-spin-acts" }, open, want, again, drop, back)));
     var win = h("div", { class: "play-spin-win", hidden: true }, card);
     onBackdrop(win, function () { reset(); disc.focus(); });
-    spinBox.oncancel = function (e) { if (!win.hidden) { e.preventDefault(); reset(); disc.focus(); } };
+    spinBox.oncancel = function (e) {
+      if (!optsBox.hidden) { e.preventDefault(); showOpts(false); }
+      else if (!win.hidden) { e.preventDefault(); reset(); disc.focus(); }
+    };
 
     var stage = h("div", { class: "play-spin-stage" }, h("div", { class: "play-spin-room" }, disc), now, win);
     var field = function (label, node) { return h("div", { class: "play-spin-field" }, h("span", { class: "play-spin-label", text: label }), node); };
+    var optsBox = h("div", { class: "play-spin-opts", id: "PlaySpinOptions", role: "region", "aria-label": "Wheel options", hidden: true });
     var side = h("div", { class: "play-spin-side" },
-      h("div", { class: "play-spin-head" }, h("h2", { class: "play-spin-h", text: word }), sound, close),
+      h("div", { class: "play-spin-head" }, h("h2", { class: "play-spin-h", text: word }), gear, close),
+      optsBox,
       from,
       field("Games", h("div", { class: "play-spin-stepper" }, less, countIn, more)),
       h("div", { class: "play-spin-addrow" }, addIn, addBtn, opts),
@@ -3841,6 +3892,88 @@ export function start(area) {
     spinBox.replaceChildren(h("div", { class: "play-spin" }, stage, side, told));
     if (!spinBox.open) spinBox.showModal();
     spinGo = function () { if (spinStop) spinStop(true); else spin(); };
+
+    function showOpts(on) {
+      if (on) fillOptions();
+      optsBox.hidden = !on;
+      gear.setAttribute("aria-expanded", String(on));
+      if (on) optsBox.querySelector('[role="tab"][aria-selected="true"]').focus();
+      else gear.focus();
+    }
+
+    function fillOptions() {
+      var toggle = function (k, name) {
+        return h("button", { type: "button", class: "watch-opt play-set", role: "switch", "aria-checked": String(wheelOpt(k)), onclick: function (e) {
+          var on = !wheelOpt(k);
+          setWheel(k, on);
+          e.currentTarget.setAttribute("aria-checked", String(on));
+          if (k === "wheelPulse" && !on) groups.forEach(function (g) { g.classList.remove("play-spin-pulse"); });
+        } }, h("span", { class: "play-set-text" }, h("span", { class: "play-set-name", text: name })), h("span", { class: "play-switch", "aria-hidden": "true" }));
+      };
+      var sounds = function (k, label, list, play) {
+        var group = seg(label, list, function (x) { return x[0] === wheelOpt(k); }, function (x) {
+          setWheel(k, x[0]);
+          Array.prototype.forEach.call(group.children, function (b, i) { b.setAttribute("aria-pressed", String(list[i][0] === x[0])); });
+          play(x[0]);
+        });
+        var test = h("button", { type: "button", class: "watch-ghost play-spin-icon", "aria-label": "Play " + label.toLowerCase(), title: "Play " + label.toLowerCase(), onclick: function () { play(wheelOpt(k)); } }, glyph("M8 5.5v13l10.5-6.5z"));
+        return field(label, h("div", { class: "play-spin-optrow" }, group, test));
+      };
+      var slider = function (k, label, lo, hi, step, fmt, done) {
+        var out = h("span", { class: "play-spin-val", "aria-hidden": "true", text: fmt(wheelOpt(k)) });
+        var r = h("input", { type: "range", min: String(lo), max: String(hi), step: String(step), value: String(wheelOpt(k)), "aria-label": label, "aria-valuetext": fmt(wheelOpt(k)) });
+        r.addEventListener("input", function () {
+          setWheel(k, +r.value);
+          out.textContent = fmt(+r.value);
+          r.setAttribute("aria-valuetext", fmt(+r.value));
+        });
+        if (done) r.addEventListener("change", done);
+        return field(label, h("div", { class: "play-spin-range" }, r, out));
+      };
+      var pct = function (v) { return v + "%"; };
+      var ticks = function (kind) { [0, 70, 140].forEach(function (t) { setTimeout(function () { spinTick(kind); }, t); }); };
+      var msgIn = h("input", { type: "text", class: "watch-genre-search play-spin-msg", maxlength: "60", value: wheelOpt("wheelMsg"), "aria-label": "Winner message", spellcheck: "false" });
+      msgIn.addEventListener("input", function () {
+        setWheel("wheelMsg", msgIn.value);
+        tag.textContent = msgIn.value.trim() || WHEEL.wheelMsg[0];
+      });
+      var panes = [
+        [sounds("wheelSound", "Sound", [["tick", "Tick"], ["soft", "Soft click"], ["off", "Off"]], ticks),
+          slider("wheelVol", "Volume", 0, 100, 5, pct, function () { ticks(wheelOpt("wheelSound")); }),
+          slider("wheelTime", "Spin time", 3, 15, 1, function (v) { return v + " s"; }),
+          toggle("wheelSlow", "Spin slowly"), toggle("wheelTitle", "Show title")],
+        [sounds("wheelWin", "Winner sound", [["chime", "Chime"], ["fanfare", "Fanfare"], ["off", "Off"]], spinCheer),
+          slider("wheelWinVol", "Winner volume", 0, 100, 5, pct, function () { spinCheer(wheelOpt("wheelWin")); }),
+          toggle("wheelConfetti", "Confetti"), toggle("wheelPulse", "Animate winning slice"), toggle("wheelPopup", "Winner popup"),
+          field("Popup message", msgIn), toggle("wheelAuto", "Auto-remove winner after 5 s")]
+      ].map(function (kids, i) {
+        return h.apply(null, ["div", { class: "play-spin-pane", role: "tabpanel", id: "PlaySpinPane" + i, "aria-labelledby": "PlaySpinTab" + i, hidden: i !== spinTab }].concat(kids));
+      });
+      var tabs = ["During spin", "After spin"].map(function (name, i) {
+        return h("button", { type: "button", role: "tab", class: "watch-mode", id: "PlaySpinTab" + i, "aria-controls": "PlaySpinPane" + i, "aria-selected": String(i === spinTab), tabindex: i === spinTab ? "0" : "-1", onclick: function () { pick(i); }, text: name });
+      });
+      var pick = function (i) {
+        spinTab = i;
+        tabs.forEach(function (t, j) { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+        panes.forEach(function (p, j) { p.hidden = j !== i; });
+        tabs[i].focus();
+      };
+      var list = h.apply(null, ["div", { class: "watch-spin-from play-spin-seg play-spin-tabs", role: "tablist", "aria-label": "Wheel options" }].concat(tabs));
+      list.addEventListener("keydown", function (e) {
+        var i = tabs.indexOf(document.activeElement), n = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (i < 0 || n == null) return;
+        e.preventDefault();
+        pick((n + tabs.length) % tabs.length);
+      });
+      var wipe = h("button", { type: "button", class: "watch-more-text play-set-reset", onclick: function () {
+        Object.keys(WHEEL).forEach(function (k) { setWheel(k, null); });
+        fillOptions();
+        told.textContent = "Wheel options are back to their defaults.";
+        optsBox.querySelector(".play-set-reset").focus();
+      }, text: "Reset" });
+      var done = h("button", { type: "button", class: "watch-ghost", onclick: function () { showOpts(false); }, text: "Done" });
+      optsBox.replaceChildren.apply(optsBox, [h("div", { class: "play-spin-head" }, h("h3", { class: "play-spin-h", text: "Wheel options" }), wipe, done), list].concat(panes));
+    }
 
     function candidates(wide) {
       var seen = new Set(pool.map(function (c) { return c.row.id; }));
@@ -3957,28 +4090,50 @@ export function start(area) {
       return slices.length - 1;
     }
 
-    function burst() {
-      var colors = ["var(--accent)", "var(--ink)", "#8a8a8a"];
-      for (var i = 0; i < 12; i++) {
-        var bit = h("span", { class: "play-spin-bit", "aria-hidden": "true" });
-        bit.style.background = colors[i % 3];
-        disc.append(bit);
-        var turn = (-160 + Math.random() * 140) * Math.PI / 180, far = 26 + Math.random() * 34;
-        var dx = Math.cos(turn) * far, dy = Math.sin(turn) * far;
-        bit.animate([
-          { transform: "translate(0, 0) scale(1)", opacity: 1 },
-          { transform: "translate(" + dx + "px, " + dy + "px) scale(1)", opacity: 1, offset: 0.6 },
-          { transform: "translate(" + dx * 1.1 + "px, " + (dy + 14) + "px) scale(0.6)", opacity: 0 }
-        ], { duration: 620 + Math.random() * 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }).finished.then(bit.remove.bind(bit), bit.remove.bind(bit));
+    function confetti() {
+      var box = stage.getBoundingClientRect(), from = (win.hidden ? disc : card).getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      var cv = h("canvas", { class: "play-spin-confetti", "aria-hidden": "true", width: String(Math.round(box.width * dpr)), height: String(Math.round(box.height * dpr)) });
+      var cx = cv.getContext("2d");
+      if (!cx) return;
+      stage.append(cv);
+      var colors = ["#bb6bd9", "#d9a8ee", "#eee", "#8a8a8a", "#6e4a80"], bits = [], t0 = 0;
+      var x0 = from.left - box.left + from.width / 2, y0 = from.top - box.top + Math.min(30, from.height / 2);
+      for (var i = 0; i < 70; i++) {
+        var turn = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 5 + Math.random() * 7;
+        bits.push({ x: x0 + (Math.random() - 0.5) * from.width * 0.5, y: y0, vx: Math.cos(turn) * v, vy: Math.sin(turn) * v, r: Math.random() * 6, s: Math.random() - 0.5, c: colors[i % colors.length] });
       }
+      var step = function (t) {
+        t0 = t0 || t;
+        var p = (t - t0) / 1200;
+        if (p >= 1 || !cv.isConnected) { cv.remove(); return; }
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx.clearRect(0, 0, box.width, box.height);
+        cx.globalAlpha = p < 0.7 ? 1 : (1 - p) / 0.3;
+        bits.forEach(function (b) {
+          b.vy += 0.3;
+          b.vx *= 0.98;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.r += b.s * 0.3;
+          cx.save();
+          cx.translate(b.x, b.y);
+          cx.rotate(b.r);
+          cx.fillStyle = b.c;
+          cx.fillRect(-4, -2, 8, 4);
+          cx.restore();
+        });
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
 
     function reset() {
       if (spinStop) spinStop(false);
+      clearTimeout(autoGo);
       current = null;
       win.hidden = true;
       svg.classList.remove("play-spin-done");
-      groups.forEach(function (g) { g.classList.remove("play-spin-won"); });
+      groups.forEach(function (g) { g.classList.remove("play-spin-won", "play-spin-pulse"); });
     }
 
     function land(c, at) {
@@ -3991,18 +4146,22 @@ export function start(area) {
       cardArt.replaceChildren(art(c.row, c.steam, "play-spin-card", 120, 160));
       setKids(title, [h("span", { text: name }), c.row.year ? h("span", { class: "watch-year", text: String(c.row.year) }) : null]);
       why.textContent = line;
+      tag.textContent = wheelOpt("wheelMsg").trim() || WHEEL.wheelMsg[0];
+      want.setAttribute("aria-pressed", String(wanted(c.row)));
       now.textContent = name;
-      win.hidden = false;
+      var popup = wheelOpt("wheelPopup"), cheer = wheelOpt("wheelWin");
+      win.hidden = !popup;
       open.setAttribute("aria-label", "Open " + name);
       told.textContent = "Tonight: " + name + (c.row.year ? ", " + c.row.year : "") + "." + (line ? " " + line + "." : "");
-      open.focus({ preventScroll: true });
+      if (popup) open.focus({ preventScroll: true });
       win.parentNode.scrollIntoView({ block: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
-      spinBlip(660, 0.14, 0.06);
-      setTimeout(function () { spinBlip(990, 0.22, 0.05); }, 90);
-      if (spinSound && navigator.vibrate) navigator.vibrate(12);
+      spinCheer(cheer);
+      if (cheer !== "off" && navigator.vibrate) navigator.vibrate(12);
+      if (wheelOpt("wheelAuto")) autoGo = setTimeout(function () { if (current === c && spinBox.open) dropIt(); }, 5000);
       if (reduce.matches) return;
-      burst();
-      card.animate([{ opacity: 0, transform: "translateY(100%)" }, { opacity: 1, transform: "none" }], { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      if (wheelOpt("wheelPulse")) groups[at].classList.add("play-spin-pulse");
+      if (wheelOpt("wheelConfetti")) confetti();
+      if (popup) card.animate([{ opacity: 0, transform: "translateY(100%)" }, { opacity: 1, transform: "none" }], { duration: 250, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     }
 
     function spin() {
@@ -4013,19 +4172,21 @@ export function start(area) {
       var s = slices[at], margin = Math.min((s.to - s.from) * 0.15, 0.08);
       a = Math.min(Math.max(a, s.from + margin), s.to - margin);
       var won = pool[at];
-      var turns = 5 + Math.floor(Math.random() * 4);
+      var slow = wheelOpt("wheelSlow"), sound = wheelOpt("wheelSound"), titled = wheelOpt("wheelTitle");
+      if (sound !== "off" || wheelOpt("wheelWin") !== "off") spinEar();
+      var turns = slow ? 3 + Math.floor(Math.random() * 2) : 5 + Math.floor(Math.random() * 4);
       var end = angle + 360 * turns + ((360 - a * 180 / Math.PI - angle % 360) % 360 + 720) % 360;
       told.textContent = "";
       now.classList.add("play-spin-live");
-      var show = function (i) { now.textContent = pool[i] ? pool[i].row.title || "" : ""; };
+      var show = function (i) { now.textContent = titled && pool[i] ? pool[i].row.title || "" : ""; };
       if (reduce.matches || slices.length < 2) {
         angle = end % 360;
         svg.style.transform = "rotate(" + angle + "deg)";
         land(won, at);
         return;
       }
-      var run = 5200 + Math.random() * 800, start = angle, frame = 0, last = under(), lastTick = 0;
-      var anim = svg.animate([{ transform: "rotate(" + start + "deg)" }, { transform: "rotate(" + end + "deg)" }], { duration: run, easing: "cubic-bezier(0.12, 0.6, 0.15, 1)", fill: "forwards" });
+      var run = wheelOpt("wheelTime") * 1000 - 800 + Math.random() * 800, start = angle, frame = 0, last = under(), lastTick = 0;
+      var anim = svg.animate([{ transform: "rotate(" + start + "deg)" }, { transform: "rotate(" + end + "deg)" }], { duration: run, easing: slow ? "cubic-bezier(0.25, 0.45, 0.2, 1)" : "cubic-bezier(0.12, 0.6, 0.15, 1)", fill: "forwards" });
       var calm = function () {
         go.textContent = "Spin";
         cancelAnimationFrame(frame);
@@ -4039,9 +4200,10 @@ export function start(area) {
         var i = under();
         if (i !== last) {
           last = i;
+          show(i);
           if (t1 - lastTick > 40) {
             lastTick = t1;
-            spinBlip(1800, 0.025, 0.035);
+            spinTick(sound);
             pointer.animate([{ transform: "rotate(-14deg)" }, { transform: "none" }], { duration: 120, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
           }
         }

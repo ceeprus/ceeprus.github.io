@@ -7670,15 +7670,26 @@ img.play-brand {
   transform-origin: 50% 0;
 }
 
-.play .play-spin-bit {
+.play .play-spin-confetti {
   position: absolute;
-  top: 14px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 4px;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .play .play-spin-pulse .play-spin-edge {
+    animation: play-spin-pulse 420ms var(--p-ease-out) 4;
+  }
+}
+
+@keyframes play-spin-pulse {
+  50% {
+    stroke: var(--p-accent-soft);
+    stroke-width: 5;
+  }
 }
 
 .play .play-spin-now {
@@ -7823,10 +7834,113 @@ img.play-brand {
   min-height: 36px;
 }
 
-.play .play-spin-sound[aria-pressed="true"] {
-  border-color: var(--p-ink);
-  background: var(--p-raised);
-  color: var(--ink);
+.play .play-spin-want[aria-pressed="true"] {
+  border-color: var(--p-accent-line);
+  background: var(--p-accent-muted);
+  color: var(--p-accent-ink);
+}
+
+.play .play-spin-side {
+  position: relative;
+}
+
+.play .play-spin-opts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: var(--bg);
+}
+
+.play .play-spin-opts[hidden] {
+  display: none;
+}
+
+.play .play-spin-gear {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+
+.play .play-spin-gear[aria-expanded="true"] {
+  border-color: var(--p-accent-line);
+  background: var(--p-accent-muted);
+  color: var(--p-accent-ink);
+}
+
+.play .play-spin-tabs .watch-mode {
+  flex: 1;
+}
+
+.play .play-spin-tabs .watch-mode[aria-selected="true"] {
+  background: var(--p-accent-muted);
+  color: var(--p-accent-ink);
+  font-weight: 700;
+}
+
+.play .play-spin-pane {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.play .play-spin-pane[hidden] {
+  display: none;
+}
+
+.play .play-spin-pane .play-set {
+  min-height: 40px;
+  padding-inline: 0;
+}
+
+.play .play-spin-optrow,
+.play .play-spin-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.play .play-spin-optrow .play-spin-seg {
+  flex: 1;
+}
+
+.play .play-spin-optrow .play-spin-icon {
+  flex: none;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.play .play-spin-range input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.play .play-spin-range input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.play .play-spin-val {
+  min-width: 3rem;
+  color: var(--p-ink-2);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.play .play-spin-msg {
+  width: 100%;
 }
 
 .play .play-spin-field {
@@ -8115,6 +8229,14 @@ img.play-brand {
 
   .play .play-spin-side {
     display: contents;
+  }
+
+  .play .play-spin-opts {
+    position: static;
+    order: -2;
+    overflow: visible;
+    margin: 0 -0.75rem;
+    padding: 0.75rem;
   }
 
   .play .play-spin-head {
@@ -9660,7 +9782,16 @@ body.play-bg-e.play-scrolled .play .project-top {
 }
 
 .play .play-find:focus-within {
-  border-color: var(--accent);
+  border-color: var(--p-line-strong);
+}
+
+.play .play-find:has(.play-find-in:focus-visible) {
+  outline: 3px solid var(--p-ink);
+  outline-offset: 2px;
+}
+
+.play .play-find .play-find-in:focus-visible {
+  outline: none;
 }
 
 .play .play-find svg {
@@ -10563,7 +10694,15 @@ body.play-scrolled .play .play-active-row {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .play dialog :is(button, a):not(.play-spin-disc):active {
+  .play dialog :is(button, a):not(.play-spin-disc, .watch-half):active {
+    transform: scale(0.97);
+  }
+
+  .play .play-stars {
+    transition: transform 160ms var(--p-ease-out);
+  }
+
+  .play .play-stars:has(.watch-half:active) {
     transform: scale(0.97);
   }
 }
@@ -11367,4 +11506,24 @@ body.play-scrolled .play .play-active-row {
     position: absolute;
     inset: -8px -2px;
   }
+}
+
+.play,
+.play dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.play :is(input, textarea, .watch-info > h3, .watch-detail-box .watch-overview) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.play .watch-info > h3 :is(.play-ai, button) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.play img {
+  -webkit-user-drag: none;
 }
