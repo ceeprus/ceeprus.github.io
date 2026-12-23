@@ -2747,7 +2747,41 @@ export function start(area) {
     if (row.players) chip(pic("multiplayer", ICONS.person), "Up to " + row.players, "players");
     var groups = C.PLATFORMS || {}, have = new Set(row.platforms || []);
     PLATFORM_NAMES.forEach(function (p) { if ((groups[p[0]] || []).some(function (sl) { return have.has(sl); })) chip(platMark(QUICK_BRANDS[p[0]]), p[1], "platform play-plat-" + p[0]); });
+    var more = moreTags(row);
+    if (!more.length) return box;
+    var open = state.metaOpen === row.id;
+    var items = more.map(function (t) {
+      var li = h("li", { class: "play-meta-more", hidden: !open });
+      li.append(/^(genre|theme|view):./.test(t) ? h("button", { type: "button", class: "play-meta-chip play-meta-tag", title: "Show only games tagged " + tagName(t), onclick: function () {
+        state.filters.tags.add(t);
+        state.filters.noTags.delete(t);
+        state.metaOpen = null;
+        changed();
+        detailBox.close();
+      } }, h("span", { text: tagName(t) })) : h("span", { class: "play-meta-chip play-meta-tag", text: t }));
+      box.append(li);
+      return li;
+    });
+    var label = h("span", { text: open ? "Fewer tags" : "Tags +" + more.length });
+    box.append(h("li", { class: "play-meta-more" }, h("button", { type: "button", class: "play-meta-chip play-meta-toggle", "data-k": "tags", "aria-expanded": String(open), onclick: function (e) {
+      open = !open;
+      state.metaOpen = open ? row.id : null;
+      items.forEach(function (li) { li.hidden = !open; });
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? "Fewer tags" : "Tags +" + more.length;
+    } }, label)));
     return box;
+  }
+
+  function moreTags(row) {
+    var seen = new Set((row.genres || []).slice(0, 3).map(function (g) { return "genre:" + g; }));
+    var out = [];
+    [["genre", row.genres], ["theme", row.themes], ["view", row.perspectives]].forEach(function (k) {
+      (k[1] || []).forEach(function (n) { var t = k[0] + ":" + n; if (n && !seen.has(t)) { seen.add(t); out.push(t); } });
+    });
+    var names = new Set(out.map(tagName).concat((row.genres || []).slice(0, 3)).map(function (n) { return n.toLowerCase(); }));
+    (row.keywords || []).forEach(function (n) { if (typeof n === "string" && n.trim() && out.length < 30 && !names.has(n.toLowerCase())) { names.add(n.toLowerCase()); out.push(n); } });
+    return out;
   }
 
   function priceTag(p) {
