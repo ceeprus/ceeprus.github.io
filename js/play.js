@@ -2749,8 +2749,16 @@ export function start(area) {
     var m = C.modesOf(row);
     MODES.forEach(function (x) { if (m[x[0]]) chip(pic(MODE_TAGS[x[0]][1], ICONS.person), x[1], "mode"); });
     if (row.players) chip(pic("multiplayer", ICONS.person), "Up to " + row.players, "players");
-    var groups = C.PLATFORMS || {}, have = new Set(row.platforms || []);
-    PLATFORM_NAMES.forEach(function (p) { if ((groups[p[0]] || []).some(function (sl) { return have.has(sl); })) chip(platMark(QUICK_BRANDS[p[0]]), p[1], "platform play-plat-" + p[0]); });
+    var groups = C.PLATFORMS || {}, left = (row.platforms || []).slice();
+    var list = Array.isArray(state.platformList) ? state.platformList : [];
+    var named = function (sl) { var pl = list.filter(function (x) { return x.slug === sl; })[0]; var n = pl ? pl.name : sl; return sl === "win" ? "PC" : n.replace(/^(Nintendo|Sony|Microsoft|Sega) (?=[A-Za-z])/, ""); };
+    PLATFORM_NAMES.forEach(function (p) {
+      var mine = (groups[p[0]] || []).filter(function (sl) { return left.indexOf(sl) >= 0; });
+      if (!mine.length) return;
+      left = left.filter(function (sl) { return mine.indexOf(sl) < 0; });
+      chip(platMark(QUICK_BRANDS[p[0]]), mine.map(named).join(", "), "platform play-plat-" + p[0]);
+    });
+    if (left.length) chip(null, left.map(named).join(", "), "platform");
     var more = moreTags(row);
     if (!more.length) return box;
     var open = state.metaOpen === row.id;
