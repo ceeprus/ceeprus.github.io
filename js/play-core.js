@@ -60,7 +60,7 @@
   function profileFromSteam(body, name) {
     var games = listOf(body, "games");
     if (!games) throw new Error("not-steam");
-    var entries = games.filter(function (g) { return g && g.appid != null; }).map(function (g) {
+    var entries = games.filter(function (g) { return g && /^\d+$/.test(String(g.appid)); }).map(function (g) {
       var minutes = +g.playtime_forever || 0;
       return entryOf({ title: g.name, steam: +g.appid, hours: Math.round(minutes / 6) / 10, played: minutes > 120, owned: true, icon: g.img_icon_url, lastPlayed: +g.rtime_last_played || null, recent: Math.round((+g.playtime_2weeks || 0) / 6) / 10 });
     }).sort(byTitle);
@@ -132,7 +132,11 @@
   function profileFromJson(body) {
     var p = body && body.app === "play-together" && body.profile;
     if (!p || !Array.isArray(p.entries)) throw new Error("not-play");
-    return { v: 1, name: p.name || "", source: p.source || "json", entries: p.entries.map(entryOf).sort(byTitle) };
+    var out = { v: 1, name: typeof p.name === "string" ? p.name.trim().slice(0, 30) : "", source: p.source || "json", entries: p.entries.filter(function (e) { return e && typeof e === "object"; }).map(function (e) { var x = entryOf(e); if (e.tried) x.tried = true; return x; }).sort(byTitle) };
+    ["steamid", "avatar", "user"].forEach(function (k) { if (typeof p[k] === "string" && p[k]) out[k] = p[k]; });
+    if (typeof p.added === "number") out.added = p.added;
+    if (Array.isArray(p.sources)) out.sources = p.sources.filter(function (x) { return x && typeof x.type === "string"; });
+    return out;
   }
 
   function sourcesOf(p) {
@@ -222,7 +226,7 @@
   }
 
   function byWeight(a, b) {
-    return b.weight - a.weight || a.title.localeCompare(b.title);
+    return b.weight - a.weight || (b.at || 0) - (a.at || 0) || a.title.localeCompare(b.title);
   }
 
   function seedsFor(entries, now) {
@@ -318,7 +322,7 @@
     if (extras) Object.keys(log).forEach(function (id) {
       if (used.has(id)) return;
       var r = log[id];
-      out.push(logEntry(entryOf({ title: r.title, year: r.year, slug: r.slug, dbId: +id }), r, true));
+      out.push(Object.assign(logEntry(entryOf({ title: r.title, year: r.year, slug: r.slug, dbId: +id }), r, true), { at: +r.at || 0 }));
     });
     return out;
   }
@@ -336,7 +340,7 @@
           if (e.hours > (have.hours || 0)) have.hours = e.hours;
           return;
         }
-        items.set(key, Object.assign({ key: key, dbId: e.dbId, title: e.title, year: e.year, steam: e.steam, slug: e.slug, icon: e.icon || null, hours: e.hours, cover: null, at: side.added || 0, sides: [i], logged: false, more: false, no: false }, s));
+        items.set(key, Object.assign({ key: key, dbId: e.dbId, title: e.title, year: e.year, steam: e.steam, slug: e.slug, icon: e.icon || null, hours: e.hours, cover: null, at: side.added || 0, sides: [i], logged: false, more: false, no: false, missed: e.dbId == null && !!(e.skip || e.tried) }, s));
       });
     });
     Object.keys(log || {}).forEach(function (id) {
@@ -534,7 +538,7 @@
   function tagsOf(r) {
     var m = modesOf(r);
     var out = ["online", "local", "pvp"].filter(function (k) { return m[k]; }).map(function (k) { return "mode:" + k; });
-    if (!out.length) out.push("mode:single");
+    if (!out.length || (r.modes || []).indexOf("Single player") >= 0) out.unshift("mode:single");
     [["genre", "genres"], ["theme", "themes"], ["view", "perspectives"]].forEach(function (k) { (r[k[1]] || []).forEach(function (n) { out.push(k[0] + ":" + n); }); });
     return out;
   }
@@ -573,14 +577,33 @@
     });
     var field = f.sort === "rating" ? "rating" : f.sort === "year" ? "year" : f.fits === "a" ? "fitA" : f.fits === "b" ? "fitB" : null;
     if (!field) return out;
+    var paged = field === "fitA" || field === "fitB";
     return out.slice().sort(function (x, y) {
-      if ((x.page || 0) !== (y.page || 0)) return (x.page || 0) - (y.page || 0);
+      if (paged && (x.page || 0) !== (y.page || 0)) return (x.page || 0) - (y.page || 0);
       var a = x[field], b = y[field];
       if (a == null && b == null) return (y.total || 0) - (x.total || 0);
       if (a == null) return 1;
       if (b == null) return -1;
       return b - a || (y.total || 0) - (x.total || 0);
     });
+  }
+
+  function span(a, b, lo, hi) {
+    var fix = function (v) { return typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : null; };
+    a = fix(a);
+    b = fix(b);
+    return a != null && b != null && a > b ? [b, a] : [a, b];
+  }
+
+  function freeName(taken, base) {
+    base = String(base || "").trim().slice(0, 27) || "Friend";
+    var name = base;
+    for (var n = 2; taken.indexOf(name) >= 0; n++) name = base + " " + n;
+    return name;
+  }
+
+  function compact(n) {
+    return n < 1000 ? String(n) : n < 10000 ? (Math.floor(n / 100) / 10) + "k" : Math.floor(n / 1000) + "k";
   }
 
   function platformGroup(p) {
@@ -660,6 +683,9 @@
     platformGroup: platformGroup,
     wheel: wheel,
     pickAt: pickAt,
+    span: span,
+    freeName: freeName,
+    compact: compact,
     hitRate: hitRate
   };
   window.PlayCore = api;

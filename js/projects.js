@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=252";
+  var V = "?v=256";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 

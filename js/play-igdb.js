@@ -12,7 +12,11 @@
     "pvp": "game_modes = (2,6)"
   };
   var NEED_MODES = { online: "online-co-op", local: "local-co-op", pvp: "pvp" };
-  var NEED_FIELDS = { genre: "genres.name", theme: "themes.name", view: "player_perspectives.name" };
+  var NEED_FIELDS = { genre: "genres", theme: "themes", view: "player_perspectives" };
+  var NEED_IDS = {
+    theme: { "Action": 1, "Fantasy": 17, "Science fiction": 18, "Horror": 19, "Thriller": 20, "Survival": 21, "Historical": 22, "Stealth": 23, "Comedy": 27, "Business": 28, "Drama": 31, "Non-fiction": 32, "Sandbox": 33, "Educational": 34, "Kids": 35, "Open world": 38, "Warfare": 39, "Party": 40, "4X (explore, expand, exploit, and exterminate)": 41, "Erotic": 42, "Mystery": 43, "Romance": 44 },
+    view: { "First person": 1, "Third person": 2, "Bird view / Isometric": 3, "Side view": 4, "Text": 5, "Auditory": 6, "Virtual Reality": 7 }
+  };
   var ORDER = { "-added": "total_rating_count desc", "-rating": "total_rating desc", "-released": "first_release_date desc" };
 
   function IgdbError(kind, status) {
@@ -44,7 +48,7 @@
     if (online) tags.push("online-co-op");
     if (local) tags.push("local-co-op");
     if (coop && !online && !local) tags.push("co-op");
-    if (!online && !local && !coop && (names.indexOf("Multiplayer") >= 0 || names.indexOf("Battle Royale") >= 0)) tags.push("pvp");
+    if (names.indexOf("Multiplayer") >= 0 || names.indexOf("Battle Royale") >= 0) tags.push("pvp");
     return tags.map(function (slug) { return { slug: slug }; });
   }
 
@@ -106,6 +110,7 @@
     var wait = opts.wait || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     var active = 0;
     var queue = [];
+    var until = 0;
 
     function slot() {
       if (active < 4) { active++; return Promise.resolve(); }
@@ -117,14 +122,23 @@
       if (next) next(); else active--;
     }
 
-    function send(url, body, tries) {
-      return fetchFn(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: body }).then(function (res) {
+    function send(url, body, tries, waited) {
+      var gap = waited ? 0 : until - now();
+      if (gap > 10000) return Promise.reject(IgdbError("rate", 429));
+      if (gap > 0) return wait(gap).then(function () { return send(url, body, tries, true); });
+      var signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+      return fetchFn(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: body, signal: signal }).then(function (res) {
         if (res.status === 401 || res.status === 403) throw IgdbError("key", res.status);
         if (res.status === 429) {
-          if (tries >= 3) throw IgdbError("rate", 429);
-          var after = parseFloat(res.headers.get("retry-after"));
-          var ms = Math.min(isNaN(after) ? [2000, 5000, 10000][tries] : Math.max(after * 1000, [2000, 5000, 10000][tries]), 10000);
-          return wait(ms).then(function () { return send(url, body, tries + 1); });
+          return res.json().then(function (b) { return b && b.error; }, function () { return null; }).then(function (kind) {
+            var after = parseFloat(res.headers.get("retry-after"));
+            if (isNaN(after) && kind === "rate") after = 30;
+            var step = [2000, 5000, 10000][tries] || 10000;
+            var ms = isNaN(after) ? step : Math.max(after * 1000, step);
+            until = Math.max(until, now() + ms);
+            if (tries >= 3 || ms > 10000) throw IgdbError("rate", 429);
+            return wait(ms).then(function () { return send(url, body, tries + 1, true); });
+          });
         }
         if (res.status === 502) {
           return res.json().then(function (b) { return b && b.error; }, function () { return null; }).then(function (kind) {
@@ -135,7 +149,7 @@
         return res.json();
       }, function (error) {
         if (error && error.kind) throw error;
-        throw IgdbError("offline");
+        throw IgdbError(error && error.name === "TimeoutError" ? "timeout" : "offline");
       });
     }
 
@@ -146,19 +160,31 @@
       });
     }
 
-    function cached(name, ttl, load) {
+    function fresh(hit, ttl) {
+      var age = now() - hit.t;
+      return ttl == null ? hit.v !== null || age < 7 * DAY : age < ttl;
+    }
+
+    function cached(name, ttl, load, ok) {
       return store.get(name).then(function (hit) {
-        if (hit && (ttl == null || now() - hit.t < ttl)) return hit.v;
+        var usable = !!hit && typeof hit === "object" && "v" in hit && (!ok || ok(hit.v));
+        if (usable && fresh(hit, ttl)) return hit.v;
         return load().then(function (value) {
+          if (value === undefined) return value;
           return store.set(name, { t: now(), v: value }).then(function () { return value; });
+        }, function (error) {
+          if (usable) return hit.v;
+          throw error;
         });
       });
     }
 
+    function isList(v) { return Array.isArray(v); }
+
     function prune() {
       return store.keys().then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return /^[vikc]:/.test(String(k)); }).map(function (k) {
-          return store.get(k).then(function (hit) { if (!hit || now() - hit.t >= DAY || /^[ikc]:/.test(String(k))) return store.del(k); });
+        return Promise.all(keys.filter(function (k) { return /^([vikc]|sprice2):/.test(String(k)); }).map(function (k) {
+          return store.get(k).then(function (hit) { if (!hit || now() - hit.t >= 7 * DAY || /^([ikc]|sprice2):/.test(String(k))) return store.del(k); });
         }));
       });
     }
@@ -179,7 +205,7 @@
 
     function match(title, year) {
       return cached("m:" + norm(title) + "|" + (year == null ? "" : year), null, function () {
-        return search(title).then(function (list) { return best(list, title, year); });
+        return search(title).then(function (list) { return list.length ? best(list, title, year) : undefined; });
       });
     }
 
@@ -195,7 +221,7 @@
         return post("games", FIELDS + " where external_games.uid = " + text(appid) + " & external_games.external_game_source = 1;").then(function (rows) {
           var own = rows.map(toGame).filter(function (g) { return g.steam === appid; })[0];
           if (own) return own.id;
-          return title ? search(title).then(function (list) { return best(list, title, null); }) : null;
+          return title ? search(title).then(function (list) { return list.length ? best(list, title, null) : rows.length ? null : undefined; }) : rows.length ? null : undefined;
         });
       });
     }
@@ -203,10 +229,11 @@
     function matchSlugMany(slugs) {
       var list = slugs.map(String).filter(function (x, i, all) { return /^[a-z0-9-]+$/.test(x) && all.indexOf(x) === i; });
       var found = new Map();
-      return Promise.all(list.map(function (x) { return store.get("sl:" + x).then(function (hit) { if (hit) found.set(x, hit.v); }); })).then(function () {
+      return Promise.all(list.map(function (x) { return store.get("sl:" + x).then(function (hit) { if (hit && fresh(hit, null)) found.set(x, hit.v); }); })).then(function () {
         var todo = list.filter(function (x) { return !found.has(x); });
         return Promise.all(chunks(todo, 100).map(function (part) {
           return post("games", "fields slug; where slug = (" + part.map(text).join(",") + "); limit 500;").then(function (rows) {
+            if (!rows.length) return;
             rows.forEach(function (r) { if (part.indexOf(r.slug) >= 0) found.set(r.slug, r.id); });
             return Promise.all(part.map(function (x) {
               if (!found.has(x)) found.set(x, null);
@@ -226,11 +253,12 @@
     function matchSteamMany(appids) {
       var ids = appids.map(function (a) { return parseInt(a, 10); }).filter(function (a, i, all) { return !isNaN(a) && all.indexOf(a) === i; });
       var found = new Map();
-      return Promise.all(ids.map(function (a) { return store.get("ms:" + a).then(function (hit) { if (hit) found.set(a, hit.v); }); })).then(function () {
+      return Promise.all(ids.map(function (a) { return store.get("ms:" + a).then(function (hit) { if (hit && fresh(hit, null)) found.set(a, hit.v); }); })).then(function () {
         var todo = ids.filter(function (a) { return !found.has(a); });
         return Promise.all(chunks(todo, 100).map(function (part) {
           var list = part.map(function (a) { return text(a); }).join(",");
           return post("games", FIELDS + " where external_games.uid = (" + list + ") & external_games.external_game_source = 1; limit 500;").then(function (rows) {
+            if (!rows.length) return;
             rows.forEach(function (r) {
               (r.external_games || []).forEach(function (e) {
                 var a = parseInt(e.uid, 10);
@@ -252,6 +280,7 @@
         var todo = list.filter(function (id) { return !out.has(id); });
         return Promise.all(chunks(todo, size || 500).map(function (part) {
           return load(part).then(function (found) {
+            if (!found.size) return;
             return Promise.all(part.map(function (id) {
               var v = found.has(id) ? found.get(id) : null;
               out.set(id, v);
@@ -324,12 +353,12 @@
         var sims = lookup(simIds);
         var facetRows = Promise.all(facets.slice(0, 12).map(function (where) {
           return cached("f:" + where, 30 * DAY, function () {
-            return post("games", FIELDS + " where " + where + "; sort total_rating_count desc; limit 30;").then(function (rows) { return rows.map(toGame); });
+            return post("games", FIELDS + " where " + where + "; sort total_rating_count desc; limit 30;").then(function (rows) { return rows.length ? rows.map(toGame) : undefined; });
           });
         }));
         return Promise.all([sims, facetRows]).then(function (got) {
           simIds.forEach(function (id) { add(got[0].get(id)); });
-          got[1].forEach(function (rows) { rows.forEach(add); });
+          got[1].forEach(function (rows) { (rows || []).forEach(add); });
           return { games: games, similar: similar };
         });
       });
@@ -346,14 +375,17 @@
 
     function itch(path, page) {
       return cached("itch:" + path + ":" + page, DAY / 4, function () {
-        return post("itch", (path ? path + "/" : "") + page).then(function (body) { return (body && body.items) || []; });
-      });
+        return post("itch", (path ? path + "/" : "") + page).then(function (body) {
+          if (!body || !Array.isArray(body.items)) throw IgdbError("http", 502);
+          return body.items.length ? body.items : undefined;
+        });
+      }, isList).then(function (v) { return v || []; });
     }
 
     function itchTags() {
       return cached("itchtags", 7 * DAY, function () {
         return post("itchtags", "game").then(function (body) { return (body && body.slugs) || []; });
-      });
+      }, isList);
     }
 
     function itchGame(url) {
@@ -366,7 +398,7 @@
       if (!app) return Promise.resolve([]);
       return cached("ugc:" + app, DAY, function () {
         return post("community", String(app)).then(function (body) { return (body && body.items) || []; });
-      });
+      }, isList);
     }
 
     function price(app, cc) {
@@ -408,7 +440,7 @@
 
     function steamPrices(ids, cc) {
       if (!/^[A-Z]{2}$/.test(cc || "")) return Promise.resolve({});
-      return bulk(function (id) { return "sprice2:" + id + ":" + cc; }, DAY / 4, ids, 100, function (chunk) { return post("prices", cc + ":" + chunk.join(",")); });
+      return bulk(function (id) { return "sprice3:" + id + ":" + cc; }, DAY / 4, ids, 100, function (chunk) { return post("prices", cc + ":" + chunk.join(",")); });
     }
 
     function playthrough(title) {
@@ -416,7 +448,7 @@
       if (!name) return Promise.resolve([]);
       return cached("yt:" + name.toLowerCase(), 30 * DAY, function () {
         return post("playthrough", name).then(function (body) { return (body && body.videos) || []; });
-      });
+      }, isList);
     }
 
     function details(id) {
@@ -426,32 +458,43 @@
           if (!r) throw IgdbError("http", 404);
           return Object.assign(toGame(r), { description: String(r.summary || "").trim().slice(0, 600), media: mediaOf(r) });
         });
-      });
+      }, function (v) { return !!v && typeof v === "object" && v.id != null; });
     }
 
     function discover(params, page) {
-      return cached("v:3" + JSON.stringify(params) + ":" + page, DAY, function () {
+      var need = { genre: [], theme: [], view: [] }, modes = [];
+      String(params.need || "").split("|").forEach(function (t) {
+        var cut = t.indexOf(":"), kind = t.slice(0, cut), name = t.slice(cut + 1);
+        if (kind === "mode" && NEED_MODES[name]) modes.push(TAGS[NEED_MODES[name]]);
+        else if (need[kind] && name && need[kind].indexOf(name) < 0) need[kind].push(name);
+      });
+      return cached("v:4" + JSON.stringify(params) + ":" + page, DAY, function () {
+        return (need.genre.length > 1 ? genres() : Promise.resolve([])).then(function (list) {
+        var ids = { genre: new Map(list.map(function (g) { return [g[1], g[0]]; })) };
         var size = parseInt(params.page_size, 10) || 40;
         var where = ["total_rating_count > 20"];
         String(params.tags || "").split(",").forEach(function (t) { if (TAGS[t]) where.unshift(TAGS[t]); });
-        var ids = String(params.genres || "").split(",").map(function (g) { return parseInt(g, 10); }).filter(function (g) { return !isNaN(g); });
-        if (ids.length) where.push("genres = (" + ids.join(",") + ")");
+        var gids = String(params.genres || "").split(",").map(function (g) { return parseInt(g, 10); }).filter(function (g) { return !isNaN(g); });
+        if (gids.length) where.push("genres = (" + gids.join(",") + ")");
         var slugs = String(params.platforms || "").split(",").filter(Boolean);
         if (slugs.length) where.push("platforms.slug = (" + slugs.map(text).join(",") + ")");
-        var used = {};
-        String(params.need || "").split("|").forEach(function (t) {
-          var cut = t.indexOf(":"), kind = t.slice(0, cut), name = t.slice(cut + 1);
-          if (kind === "mode" && NEED_MODES[name]) where.push(TAGS[NEED_MODES[name]]);
-          else if (NEED_FIELDS[kind] && name && !used[kind]) { used[kind] = true; where.push(NEED_FIELDS[kind] + " = " + text(name)); }
+        where = where.concat(modes);
+        Object.keys(need).forEach(function (kind) {
+          var names = need[kind];
+          if (!names.length) return;
+          var map = ids[kind] || NEED_IDS[kind], all = names.map(function (n) { return map && (map.get ? map.get(n) : map[n]); });
+          if (names.length > 1 && all.every(function (x) { return x != null; })) where.push(NEED_FIELDS[kind] + " = [" + all.join(",") + "]");
+          else where.push(NEED_FIELDS[kind] + ".name = " + text(names[0]));
         });
         var from = parseInt(params.from, 10), to = parseInt(params.to, 10);
         if (!isNaN(from)) where.push("first_release_date >= " + Date.UTC(from, 0, 1) / 1000);
         if (!isNaN(to)) where.push("first_release_date < " + Date.UTC(to + 1, 0, 1) / 1000);
         var body = FIELDS + " where " + where.join(" & ") + "; sort " + (ORDER[params.ordering] || ORDER["-added"]) + "; limit " + size + "; offset " + (page - 1) * size + ";";
         return post("games", body).then(function (rows) {
-          return { pages: rows.length < size ? page : page + 1, rows: rows.map(toGame) };
+          return rows.length ? { pages: rows.length < size ? page : page + 1, rows: rows.map(toGame) } : undefined;
         });
-      });
+        });
+      }, function (v) { return !!v && Array.isArray(v.rows) && typeof v.pages === "number"; }).then(function (v) { return v || { pages: page, rows: [] }; });
     }
 
     function platforms() {
@@ -459,13 +502,13 @@
         return post("platforms", "fields name,slug,abbreviation,platform_family.name,category,generation; limit 500; sort name asc;").then(function (rows) {
           return rows.filter(function (r) { return r && r.slug && r.name; }).map(function (r) { return { slug: r.slug, name: r.name, abbr: r.abbreviation || "", family: r.platform_family && r.platform_family.name || "" }; });
         });
-      });
+      }, function (v) { return Array.isArray(v) && v.every(function (x) { return x && typeof x.slug === "string" && typeof x.name === "string"; }); });
     }
 
     function genres() {
       return cached("g:list", 30 * DAY, function () {
         return post("genres", "fields name; limit 100;").then(function (rows) { return rows.map(function (g) { return [g.id, g.name]; }); });
-      });
+      }, function (v) { return Array.isArray(v) && v.every(Array.isArray); });
     }
 
     return { lookup: lookup, features: features, match: match, matchSteam: matchSteam, matchSteamMany: matchSteamMany, matchSlug: matchSlug, matchSlugMany: matchSlugMany, details: details, playthrough: playthrough, community: community, itch: itch, itchGame: itchGame, itchTags: itchTags, price: price, steamTags: steamTags, steamAi: steamAi, steamPrices: steamPrices, beat: beat, candidates: candidates, search: search, discover: discover, genres: genres, platforms: platforms, prune: prune };

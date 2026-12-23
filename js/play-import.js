@@ -22,6 +22,8 @@
 
   function steamInput(text) { return core().steamInput(text); }
 
+  function who(ctx) { return (ctx.target && ctx.target.name) || null; }
+
   function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
 
   function steamText(p) {
@@ -85,7 +87,7 @@
       });
     });
     var face = o.avatar ? h("img", { class: "play-import-avatar", src: o.avatar, alt: "", width: "56", height: "56", referrerpolicy: "no-referrer" })
-      : h("span", { class: "play-import-avatar", "aria-hidden": "true", text: (o.name || "?").charAt(0).toUpperCase() });
+      : h("span", { class: "play-import-avatar", "aria-hidden": "true", text: Array.from(String(o.name || "?"))[0].toUpperCase() });
     var info = o.info || { stats: [], top: [] };
     var stats = h("dl", { class: "play-import-stats" });
     info.stats.forEach(function (st) { stats.append(h("div", null, h("dt", { text: st[1] }), h("dd", { text: String(st[0]) }))); });
@@ -110,7 +112,7 @@
   }
 
   function steamFetch(ctx, text) {
-    return fetch(ctx.workerBase + "/steam", { method: "POST", headers: { "Content-Type": "text/plain" }, body: text }).then(function (res) {
+    return fetch(ctx.workerBase + "/steam", { method: "POST", headers: { "Content-Type": "text/plain" }, body: text, signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
         if (!res.ok) throw new Error(body.error || "steam");
         return body;
@@ -155,7 +157,7 @@
       m.say(["That profile hides its games. Open ", link(ctx, PRIVACY, "Steam privacy settings"), ", set Game details to Public, then try again."], true);
     }
     function exists(steamid) {
-      return function (name) { return ctx.profiles.some(function (x) { return steamid ? x.steamid === steamid : x.name === name; }); };
+      return function () { return !!who(ctx) || (!!steamid && ctx.profiles.some(function (x) { return x.steamid === steamid; })); };
     }
     function confirm(p, player) {
       var same = p.steamid && ctx.profiles.filter(function (x) { return x.steamid === p.steamid; })[0];
@@ -203,8 +205,9 @@
       var body;
       try { body = JSON.parse(paste.value); } catch (e) { body = null; }
       var p;
+      if (body && body.response && typeof body.response === "object" && !("games" in body.response)) { privateError(); return; }
       try { p = steamProfile(ctx, { response: { games: (body && body.response && body.response.games) || (Array.isArray(body) ? body : null) }, steamid: /^\d{17}$/.test(id.value.trim()) ? id.value.trim() : null }); } catch (e) { m.say("That isn't the Steam games list. Copy the whole page Steam opened, starting with {\"response\".", true); return; }
-      if (!p.entries.length) { privateError(); return; }
+      if (!p.entries.length) { m.say("That list has no games in it.", true); return; }
       advanced.open = false;
       confirm(p, null);
     }, text: "Add pasted list" });
@@ -248,12 +251,12 @@
     function halt() { if (stop) stop(); stop = null; }
     function confirmBody(body) {
       var p;
-      try { p = ctx.core.profileFromBackloggd(body, body.user); } catch (e) { p = null; }
+      try { p = ctx.core.profileFromBackloggd(body, typeof body.user === "string" ? body.user : ""); } catch (e) { p = null; }
       if (!p) { m.say("That file isn't a Play Together export from Backloggd. Export it again from your profile.", true); return; }
       if (!p.entries.length) { m.say("That export has no games in it.", true); return; }
-      var name = String(body.user || ctx.nextName()).slice(0, 30);
-      var c = card(ctx, { profile: p, name: name, title: body.user ? "Backloggd: " + body.user : "Backloggd export", source: "Backloggd", info: backloggdStats(p), text: backloggdText(p),
-        exists: function (n) { return ctx.profiles.some(function (x) { return x.name === n; }); }, cancel: function () { ctx.dialog.close(); }, say: m.say });
+      var name = String(who(ctx) || (typeof body.user === "string" && body.user.trim()) || ctx.nextName()).slice(0, 30);
+      var c = card(ctx, { profile: p, name: name, title: typeof body.user === "string" && body.user ? "Backloggd: " + body.user : "Backloggd export", source: "Backloggd", info: backloggdStats(p), text: backloggdText(p),
+        exists: function () { return !!who(ctx); }, cancel: function () { ctx.dialog.close(); }, say: m.say });
       box.replaceChildren(c.node, m.node);
       m.say("Read " + plural(p.entries.length, "game") + ". Check and add.", false, true);
       c.focus();

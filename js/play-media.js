@@ -55,11 +55,12 @@
     var big = h("img", { class: "play-media-big", alt: "", width: "1920", height: "1080", decoding: "async", draggable: "false" });
     var stage = h("div", { class: "play-media-stage", tabindex: "-1", onpointerdown: grab, onpointermove: drag, onpointerup: drop, onpointercancel: drop }, big);
     var hold = null;
+    var pending = 0, pendingDir = 0, slid = false;
     var count = h("span", { class: "play-media-count", "aria-live": "polite" });
     var close = h("button", { type: "button", class: "watch-ghost play-media-close", onclick: shut, text: "Close" });
     var thumbs = h("div", { class: "play-media-thumbs", role: "group", "aria-label": "All images" });
     var downOn = null;
-    var box = h("div", { class: "play-media-box", role: "dialog", "aria-modal": "true", "aria-label": title + " images", hidden: true, onkeydown: key, onpointerdown: function (e) { downOn = e.target; }, onclick: function (e) { var start = downOn; downOn = null; if (e.target === box && start === box) shut(); } },
+    var box = h("div", { class: "play-media-box", role: "dialog", "aria-modal": "true", "aria-label": title + " images", hidden: true, onkeydown: key, onpointerdown: function (e) { downOn = e.target; slid = false; }, onclick: function (e) { var start = downOn; downOn = null; if ((e.target === box || e.target === stage) && start === e.target && !slid) shut(); } },
       h("div", { class: "play-media-bar" }, count, close),
       stage,
       thumbs,
@@ -123,12 +124,20 @@
     }
 
     function play(cell, it) {
+      var was = Array.prototype.slice.call(cell.childNodes);
+      var stack = cell.closest(".play-media-stack");
       cell.classList.add("play-media-playing");
       var start = it.kind === "gameplay" && it.seconds > 1200 ? "&start=" + Math.min(600, Math.floor(it.seconds * 0.08)) : "";
-      cell.replaceChildren(h("iframe", { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(it.id) + "?autoplay=1&rel=0" + start, title: title + (it.kind === "gameplay" ? " gameplay" : it.kind === "community" ? " player video" : " trailer"), allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }));
+      var stop = h("button", { type: "button", class: "watch-ghost play-media-stop", onclick: function () {
+        cell.classList.remove("play-media-playing");
+        cell.replaceChildren.apply(cell, was);
+        if (stack && !stack.querySelector(".play-media-playing")) stack.classList.remove("play-media-stack-playing");
+        if (was[0] && was[0].focus) was[0].focus();
+      }, text: "Stop video" });
+      cell.replaceChildren(h("iframe", { src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(it.id) + "?autoplay=1&rel=0" + start, title: title + (it.kind === "gameplay" ? " gameplay" : it.kind === "community" ? " player video" : " trailer"), allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin" }), stop);
       if (it.kind === "video") row.scrollLeft = 0;
-      cell.closest(".play-media-stack").classList.add("play-media-stack-playing");
-      cell.firstChild.focus();
+      stack.classList.add("play-media-stack-playing");
+      stop.focus();
     }
 
     function page(dir) {
@@ -183,6 +192,7 @@
 
     function grab(e) {
       if (pics.length < 2 || e.button > 0 || hold) return;
+      if (pending) { clearTimeout(pending); pending = 0; show(at + pendingDir); }
       hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), dx: 0 };
       if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
       move(0);
@@ -199,9 +209,10 @@
       if (!hold || e.pointerId !== hold.id) return;
       var dx = e.type === "pointercancel" ? 0 : hold.dx, ms = Math.max(1, Date.now() - hold.t);
       hold = null;
+      slid = Math.abs(dx) > 4;
       stage.classList.remove("play-media-dragging");
       var w = stage.clientWidth || 1;
-      var dir = Math.abs(dx) > w * 0.18 || (Math.abs(dx) > 30 && Math.abs(dx) / ms > 0.5) ? (dx < 0 ? 1 : -1) : 0;
+      var dir = Math.abs(dx) > w * 0.18 || (Math.abs(dx) > 30 && Math.abs(dx) / ms > 0.11) ? (dx < 0 ? 1 : -1) : 0;
       slide(dir);
     }
 
@@ -209,8 +220,10 @@
       if (!dir) { move(0, calm() ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)"); return; }
       if (calm()) { move(0); show(at + dir); return; }
       var w = stage.clientWidth || 600;
-      move(-dir * w, "transform 160ms cubic-bezier(0.4, 0, 1, 1)");
-      setTimeout(function () {
+      move(-dir * w, "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)");
+      pendingDir = dir;
+      pending = setTimeout(function () {
+        pending = 0;
         show(at + dir);
         move(dir * w * 0.3);
         void big.offsetWidth;
@@ -225,6 +238,7 @@
     }
 
     function shut() {
+      if (pending) { clearTimeout(pending); pending = 0; }
       box.hidden = true;
       hold = null;
       move(0);
