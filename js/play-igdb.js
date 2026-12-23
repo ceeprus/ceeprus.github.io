@@ -8,7 +8,7 @@
   var EDITION = /\b(game of the year|goty|definitive|deluxe|complete|enhanced|ultimate|gold|remastered|remaster|anniversary|directors cut|standard|special|collectors)\b|\bedition\b/g;
   var TAGS = {
     "online-co-op": "multiplayer_modes.onlinecoop = true",
-    "local-co-op": "(multiplayer_modes.offlinecoop = true | multiplayer_modes.splitscreen = true | multiplayer_modes.lancoop = true)",
+    "local-co-op": "(multiplayer_modes.offlinecoop = true | multiplayer_modes.splitscreen = true | multiplayer_modes.lancoop = true | game_modes = (4))",
     "pvp": "game_modes = (2,6)"
   };
   var NEED_MODES = { online: "online-co-op", local: "local-co-op", pvp: "pvp" };
@@ -42,7 +42,7 @@
     var mm = r.multiplayer_modes || [];
     var names = (r.game_modes || []).map(function (m) { return m.name; });
     var online = mm.some(function (m) { return m.onlinecoop; });
-    var local = mm.some(function (m) { return m.offlinecoop || m.splitscreen || m.lancoop; });
+    var local = mm.some(function (m) { return m.offlinecoop || m.splitscreen || m.lancoop; }) || names.indexOf("Split screen") >= 0;
     var coop = names.indexOf("Co-operative") >= 0;
     var tags = [];
     if (online) tags.push("online-co-op");
@@ -468,15 +468,16 @@
         if (kind === "mode" && NEED_MODES[name]) modes.push(TAGS[NEED_MODES[name]]);
         else if (need[kind] && name && need[kind].indexOf(name) < 0) need[kind].push(name);
       });
-      return cached("v:4" + JSON.stringify(params) + ":" + page, DAY, function () {
+      return cached("v:5" + JSON.stringify(params) + ":" + page, DAY, function () {
         return (need.genre.length > 1 ? genres() : Promise.resolve([])).then(function (list) {
         var ids = { genre: new Map(list.map(function (g) { return [g[1], g[0]]; })) };
         var size = parseInt(params.page_size, 10) || 40;
-        var where = ["total_rating_count > 20"];
+        var slugs = String(params.platforms || "").split(",").filter(Boolean);
+        var floor = !slugs.length ? 20 : (ORDER[params.ordering] || ORDER["-added"]) === ORDER["-added"] ? 0 : 5;
+        var where = floor ? ["total_rating_count > " + floor] : [];
         String(params.tags || "").split(",").forEach(function (t) { if (TAGS[t]) where.unshift(TAGS[t]); });
         var gids = String(params.genres || "").split(",").map(function (g) { return parseInt(g, 10); }).filter(function (g) { return !isNaN(g); });
         if (gids.length) where.push("genres = (" + gids.join(",") + ")");
-        var slugs = String(params.platforms || "").split(",").filter(Boolean);
         if (slugs.length) where.push("platforms.slug = (" + slugs.map(text).join(",") + ")");
         where = where.concat(modes);
         Object.keys(need).forEach(function (kind) {
