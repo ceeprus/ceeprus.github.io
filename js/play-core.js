@@ -349,12 +349,12 @@
   }
 
   function shelfOf(item) {
-    return item.no ? "no" : item.status || (item.rating != null || item.loved || item.liked || item.more ? "played" : null);
+    return item.no ? "no" : item.status || (!item.itch && item.rating != null ? "played" : null);
   }
 
   function shelves(items) {
-    var out = { playing: [], backlog: [], wishlist: [], played: [], no: [] };
-    items.forEach(function (it) { var s = shelfOf(it); if (out[s]) out[s].push(it); });
+    var out = { playing: [], backlog: [], wishlist: [], played: [], more: [], no: [] };
+    items.forEach(function (it) { var s = shelfOf(it); if (out[s]) out[s].push(it); if (!it.no && (it.more || it.liked || it.loved)) out.more.push(it); });
     return out;
   }
 

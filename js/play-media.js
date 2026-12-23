@@ -76,7 +76,7 @@
     quads(shots);
     var fans = [];
     ugc.forEach(function (it) {
-      if (it.youtube) video({ kind: "community", id: it.youtube }, it.head || "From players", [it.title, it.by].filter(Boolean).join(" · "), "Play player video: " + (it.title || title) + (it.by ? ", by " + it.by : ""));
+      if (it.youtube) video({ kind: "community", id: it.youtube }, it.head || "From players", [it.title, it.by].filter(Boolean).join(" · "), (it.head || "From players") + ([it.title, it.by].filter(Boolean).length ? " " + [it.title, it.by].filter(Boolean).join(" · ") : "") + ": play, " + (it.title || title));
       else if (it.image) fans.push({ thumb: /steamusercontent/.test(it.image) ? it.image + "?imw=640&ima=fit" : it.image, full: it.image, label: (it.kind === "artwork" ? "Player artwork" : "Player screenshot") + (it.title ? ": " + it.title : "") + (it.by ? ", by " + it.by : "") });
     });
     quads(fans);

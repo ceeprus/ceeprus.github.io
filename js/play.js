@@ -200,7 +200,7 @@ var ITCH_EXTRA = [["tag-cozy", "Cozy"], ["tag-pixel-art", "Pixel art"], ["tag-ro
 var ITCH_ADULT = /\b(nsfw|18\+|hentai|porn\w*|adult|erotic\w*|lewd|sex\w*|nude\w*)\b/i;
 var STATUS_NAMES = [["played", "Played"], ["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"]];
 var SUB_NAMES = [["played", "Just played"], ["completed", "Completed"], ["retired", "Retired"], ["shelved", "Shelved"], ["abandoned", "Abandoned"]];
-var SHELVES = [["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"], ["played", "Played"], ["no", "Not interested"]];
+var SHELVES = [["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"], ["played", "Played"], ["more", "More like this"], ["no", "Not interested"]];
 var LIB_SORTS = [["recent", "Recently added", "sort-new"], ["hours", "Hours", "sort-hours"], ["rating", "Rating", "sort-rating"], ["name", "Name", "sort-name"]];
 var SIZES = [["xs", "XS", 88], ["s", "S", 112], ["m", "M", 140], ["l", "L", 180]];
 var STEAM_ART = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
@@ -222,7 +222,7 @@ function migrateProfile(p) {
 }
 
 function blankFilters() {
-  return { platforms: new Set(), slugs: new Set(), tags: new Set(), noTags: new Set(), steamTags: new Set(), sale: false, minDiscount: null, priceMin: null, priceMax: null, yearMin: null, yearMax: null, fits: "both", sort: "match", hideOwned: true, hideWish: false, itchSort: "popular", itchTags: new Set(), itchPrice: null, itchPlat: null, itchAdult: false, view: "all", layout: "wall", size: "s", shelf: null, lsort: "recent" };
+  return { platforms: new Set(), slugs: new Set(), tags: new Set(), noTags: new Set(), steamTags: new Set(), sale: false, minDiscount: null, priceMin: null, priceMax: null, yearMin: null, yearMax: null, fits: "both", sort: "match", hideOwned: true, hideWish: false, itchSort: "foryou", itchTags: new Set(), itchPrice: null, itchPlat: null, itchAdult: false, view: "all", layout: "wall", size: "s", shelf: null, lsort: "recent" };
 }
 
 function filtersToHash(f) {
@@ -269,7 +269,7 @@ export function start(area) {
   };
   var state = {
     profiles: [], a: null, b: null, rows: [], browse: false, covers: new Map(), coverAsked: new Set(), libQ: "", browsed: null, shown: PAGE, build: 0, skipped: false, matching: new Set(),
-    log: {}, mergeAnswers: {}, seedGames: new Map(), lib: [], libById: new Map(), excluded: new Set(), series: new Map(), removed: {}, extra: new Map(), search: null,
+    log: {}, ilog: {}, taste: [], mergeAnswers: {}, seedGames: new Map(), lib: [], libById: new Map(), excluded: new Set(), series: new Map(), removed: {}, extra: new Map(), search: null,
     seeds: { a: [], b: [] }, allSeeds: false, seedFocus: null, undo: null,
     filters: blankFilters()
   };
@@ -399,11 +399,11 @@ export function start(area) {
       el.people.append(
         h("button", { type: "button", class: "watch-ghost watch-export-btn play-src-btn", "aria-label": has("steam") ? "Update your Steam library" : "Add a Steam library", title: has("steam") ? "Update your Steam library" : "Add a Steam library", onclick: function () { openSteam(false); } }, brand("steam"), h("span", { class: "play-btn-text", text: "Steam" })),
         h("button", { type: "button", class: "watch-ghost watch-export-btn play-src-btn", "aria-label": has("backloggd") ? "Update from Backloggd" : "Add from Backloggd", title: has("backloggd") ? "Update from Backloggd" : "Add from Backloggd", onclick: function () { openBackloggd(false); } }, brand("backloggd"), h("span", { class: "play-btn-text", text: "Backloggd" })));
-      if (me) el.people.append(h("button", { type: "button", class: "watch-ghost watch-export-btn play-friend-btn", title: "Add a friend to find games for both of you", onclick: openFriend }, pic("add", ICONS.added), "Friend"));
+      if (me) el.people.append(h("button", { type: "button", class: "watch-ghost watch-export-btn play-friend-btn", title: "Add a friend to find games for both of you", "aria-label": "Add a friend", onclick: openFriend }, pic("add", ICONS.added), h("span", { class: "play-btn-text", text: "Friend" })));
     }
     el.people.append(
       moreMenu(),
-      h("button", { type: "button", class: "mtg-go watch-pick", title: state.b ? "Pick for us" : "Pick for me", onclick: openWheel }, wheelIcon(), state.b ? "Pick for us" : "Pick for me"));
+      h("button", { type: "button", class: "mtg-go watch-pick", title: state.b ? "Pick for us" : "Pick for me", "aria-label": state.b ? "Pick for us" : "Pick for me", onclick: openWheel }, wheelIcon(), h("span", { class: "play-btn-text", text: state.b ? "Pick for us" : "Pick for me" })));
   }
 
   function openFriend() {
@@ -482,7 +482,7 @@ export function start(area) {
   }
 
   function moreMenu() {
-    var trigger = h("button", { type: "button", class: "watch-ghost watch-export-btn play-more-btn", "aria-expanded": "false", "aria-controls": "PlayMore", title: "Settings and data" }, icon("M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1M15 4.5v4M9 10v4M17 15.5v4"), h("span", { class: "play-more-label", text: "Settings" }));
+    var trigger = h("button", { type: "button", class: "watch-ghost watch-export-btn play-more-btn", "aria-expanded": "false", "aria-controls": "PlayMore", title: "Settings and data", "aria-label": "Settings" }, icon("M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1M15 4.5v4M9 10v4M17 15.5v4"), h("span", { class: "play-more-label", text: "Settings" }));
     var msg = h("p", { class: "watch-meta play-more-msg", role: "status" });
     var setOpen;
     var wipe = h("button", { type: "button", class: "watch-opt play-more-opt play-wipe", onclick: function () {
@@ -545,7 +545,8 @@ export function start(area) {
     setOpen = popover(trigger, panel, wrap, function () {
       var r = trigger.getBoundingClientRect();
       panel.style.setProperty("--pin-top", Math.round(r.bottom + 6) + "px");
-      panel.style.setProperty("--pin-right", Math.max(8, Math.round(document.documentElement.clientWidth - r.right)) + "px");
+      var cw = document.documentElement.clientWidth;
+      panel.style.setProperty("--pin-right", Math.max(8, Math.min(Math.round(cw - r.right), cw - panel.offsetWidth - 8)) + "px");
       disarmReset();
       wipe.removeAttribute("data-armed");
       wipe.lastChild.textContent = "Clear all saved data";
@@ -636,7 +637,7 @@ export function start(area) {
   }
 
   function indexLog() {
-    state.lib = C.library(state.profiles, state.log);
+    state.lib = C.library(state.profiles, state.log).concat(Object.keys(state.ilog).map(function (url) { return Object.assign({ itch: true, url: url, dbId: null, sides: [] }, state.ilog[url]); }));
     state.libById = new Map(state.lib.filter(function (it) { return it.dbId != null; }).map(function (it) { return [it.dbId, it]; }));
     state.excluded = new Set(state.lib.filter(function (it) { return it.dbId != null && C.effectOf(it).exclude; }).map(function (it) { return it.dbId; }));
   }
@@ -677,7 +678,7 @@ export function start(area) {
     el.wheel.hidden = true;
     var a = profile(state.a), b = profile(state.b);
     if (!state.platformList) state.platformList = db.platforms().then(function (list) { state.platformList = list; if (!state.closePop) renderFilters(); return list; }, function () { state.platformList = []; return []; });
-    return Promise.all([null, store.get("log:"), store.get("x:"), store.get("n:"), store.get("m:"), store.get("o:skip")]).then(function (got) {
+    return Promise.all([null, store.get("log:"), store.get("x:"), store.get("n:"), store.get("m:"), store.get("o:skip"), store.get("ilog:")]).then(function (got) {
       if (token !== state.build) return;
       state.skipped = got[5] === true;
       state.mergeAnswers = got[4] && typeof got[4] === "object" ? got[4] : {};
@@ -686,6 +687,7 @@ export function start(area) {
       state.sameNode = ask;
       if (ask) el.seeds.before(ask);
       state.log = got[1] && typeof got[1] === "object" ? got[1] : {};
+      state.ilog = got[6] && typeof got[6] === "object" ? got[6] : {};
       state.removed = got[2] && typeof got[2] === "object" ? got[2] : {};
       state.series = marks(got[3]);
       indexLog();
@@ -751,6 +753,7 @@ export function start(area) {
     return Promise.all([db.candidates(ids, negatives.map(function (n) { return n.dbId; })), db.features(mineA.concat(mineB).map(function (e) { return e.dbId; })).catch(function () { return new Map(); })]).then(function (got) {
       if (token !== state.build) return;
       var found = got[0], tasteA = C.tasteProfile(mineA, got[1]), tasteB = b ? C.tasteProfile(mineB, got[1]) : null;
+      state.taste = [tasteA, tasteB].filter(Boolean);
       var exclude = C.excludeFor(entA, entB);
       mineA.concat(mineB).forEach(function (e) {
         var ft = e.played && got[1].get(e.dbId);
@@ -1059,7 +1062,7 @@ export function start(area) {
         if (toggle(o[0]) === false) return;
         renderFilters();
         changed();
-      } }, glyph, o[1], o[3] != null ? h("span", { class: "watch-tab-n", text: String(o[3]) }) : null));
+      } }, glyph, o[1], o[3] != null ? " " : null, o[3] != null ? h("span", { class: "watch-tab-n", text: String(o[3]) }) : null));
     });
     return group;
   }
@@ -1143,10 +1146,14 @@ export function start(area) {
     state.ddPaint = [];
     el.stackBox.hidden = f.view !== "all" || state.browse;
     var shelfCounts = C.shelves(state.lib);
-    var libTotal = SHELVES.reduce(function (n, x) { return n + shelfCounts[x[0]].length; }, 0);
+    var libTotal = new Set([].concat.apply([], SHELVES.map(function (x) { return shelfCounts[x[0]]; }))).size;
     var views = [["all", "Suggestions", ICONS.match, null, "suggestions"]].concat(itchOn() || f.view === "itch" ? [["itch", "itch.io", ICONS.match, null, "brand:itchdotio"]] : [], [["library", "Library", ICONS.bookmark, libTotal, "library"]]);
     var tabs = chips("Show", views, function (v) { return f.view === v; }, function (v) { if (f.view === v && !state.search) return false; f.view = v; state.search = null; });
-    Array.prototype.forEach.call(tabs.children, function (b, i) { b.title = views[i][1]; });
+    Array.prototype.forEach.call(tabs.children, function (b, i) {
+      b.title = views[i][1];
+      b.setAttribute("aria-label", views[i][1] + (views[i][3] != null ? " " + views[i][3] : ""));
+      Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+    });
     var bar = h("div", { class: "watch-bar play-cmd" }, tabs);
     var line = h("div", { class: "play-active-row" });
     if (f.view === "library") {
@@ -1159,7 +1166,7 @@ export function start(area) {
       line.append(tagPicker().picked, itags.picked);
       el.filters.append(bar, line);
       el.below.append(h("div", { class: "play-filter-row" },
-        labelled("Sort", chips("Sort", [["popular", "Popular"], ["top-rated", "Top rated"], ["newest", "New"]], function (v) { return f.itchSort === v; }, function (v) { f.itchSort = v; })),
+        labelled("Sort", chips("Sort", (state.taste.length || Object.keys(state.ilog).length ? [["foryou", "For you"]] : []).concat([["popular", "Popular"], ["top-rated", "Top rated"], ["newest", "New"]]), function (v) { return f.itchSort === v || (v === "popular" && f.itchSort === "foryou" && !state.taste.length && !Object.keys(state.ilog).length); }, function (v) { f.itchSort = v; })),
         labelled("Price", chips("Price", [["free", "Free only"], ["on-sale", "On sale"]], function (v) { return f.itchPrice === v; }, function (v) { f.itchPrice = f.itchPrice === v ? null : v; })),
         labelled("Platform", chips("Platform", [["windows", "Windows", null, null, "brand:windows"], ["web", "Browser"], ["linux", "Linux", null, null, "brand:linux"]], function (v) { return f.itchPlat === v; }, function (v) { f.itchPlat = f.itchPlat === v ? null : v; })),
         labelled("Content", chips("Content", [["adult", "18+ only"]], function () { return !!f.itchAdult; }, function () { f.itchAdult = !f.itchAdult; }))),
@@ -1481,9 +1488,9 @@ export function start(area) {
         var box = h("div", { class: "play-plat-group play-brand-" + gr[1], role: "group", "aria-label": gr[0] }, h("span", { class: "watch-label play-plat-head", "aria-hidden": "true" }, platMark(gr[1]), gr[0]));
         items.forEach(function (p) {
           var n = counts.get(p.slug) || 0, abbr = abbrOf(p);
-          box.append(h("button", { type: "button", class: "watch-opt play-plat-opt", "data-slug": p.slug, "aria-pressed": String(f.slugs.has(p.slug)), "aria-label": p.name + (n ? ", " + n + (n === 1 ? " game" : " games") : "") },
+          box.append(h("button", { type: "button", class: "watch-opt play-plat-opt", "data-slug": p.slug, "aria-pressed": String(f.slugs.has(p.slug)), "aria-label": p.name + (abbr ? " " + abbr : "") + (n ? ", " + n + (n === 1 ? " game" : " games") : "") },
             h("span", { class: "play-plat-check", "aria-hidden": "true" }), platBrand(p) !== gr[1] ? h("span", { class: "play-plat-icon", "aria-hidden": "true" }, platMark(platBrand(p))) : h("span", { class: "play-plat-icon", "aria-hidden": "true" }),
-            h("span", { class: "play-plat-name", text: p.name }), abbr ? h("span", { class: "play-plat-abbr", "aria-hidden": "true", text: abbr }) : null,
+            h("span", { class: "play-plat-name", text: p.name }), " ", abbr ? h("span", { class: "play-plat-abbr", "aria-hidden": "true", text: abbr }) : null, " ",
             n ? h("span", { class: "watch-tab-n", "aria-hidden": "true", text: String(n) }) : null));
           box.lastChild.addEventListener("click", function () { toggle(p.slug); });
         });
@@ -1566,7 +1573,7 @@ export function start(area) {
           box.append(h("div", { class: "play-tag-opt" + (exc ? " play-tag-out" : "") },
             h("button", { type: "button", class: "watch-opt play-tag-pick", "data-tag": t, "aria-pressed": String(inc), "aria-label": name + ", " + n + (n === 1 ? " game" : " games") + (exc ? ", hidden" : ""), onclick: function (e) { set(t, e.shiftKey); }, oncontextmenu: function (e) { e.preventDefault(); set(t, true); } },
               h("span", { class: "play-tag-box", "aria-hidden": "true" }, inc ? icon(ICONS.check) : exc ? icon(ICONS.ban) : null),
-              tagGlyph(t), h("span", { class: "play-tag-name", text: name }), h("span", { class: "watch-tab-n", "aria-hidden": "true", text: String(n) })),
+              tagGlyph(t), h("span", { class: "play-tag-name", text: name }), " ", h("span", { class: "watch-tab-n", "aria-hidden": "true", text: String(n) })),
             h("button", { type: "button", class: "play-tag-x", "data-tag": t, "aria-pressed": String(exc), "aria-label": "Hide games tagged " + name, title: "Hide games tagged " + name, onclick: function () { set(t, true); } }, icon(ICONS.ban))));
         });
         opts.append(box);
@@ -1580,7 +1587,7 @@ export function start(area) {
           sbox.append(h("div", { class: "play-tag-opt" },
             h("button", { type: "button", class: "watch-opt play-tag-pick", "data-tag": "steam:" + t, "aria-pressed": String(inc), "aria-label": t + ", " + n + (n === 1 ? " game" : " games"), onclick: function () { setSteam(t); } },
               h("span", { class: "play-tag-box", "aria-hidden": "true" }, inc ? icon(ICONS.check) : null),
-              pic("import-steam"), h("span", { class: "play-tag-name", text: t }), h("span", { class: "watch-tab-n", "aria-hidden": "true", text: String(n) }))));
+              pic("import-steam"), h("span", { class: "play-tag-name", text: t }), " ", h("span", { class: "watch-tab-n", "aria-hidden": "true", text: String(n) }))));
         });
         opts.append(sbox);
       }
@@ -1714,7 +1721,7 @@ export function start(area) {
   function libraryControls(counts) {
     var f = state.filters;
     var shelf = currentShelf(counts);
-    var tabs = chips("Shelf", SHELVES.map(function (x) { return [x[0], x[1], null, counts[x[0]].length, x[0] === "no" ? "not-interested" : x[0]]; }), function (v) { return shelf === v; }, function (v) { if (shelf === v) return false; f.shelf = v; });
+    var tabs = chips("Shelf", SHELVES.map(function (x) { return [x[0], x[1], null, counts[x[0]].length, x[0] === "no" ? "not-interested" : x[0] === "more" ? "more-like" : x[0]]; }), function (v) { return shelf === v; }, function (v) { if (shelf === v) return false; f.shelf = v; });
     var q = h("input", { type: "search", class: "watch-genre-search play-lib-q", placeholder: "Filter by name", "aria-label": "Filter the library by name", autocomplete: "off", spellcheck: "false", value: state.libQ });
     q.addEventListener("input", function () { state.libQ = q.value; state.shown = PAGE; renderList(); });
     var sorter = sortPicker(LIB_SORTS.map(function (x) { return [x[0], x[1], ICONS.match, x[2]]; }), function () { return f.lsort; }, function (v) { f.lsort = v; }, "PlayLibSort");
@@ -1767,10 +1774,8 @@ export function start(area) {
   }
 
   function badgeOf(it, shelf) {
-    if (it.rating != null) return C.stars(it.rating);
-    if (shelf !== "played") return "";
-    if (it.sub && it.sub !== "played") return SUB_NAMES.filter(function (x) { return x[0] === it.sub; })[0][1];
-    return it.hours > 0 ? Math.round(it.hours) + " h" : "";
+    var sub = it.status === "played" && it.sub && it.sub !== "played" ? SUB_NAMES.filter(function (x) { return x[0] === it.sub; })[0] : null;
+    return [it.rating != null ? C.stars(it.rating) : "", sub ? sub[1] : "", it.hours > 0 && shelf !== "wishlist" ? (it.hours < 1 ? "<1 h" : Math.round(it.hours) + " h") : "", it.liked || it.loved ? "Liked" : ""].filter(Boolean).join(" \u00b7 ");
   }
 
   function libTile(it, shelf) {
@@ -1780,9 +1785,9 @@ export function start(area) {
     var pic0 = art(row, owned, "play-tile", "264", "352");
     var name = tileName(row.title || "");
     var mark = badge ? h("span", { class: "play-tile-badge", "aria-hidden": "true", text: badge }) : null;
-    var label = row.title + (row.year ? ", " + row.year : "") + (badge ? ". " + badge : "");
-    if (it.dbId == null) return h("button", { type: "button", class: "play-tile play-tile-unmatched", "aria-label": label + ". Not matched to IGDB yet. Pick the right game to log it", title: "Not matched to IGDB yet: click to pick the right game", onclick: function () { fixMatch(it); } }, pic0, name, mark, h("span", { class: "play-tile-fix", "aria-hidden": "true", text: "?" }));
-    return h("button", { type: "button", class: "play-tile", "data-id": String(it.dbId), "aria-label": label, title: row.title, onclick: function () { openDetail(rowOf(row)); } }, pic0, name, mark);
+    var label = row.title + (badge ? " " + badge : "") + (row.year ? ", " + row.year : "");
+    if (it.dbId == null) return h("button", { type: "button", class: "play-tile play-tile-unmatched", "aria-label": label + ". Not matched to IGDB yet. Pick the right game to log it", title: "Not matched to IGDB yet: click to pick the right game", onclick: function () { fixMatch(it); } }, pic0, name, " ", mark, h("span", { class: "play-tile-fix", "aria-hidden": "true", text: "?" }));
+    return h("button", { type: "button", class: "play-tile", "data-id": String(it.dbId), "aria-label": label, title: row.title, onclick: function () { openDetail(rowOf(row)); } }, pic0, name, " ", mark);
   }
 
   function fixMatch(it) {
@@ -1839,14 +1844,15 @@ export function start(area) {
         backlog: "Your backlog is empty. Steam games with 2 hours or less land here, or press Backlog on a game.",
         wishlist: "Your wishlist is empty. Press Wishlist on a game to save it here.",
         played: "Nothing played yet. Import a Steam library or Backloggd export, or press Played on a game.",
+        more: "Nothing here yet. Press More like this on a game to tune your suggestions toward it.",
         no: state.series.size ? "" : "Nothing here yet. Press Not interested on a game to stop seeing it."
       }[shelf];
       if (empty) el.list.append(h("p", { class: "watch-meta", text: empty }));
     }
     var page = items.slice(0, state.shown);
-    page.forEach(function (it) { el.list.append(libTile(it, shelf)); });
+    page.forEach(function (it) { el.list.append(it.itch ? itchTile(it, badgeOf(it, shelf)) : libTile(it, shelf)); });
     if (items.length > state.shown) el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.shown += STEP; renderList(); }, text: "Show more (" + (items.length - state.shown) + " left)" })));;
-    resolveCovers(page);
+    resolveCovers(page.filter(function (it) { return !it.itch; }));
   }
 
   function effective(id) {
@@ -2396,29 +2402,80 @@ export function start(area) {
 
   function itchOn() { return opt("itch"); }
 
-  function itchPath() {
+  function itchBase() {
     var f = state.filters;
     var parts = [];
-    if (f.itchSort && f.itchSort !== "popular") parts.push(f.itchSort);
+    if (f.itchSort && f.itchSort !== "popular" && f.itchSort !== "foryou") parts.push(f.itchSort);
     if (f.itchAdult) parts.push("tag-nsfw");
     if (f.itchPrice) parts.push(f.itchPrice);
     var seen = new Set();
     Array.from(f.itchTags || []).forEach(function (slug) { if (!seen.has(slug) && parts.length < 5) { seen.add(slug); parts.push(slug); } });
     Array.from(f.tags).forEach(function (t) { var slug = ITCH_TAGS[t]; if (slug && !seen.has(slug) && parts.length < 5) { seen.add(slug); parts.push(slug); } });
     if (f.itchPlat && parts.length < 5) parts.push("platform-" + f.itchPlat);
-    return parts.join("/");
+    return parts;
+  }
+
+  function itchPath() { return itchBase().join("/"); }
+
+  function itchSlug(name) {
+    var n = String(name || "").toLowerCase().trim();
+    if (!n) return "";
+    if (n === "role playing" || n === "rpg") return "genre-rpg";
+    if (/^(action|adventure|puzzle|platformer|shooter|simulation|strategy|racing|sports|fighting|survival|educational|rhythm|visual novel|interactive fiction|card game)$/.test(n)) return (n === "card game" ? "tag-" : "genre-") + n.replace(/\s+/g, "-");
+    return "tag-" + n.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  var ITCH_PREFIX = { g: "genre:", t: "theme:", p: "view:" };
+
+  function itchWeights() {
+    var w = new Map();
+    var add = function (slug, x) { if (slug && /^[a-z0-9-]{1,40}$/.test(slug)) w.set(slug, (w.get(slug) || 0) + x); };
+    state.taste.forEach(function (t) {
+      t.v.forEach(function (x, k) {
+        var pre = ITCH_PREFIX[k.charAt(0)];
+        if (x > 0 && pre) add(ITCH_TAGS[pre + k.slice(2)], x);
+      });
+    });
+    Object.keys(state.ilog).forEach(function (url) {
+      var rec = state.ilog[url];
+      var x = rec.no ? -0.4 : rec.more ? 0.5 : rec.status === "played" || rec.status === "playing" ? 0.25 : rec.status === "wishlist" ? 0.15 : 0;
+      if (!x) return;
+      (rec.genres || []).concat(rec.tags || []).forEach(function (n) { add(itchSlug(n), x); });
+    });
+    return w;
+  }
+
+  function itchFeeds() {
+    var base = itchBase();
+    if (state.filters.itchSort !== "foryou") return [{ path: base.join("/"), slug: "", w: 1 }];
+    var used = new Set(base);
+    var top = Array.from(itchWeights()).filter(function (x) { return x[1] > 0 && !used.has(x[0]) && x[0] !== "tag-singleplayer"; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
+    if (!top.length || base.length >= 5) return [{ path: base.join("/"), slug: "", w: 1 }];
+    return top.map(function (x) { return { path: base.concat([x[0]]).join("/"), slug: x[0], w: x[1] }; });
+  }
+
+  function itchHidden(r) {
+    var rec = state.ilog[r.url];
+    return !!rec && (rec.no || rec.status === "played" || rec.status === "playing");
+  }
+
+  function itchFitText(r) {
+    var names = (r.hits || []).map(function (slug) { return slug.replace(/^(genre|tag)-/, "").replace(/-/g, " "); });
+    return names.length ? names.slice(0, 2).join(", ") : "";
   }
 
   function renderItch() {
     var f = state.filters;
-    var path = itchPath();
-    var it = state.itch && state.itch.path === path ? state.itch : (state.itch = { path: path, rows: [], page: 0, busy: false, done: false });
-    var rows = it.rows.filter(function (r) { return f.itchAdult || !ITCH_ADULT.test(r.title + " " + r.text + " " + (r.genres || []).join(" ")); });
+    var feeds = itchFeeds();
+    var key = feeds.map(function (x) { return x.path; }).join("|") + "#" + f.itchSort;
+    var it = state.itch && state.itch.path === key ? state.itch : (state.itch = { path: key, feeds: feeds, rows: [], page: 0, busy: false, done: false });
+    var rows = it.rows.filter(function (r) { return !itchHidden(r) && (f.itchAdult || !ITCH_ADULT.test(r.title + " " + r.text + " " + (r.genres || []).join(" "))); });
+    if (it.feeds.length > 1 || it.feeds[0].slug) rows = rows.slice().sort(function (a, b) { return b.score - a.score || a.seq - b.seq; });
     el.list.classList.add("play-wall");
     el.list.classList.add("play-itch");
-    el.list.setAttribute("aria-label", "Games on itch.io");
+    el.list.setAttribute("aria-label", f.itchSort === "foryou" ? "itch.io games for you" : "Games on itch.io");
     rows.forEach(function (r) { el.list.append(itchTile(r)); });
-    if (it.error) el.list.append(h("p", { class: "watch-meta", text: "itch.io did not answer. Try again in a moment." }));
+    if (it.error) el.list.append(h("p", { class: "watch-meta", text: "itch.io did not answer." }), h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.itch = null; renderList(); }, text: "Try again" }));
     else if (!it.done) el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function (e) { itchMore(e.currentTarget); }, text: it.busy ? "Loading itch.io games…" : "Load more from itch.io" })));
     else if (!rows.length) el.list.append(h("p", { class: "watch-meta", text: "No itch.io games for these tags. Remove a tag or turn off Free only." }));
     if (!it.page && !it.busy) itchMore(null);
@@ -2429,17 +2486,47 @@ export function start(area) {
     if (!it || it.busy || it.done) return;
     it.busy = true;
     if (button) { button.disabled = true; button.textContent = "Loading itch.io games…"; }
-    var path = it.path;
-    db.itch(path, it.page + 1).then(function (items) {
+    var page = it.page + 1;
+    Promise.all(it.feeds.map(function (feed) {
+      if (feed.done) return [];
+      return db.itch(feed.path, page).then(function (items) { if (items.length < 20) feed.done = true; return items; }, function (e) { feed.done = true; feed.error = e; return []; });
+    })).then(function (lists) {
       if (state.itch !== it) return;
-      it.page += 1;
-      var have = new Set(it.rows.map(function (r) { return r.url; }));
-      items.forEach(function (x) { if (!have.has(x.url)) it.rows.push(x); });
-      if (items.length < 20 || it.page >= 10) it.done = true;
-    }, function () { it.error = true; }).then(function () {
+      it.page = page;
+      var byUrl = new Map(it.rows.map(function (r) { return [r.url, r]; }));
+      lists.forEach(function (items, i) {
+        var feed = it.feeds[i];
+        items.forEach(function (x, rank) {
+          var r = byUrl.get(x.url);
+          if (!r) { r = Object.assign({ hits: [], score: 0, seq: it.rows.length }, x); byUrl.set(x.url, r); it.rows.push(r); }
+          if (feed.slug && r.hits.indexOf(feed.slug) < 0) { r.hits.push(feed.slug); r.score += feed.w * (1 - rank / 60) + (page === 1 ? 0.05 : 0); }
+        });
+      });
+      if (it.feeds.every(function (x) { return x.done; }) || it.page >= 10) it.done = true;
+      if (!it.rows.length && it.feeds.every(function (x) { return x.error; })) it.error = true;
+    }).then(function () {
       it.busy = false;
       if (state.filters.view === "itch" && state.itch === it) renderList();
     });
+  }
+
+  function itchWrite(r, patch) {
+    var was = state.ilog[r.url] || {};
+    var rec = Object.assign({ status: null, more: false, no: false, title: r.title, image: r.image || null, price: r.price || "", genres: r.genres || [], tags: was.tags || r.tags || [], at: was.at || Date.now() }, was, patch);
+    rec.title = r.title || rec.title;
+    if (!rec.status && !rec.more && !rec.no) delete state.ilog[r.url];
+    else state.ilog[r.url] = rec;
+    indexLog();
+    return store.set("ilog:", state.ilog).then(function () {
+      if (state.itch && state.filters.itchSort === "foryou" && (patch.more != null || patch.no != null)) state.itch = null;
+      renderFilters();
+      renderList();
+    });
+  }
+
+  function itchCur(r) {
+    var rec = state.ilog[r.url] || {};
+    return { status: rec.status || null, more: !!rec.more, no: !!rec.no };
   }
 
   function openItch(r) {
@@ -2458,6 +2545,7 @@ export function start(area) {
           null),
         g.platforms ? h("p", { class: "watch-meta", text: g.platforms }) : null,
         clampedDesc(String(g.description || r.text || (g.title ? "" : "Loading from itch.io…")).replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })),
+        itchLogRow(r, function () { draw(g); }),
         h("div", { class: "watch-links play-links" }, h("a", { class: "mtg-go play-itch-open", href: r.url, target: "_blank", rel: "noopener" }, "Open on itch.io")));
       var chipList = info.querySelector(".play-meta");
       tags.forEach(function (t) { chipList.append(h("li", { class: "play-meta-chip play-meta-genre" }, h("span", { class: "play-meta-dot", "aria-hidden": "true" }), h("span", { text: t.replace(/-/g, " ") }))); });
@@ -2475,16 +2563,38 @@ export function start(area) {
     detailBox.dataset.id = "itch:" + r.url;
     draw(null);
     detailBox.showModal();
-    if (db.itchGame) db.itchGame(r.url).then(function (g) { if (detailBox.open && detailBox.dataset.id === "itch:" + r.url) draw(g); }, function () {});
+    if (db.itchGame) db.itchGame(r.url).then(function (g) {
+      if (g && g.tags && g.tags.length) { r.tags = g.tags; if (state.ilog[r.url]) { state.ilog[r.url].tags = g.tags; store.set("ilog:", state.ilog); } }
+      if (detailBox.open && detailBox.dataset.id === "itch:" + r.url) draw(g);
+    }, function () {});
   }
 
-  function itchTile(r) {
+  function itchLogRow(r, redraw) {
+    var cur = itchCur(r);
+    var go = function (patch) { return function () { itchWrite(r, patch).then(redraw); }; };
+    var status = h("div", { class: "mtg-chips play-log-row play-seg", role: "group", "aria-label": "Status" });
+    STATUS_NAMES.filter(function (x) { return x[0] !== "backlog"; }).forEach(function (x) {
+      var on = cur.status === x[0];
+      status.append(h("button", { type: "button", class: "watch-tab-icon", "data-k": x[0], "aria-pressed": String(on), onclick: go({ status: on ? null : x[0] }) }, pic(x[0], ICONS.check), x[1]));
+    });
+    return h("div", { class: "play-log play-itch-log", role: "group", "aria-label": "Your log" }, status,
+      h("div", { class: "watch-row play-actions play-quiet", role: "group", "aria-label": "Suggestions" },
+        logBtn("more", "More like this", pic("more-like", ICONS.match), cur.more, go({ more: !cur.more, no: false })),
+        logBtn("no", "Not interested", pic("not-interested", ICONS.cross), cur.no, go({ no: !cur.no, more: false }))));
+  }
+
+  function itchTile(r, badge) {
     if (/&#?\w+;/.test(r.title)) r.title = r.title.replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); }).replace(/&amp;/g, "&");
     var free = !r.price || /^\D*0(\.0+)?$/.test(r.price);
-    return h("button", { type: "button", class: "play-tile play-itch-tile", title: r.title, "aria-label": r.title + (free ? ", Free" : ", " + r.price), onclick: function () { openItch(r); } },
-      r.image ? h("img", { src: r.image, alt: "", width: "315", height: "250", loading: "lazy", decoding: "async", draggable: "false", referrerpolicy: "no-referrer" }) : h("span", { class: "play-tile-art" }),
+    var fit = badge == null ? itchFitText(r) : "";
+    var price = free ? "Free" : r.price;
+    var tileBtn = h("button", { type: "button", class: "play-tile play-itch-tile", title: r.title, "aria-label": r.title + " " + price + (badge ? " " + badge : "") + (fit ? " " + fit + ". Fits your taste" : ""), onclick: function () { openItch(r); } },
+      r.image ? h("img", { src: r.image, alt: "", width: "315", height: "250", loading: "lazy", decoding: "async", draggable: "false", referrerpolicy: "no-referrer" }) : h("span", { class: "play-tile-art play-initials", "aria-hidden": "true", "data-initials": initials(r.title) }),
       tileName(r.title),
-      h("span", { class: "play-itch-price" + (free ? " play-itch-free" : ""), "aria-hidden": "true", text: " " + (free ? "Free" : r.price) }));
+      h("span", { class: "play-itch-price" + (free ? " play-itch-free" : ""), "aria-hidden": "true", text: " " + price }),
+      badge ? h("span", { class: "play-tile-badge", "aria-hidden": "true", text: " " + badge }) : null,
+      fit ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, pic("more-like", ICONS.match), h("span", { class: "play-why-long", text: fit }), h("span", { class: "play-why-short", text: fit.split(", ")[0] })) : null);
+    return cellOf(tileBtn, quickBar(r, itchCur(r), function (patch) { return itchWrite(r, patch); }));
   }
 
   function tileName(title) {
@@ -2538,7 +2648,10 @@ export function start(area) {
       why ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, /^like /.test(why) ? h("span", { class: "play-like-mark", text: "\u2248" }) : pic(/owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like", ICONS.match), (function () { var sd = (row.fromA || [])[0] || (row.fromB || [])[0]; return sd ? seedArt({ id: sd.dbId, icon: sd.icon, steam: sd.steam }) : null; })(), h("span", { class: "play-why-long", text: why.replace(/^like /, "") }), h("span", { class: "play-why-short", text: /owns? it$/.test(why) ? "Owned" : /wants? it$/.test(why) ? "Wanted" : why.replace(/^like /, "") })) : null,
       owned ? h("span", { class: "play-tile-own" + (owned === 2 ? " play-tile-both" : ""), "aria-hidden": "true" }, pic("library", ICONS.check)) : null,
       sale ? h("span", { class: "play-tile-sale", "aria-hidden": "true", text: " -" + sale + "%" }) : null);
-    var bar = quickBar(row);
+    return cellOf(tileBtn, quickBar(row));
+  }
+
+  function cellOf(tileBtn, bar) {
     bar.querySelectorAll(".play-quick-btn").forEach(function (q) { q.tabIndex = -1; });
     tileBtn.setAttribute("aria-keyshortcuts", "ArrowRight");
     var cell = h("div", { class: "play-cell" }, tileBtn, bar);
@@ -2553,13 +2666,14 @@ export function start(area) {
     return cell;
   }
 
-  function quickBar(row) {
-    var cur = effective(row.id);
+  function quickBar(row, cur, write) {
+    cur = cur || effective(row.id);
+    write = write || function (patch) { return writeLog(row, patch).then(build); };
     var title = row.title || "this game";
     var act = function (patch, done) {
       return function (e) {
         e.stopPropagation();
-        writeLog(row, patch).then(function () { say(done); build(); });
+        write(patch).then(function () { say(done); });
       };
     };
     var b = function (k, glyph, on, tip, patch, done) {
@@ -2569,7 +2683,7 @@ export function start(area) {
       b("played", pic("played", ICONS.check), cur.status === "played", cur.status === "played" ? "Remove from Played" : "I played this", { status: cur.status === "played" ? null : "played" }, cur.status === "played" ? title + " is no longer marked played." : title + " marked played. It won't be suggested again."),
       b("playing", pic("playing", ICONS.play), cur.status === "playing", cur.status === "playing" ? "Stop playing" : "Playing now", { status: cur.status === "playing" ? null : "playing" }, cur.status === "playing" ? title + " is no longer marked playing." : title + " marked playing."),
       b("wishlist", pic("wishlist", ICONS.bookmark), cur.status === "wishlist", cur.status === "wishlist" ? "Remove from Wishlist" : "Add to Wishlist", { status: cur.status === "wishlist" ? null : "wishlist" }, cur.status === "wishlist" ? title + " removed from your wishlist." : title + " added to your wishlist."),
-      b("more", h("span", { class: "play-like-mark", text: "\u2248" }), cur.more, cur.more ? "Stop tuning by this" : "More like this", { more: !cur.more, no: false }, cur.more ? "Stopped tuning by " + title + "." : "Tuning suggestions toward games like " + title + "."),
+      b("more", pic("more-like", ICONS.match), cur.more, cur.more ? "Stop tuning by this" : "More like this", { more: !cur.more, no: false }, cur.more ? "Stopped tuning by " + title + "." : "Tuning suggestions toward games like " + title + "."),
       b("no", pic("not-interested", ICONS.cross), cur.no, cur.no ? "Show again" : "Not interested", { no: !cur.no, more: false }, cur.no ? title + " can show up again." : title + " hidden from suggestions.")));
   }
 
@@ -2826,7 +2940,7 @@ export function start(area) {
 
     var svg = svgEl("svg", { viewBox: "-110 -110 220 220", class: "play-spin-svg", "aria-hidden": "true", focusable: "false" });
     var pointer = h("span", { class: "play-spin-pointer", "aria-hidden": "true" });
-    var disc = h("button", { type: "button", class: "play-spin-disc", "aria-label": "Spin the wheel", onclick: function () { spinGo(); } }, svg, pointer);
+    var disc = h("button", { type: "button", class: "play-spin-disc", onclick: function () { spinGo(); } }, h("span", { class: "sr-only", text: "Spin the wheel" }), svg, pointer);
     var now = h("p", { class: "play-spin-now" });
     var told = h("p", { class: "sr-only", "aria-live": "polite" });
 
