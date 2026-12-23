@@ -6977,7 +6977,9 @@ img.play-brand {
 .play .play-links {
   justify-content: flex-start;
   gap: 0.35rem;
-  margin-top: 0.75rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
 }
 
 .play .play-links .watch-export-btn {
@@ -7594,6 +7596,8 @@ img.play-brand {
   display: block;
   width: 100%;
   height: 100%;
+  contain: paint;
+  will-change: transform;
 }
 
 .play .play-spin-shade {
@@ -8342,33 +8346,6 @@ img.play-brand {
   cursor: help;
 }
 
-.play .play-why-art::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 5;
-  width: max-content;
-  max-width: 320px;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--p-edge);
-  border-radius: 8px;
-  background: var(--p-sunk);
-  color: var(--p-ink);
-  font-size: 0.85rem;
-  line-height: 1.35;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-2px);
-  transition: opacity 120ms var(--p-ease-out), transform 120ms var(--p-ease-out);
-}
-
-.play .play-why-art:hover::after,
-.play .play-why-art:focus-visible::after {
-  opacity: 1;
-  transform: none;
-}
-
 .play .play-quiet .play-log-btn:hover,
 .play .play-quiet .play-log-btn:focus-visible {
   color: var(--p-ink);
@@ -8991,36 +8968,6 @@ html:has(.play dialog[open]) {
   cursor: help;
 }
 
-.play .play-tip::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 6;
-  width: max-content;
-  max-width: 300px;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--p-edge);
-  border-radius: 8px;
-  background: var(--p-sunk);
-  color: var(--p-ink);
-  font-size: 0.8rem;
-  font-weight: 400;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-2px);
-  transition: opacity 120ms var(--p-ease-out), transform 120ms var(--p-ease-out);
-}
-
-.play .play-tip:hover::after,
-.play .play-tip:focus-visible::after {
-  opacity: 1;
-  transform: none;
-}
-
 .play .play-filter-row .play-filter,
 .play .play-filter-row .watch-range {
   display: grid;
@@ -9225,55 +9172,6 @@ body.play-bg-e.play-scrolled .play .project-top {
   max-width: 100%;
 }
 
-.play .play-quick-btn::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  z-index: 5;
-  width: max-content;
-  max-width: 160px;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--p-edge);
-  border-radius: 6px;
-  background: var(--p-sunk);
-  color: var(--p-ink);
-  font-size: 0.8rem;
-  line-height: 1.3;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 2px);
-  transition: opacity 120ms var(--p-ease-out), transform 120ms var(--p-ease-out);
-}
-
-.play .play-quick-btn:hover::after,
-.play .play-quick-btn:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.play .play-quick-btn:hover::after {
-  transition-delay: 200ms;
-}
-
-.play .play-quick-btn:focus-visible::after {
-  transition-delay: 0ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .play .play-quick-btn::after,
-  .play .play-quick-btn:hover::after,
-  .play .play-quick-btn:focus-visible::after {
-    transform: translate(-50%, 0);
-  }
-
-  .play .play-why-art::after,
-  .play .play-tip::after {
-    transform: none;
-  }
-}
-
 .play .play-tile-short {
   display: block;
   overflow: hidden;
@@ -9284,35 +9182,15 @@ body.play-bg-e.play-scrolled .play .project-top {
 }
 
 .play .play-tile:hover .play-tile-long,
-.play .play-tile:focus-visible .play-tile-long {
+.play .play-tile:focus-visible .play-tile-long,
+.play .play-top:hover .play-tile-long,
+.play .play-top:has(:focus-visible) .play-tile-long {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
   mask-image: linear-gradient(to right, transparent, #000 0.6rem, #000 calc(100% - 0.6rem), transparent);
 }
 
 .play .play-tile-run {
   display: inline-block;
-  transform: translateX(0);
-  transition: transform 300ms var(--p-ease-out);
-}
-
-.play .play-tile:focus-visible .play-tile-long .play-tile-run {
-  transform: translateX(var(--slide, 0));
-  transition: transform var(--slide-time, 2s) linear 250ms;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .play .play-tile:hover .play-tile-long .play-tile-run {
-    transform: translateX(var(--slide, 0));
-    transition: transform var(--slide-time, 2s) linear 250ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .play .play-tile-run,
-  .play .play-tile:hover .play-tile-long .play-tile-run,
-  .play .play-tile:focus-visible .play-tile-long .play-tile-run {
-    transition: none;
-  }
 }
 
 .play .play-tag-pop .play-tag-opts {
@@ -9515,30 +9393,30 @@ body.play-bg-e.play-scrolled .play .project-top {
 }
 
 .play .play-players-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon title flip" ". note note";
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+  gap: 0.15rem 0.75rem;
+  padding: 7px 7px 7px 0.85rem;
   border: 1px solid var(--p-edge);
-  border-radius: 12px;
+  border-radius: 16px;
   background: rgba(0, 0, 0, 0.35);
 }
 
 .play .play-players-head > svg {
-  flex: none;
+  grid-area: icon;
   width: 18px;
   height: 18px;
   color: var(--p-ink-2);
 }
 
 .play .play-players-text {
-  display: grid;
-  flex: 1;
-  gap: 0.15rem;
-  min-width: 0;
+  display: contents;
 }
 
 .play .play-players-text strong {
+  grid-area: title;
   color: var(--p-ink);
   font-size: 0.85rem;
 }
@@ -9552,12 +9430,13 @@ body.play-bg-e.play-scrolled .play .project-top {
 }
 
 .play .play-players-note {
+  grid-area: note;
   color: var(--muted);
   font-size: 0.8rem;
 }
 
 .play .play-players-flip {
-  flex: none;
+  grid-area: flip;
   min-width: 64px;
   min-height: var(--p-ctl-h);
 }
@@ -10102,7 +9981,7 @@ body.play-bg-e.play-scrolled .play .project-top {
   margin-bottom: 1rem;
 }
 
-.play .watch-list[aria-busy="true"] {
+.play .watch-list.play-dim[aria-busy="true"] {
   opacity: 0.55;
 }
 
@@ -10305,8 +10184,14 @@ body.play-bg-e.play-scrolled .play .project-top {
 
 .play .play-top-why {
   display: inline-flex;
+  flex: 1 1 0;
   align-items: center;
   gap: 0.4rem;
+  min-width: 0;
+}
+
+.play .play-top-why .play-tile-short {
+  flex: 1 1 0;
   min-width: 0;
 }
 
@@ -10315,6 +10200,11 @@ body.play-bg-e.play-scrolled .play .project-top {
   height: 24px;
   border-radius: 3px;
   object-fit: cover;
+}
+
+.play .play-top-why .play-seed-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .play .play-top-acts {
@@ -10413,38 +10303,9 @@ body.play-bg-e.play-scrolled .play .project-top {
   }
 }
 
-.play .play-why-art::after,
-.play .play-tip::after {
-  max-width: min(320px, 70vw);
-}
-
 .play .play-wall {
   overflow-x: clip;
   overflow-clip-margin: var(--gap);
-}
-
-.play .play-quick-btn:first-child::after {
-  left: 0;
-  transform: translate(0, 2px);
-}
-
-.play .play-quick-btn:last-child::after {
-  right: 0;
-  left: auto;
-  transform: translate(0, 2px);
-}
-
-.play .play-quick-btn:first-child:hover::after,
-.play .play-quick-btn:first-child:focus-visible::after,
-.play .play-quick-btn:last-child:hover::after,
-.play .play-quick-btn:last-child:focus-visible::after {
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .play .play-quick-btn:is(:first-child, :last-child)::after {
-    transform: none;
-  }
 }
 
 .play .play-tile-unmatched {
@@ -10680,6 +10541,11 @@ body.play-scrolled .play .play-active-row {
   .play .play-players-head > svg {
     display: none;
   }
+
+  .play .play-players-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title flip" "note note";
+  }
 }
 
 .play .play-stars .watch-half {
@@ -10757,13 +10623,13 @@ body.play-scrolled .play .play-active-row {
   }
 }
 
-.play .play-tile-why > .play-why-short,
-.play .play-wall[data-size="s"] .play-tile-why > .play-why-long {
+.play .play-tile .play-tile-why > .play-why-short,
+.play .play-wall:is([data-size="s"], [data-size="xs"]) .play-tile .play-tile-why > .play-why-long {
   display: none;
 }
 
-.play .play-wall[data-size="s"] .play-tile-why > .play-why-short {
-  display: inline;
+.play .play-wall:is([data-size="s"], [data-size="xs"]) .play-tile .play-tile-why > .play-why-short {
+  display: -webkit-box;
 }
 
 .play .play-quick-btn {
@@ -11233,5 +11099,206 @@ body.play-scrolled .play .play-active-row {
   .play .watch-track input:focus-visible::-moz-range-thumb {
     box-shadow: none;
     background: radial-gradient(circle, var(--ink) 0 6px, var(--click) 6.5px 8px, var(--bg) 8.5px 11px, var(--ink) 11.5px 13px, transparent 13.5px);
+  }
+}
+
+.play .play-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0 6px 6px;
+  pointer-events: none;
+}
+
+.play .play-itch .play-mark {
+  aspect-ratio: 315 / 250;
+}
+
+.play .play-mark > span {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 7px;
+  border: 1px solid var(--p-edge);
+  border-radius: 999px;
+  background: var(--p-glass);
+  color: var(--p-ink);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play .play-marked > .play-tile :is(img, .play-tile-art) {
+  opacity: 0.4;
+}
+
+.play .play-marked > .play-tile .play-tile-name {
+  color: var(--p-muted);
+}
+
+@media (hover: hover) {
+  .play .play-cell:is(:hover, :focus-within) .play-mark {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .play .play-mark {
+    padding-bottom: 44px;
+  }
+}
+
+.play .play-fresh {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--p-ctl-h);
+  padding: 0 0.9rem;
+  border: 1px solid var(--p-accent-line);
+  border-radius: 999px;
+  background: var(--p-glass);
+  box-shadow: 0 8px 24px var(--p-shade);
+  color: var(--p-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: pre;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.play .play-fresh[hidden] {
+  display: none;
+}
+
+.play .play-fresh strong {
+  color: var(--p-accent-ink);
+}
+
+.play .play-fresh:hover {
+  border-color: var(--p-accent);
+}
+
+.play .play-tag-pop .watch-genre-search {
+  padding-left: 0.7rem;
+}
+
+.play .play-tag-pop .play-tag-hint {
+  margin: 0.5rem 0 0;
+  padding-inline: 0.7rem;
+}
+
+.play .play-tag-pop .play-tag-group > .watch-label {
+  padding-inline: 0.7rem;
+}
+
+.play .play-tile-why .play-tile-short:not(.play-tile-long) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.play .play-tooltip {
+  position: fixed;
+  inset: auto;
+  max-width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 0.3rem 0.55rem;
+  overflow: visible;
+  border: 1px solid var(--p-edge);
+  border-radius: 6px;
+  background: var(--p-sunk);
+  color: var(--p-ink);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.play .play-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--tip-arrow, 50%);
+  border: 5px solid transparent;
+  border-top-color: var(--p-edge);
+  transform: translateX(-50%);
+}
+
+.play .play-tooltip.play-tooltip-below::before {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--p-edge);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play .play-tooltip:popover-open {
+    animation: play-tip-fade 120ms ease-out;
+  }
+}
+
+@keyframes play-tip-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.play .project-top .play-cmd > .watch-pop-anchor {
+  display: flex;
+  align-items: center;
+  margin-bottom: -6px;
+}
+
+.play .project-top .play-cmd > :is(.watch-tabs, .play-dds) {
+  padding-block: 2px;
+}
+
+.play .play-dd > svg,
+.play .play-dd .watch-sort-label > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.play .play-dd .watch-sort-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.play .project-top .play-dd-v.play-dd-glyphs {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: auto;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.play .play-dd-v.play-dd-glyphs[hidden] {
+  display: none;
+}
+
+.play .play-dd-v.play-dd-glyphs svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 760px) {
+  .play .project-top .play-dd .play-dd-k {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

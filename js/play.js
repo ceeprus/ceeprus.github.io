@@ -64,7 +64,7 @@ function marksOf(v) {
 var SVG = "http://www.w3.org/2000/svg";
 var ICONS = {
   rows: "M4 6h16M4 12h16M4 18h16",
-  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  grid: "M5 3h5.5v7.5H5zM13.5 3H19v7.5h-5.5zM5 13.5h5.5V21H5zM13.5 13.5H19V21h-5.5z",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20",
   bookmark: "M6.5 3.5h11v17l-5.5-4-5.5 4z",
   cross: "M6 6l12 12M18 6L6 18",
@@ -78,7 +78,9 @@ var ICONS = {
   added: "M12 5v14M5 12h14",
   match: "M9 7a5 5 0 1 0 0 10A5 5 0 0 0 9 7zM15 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z",
   dots: "M5 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM19 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
-  person: "M12 4.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM5.5 20a6.5 6.5 0 0 1 13 0"
+  person: "M12 4.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM5.5 20a6.5 6.5 0 0 1 13 0",
+  zoom: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3L20 20M10.5 7.5v6M7.5 10.5h6",
+  link: "M10 13.5a4 4 0 0 0 5.7.3l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10.5a4 4 0 0 0-5.7-.3l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"
 };
 
 function svgEl(tag, attrs) {
@@ -195,14 +197,14 @@ function eachLimited(items, limit, work, onStep) {
 var MODES = [["online", "Online co-op"], ["local", "Local co-op"], ["pvp", "Multiplayer"]];
 var TAG_KINDS = [["mode", "Modes"], ["genre", "Genres"], ["theme", "Themes"], ["view", "Perspectives"]];
 var MODE_TAGS = { online: ["Online co-op", "online-co-op"], local: ["Local co-op", "local-co-op"], pvp: ["Multiplayer", "multiplayer"], single: ["Single-player", "single-player"] };
-var QUICK_BRANDS = { pc: "windows", playstation: "playstation", xbox: "xbox", switch: "nintendoswitch", mobile: "mobile" };
-var PLATFORM_NAMES = [["pc", "PC"], ["playstation", "PlayStation"], ["xbox", "Xbox"], ["switch", "Switch"], ["mobile", "Mobile"]];
+var QUICK_BRANDS = { pc: "windows", playstation: "playstation", xbox: "xbox", nintendo: "nintendoswitch", mobile: "mobile" };
+var PLATFORM_NAMES = [["pc", "PC"], ["playstation", "PlayStation"], ["xbox", "Xbox"], ["nintendo", "Nintendo"], ["mobile", "Mobile"]];
 var VIEWS = ["all", "itch", "library"];
 var SETTINGS = [
   ["wall", "Wall", [
     ["prices", "Prices and discounts", "Sale badges on covers, the price filter and the Steam price on game pages.", true],
     ["stags", "Steam tags in Tags", "Adds Steam's own tags to the Tags picker, next to genres and modes.", true],
-    ["quick", "Quick actions on covers", "Played, Playing, Wishlist and Not interested buttons when you hover a cover.", true],
+    ["quick", "Quick actions on covers", "Played, Playing, Want to play and Not interested buttons when you hover a cover.", true],
     ["reason", "Reason on hover", "The \u2248 line on a cover that names the game a suggestion plays like.", true],
     ["toppick", "Show Top pick", "A band above the wall with your best suggestion, why it fits and quick actions.", true],
     ["hideAi", "Hide AI-disclosed games", "Leaves out Steam games whose store page discloses AI-generated content.", false]
@@ -230,9 +232,10 @@ var ITCH_TAGS = {
 };
 var ITCH_EXTRA = [["tag-cozy", "Cozy"], ["tag-pixel-art", "Pixel art"], ["tag-roguelike", "Roguelike"], ["tag-metroidvania", "Metroidvania"], ["tag-short", "Short"], ["tag-atmospheric", "Atmospheric"], ["tag-psychological-horror", "Psychological horror"], ["tag-story-rich", "Story rich"], ["tag-retro", "Retro"], ["tag-cute", "Cute"], ["tag-low-poly", "Low poly"], ["tag-game-jam", "Game jam"]];
 var ITCH_ADULT = /\b(nsfw|18\+|hentai|porn\w*|adult|erotic\w*|lewd|sex\w*|nude\w*)\b/i;
-var STATUS_NAMES = [["played", "Played"], ["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"]];
+var MARK_NAMES = { played: "Played", playing: "Playing", wishlist: "Want to play", backlog: "Want to play" };
+var STATUS_NAMES = [["played", "Played"], ["playing", "Playing"], ["wishlist", "Want to play"]];
 var SUB_NAMES = [["played", "Just played"], ["completed", "Completed"], ["retired", "Retired"], ["shelved", "Shelved"], ["abandoned", "Abandoned"]];
-var SHELVES = [["playing", "Playing"], ["backlog", "Backlog"], ["wishlist", "Wishlist"], ["played", "Played"], ["more", "More like this"], ["no", "Not interested"]];
+var SHELVES = [["playing", "Playing"], ["wishlist", "Want to play"], ["played", "Played"], ["more", "More like this"], ["no", "Not interested"]];
 var LIB_SORTS = [["recent", "Recently added", "sort-new"], ["hours", "Hours", "sort-hours"], ["rating", "Rating", "sort-rating"], ["name", "Name", "sort-name"]];
 var SIZES = [["xs", "XS", 88], ["s", "S", 112], ["m", "M", 140], ["l", "L", 180]];
 var STEAM_ART = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
@@ -346,6 +349,7 @@ export function start(area) {
   detailBox.addEventListener("close", function () {
     var id = detailBox.dataset.id;
     detailBox.replaceChildren();
+    syncLink();
     var tiles = el.list.querySelectorAll(".play-tile");
     var back = (id && el.list.querySelector('.play-tile[data-id="' + CSS.escape(id) + '"]')) || tiles[Math.min(+detailBox.dataset.index || 0, tiles.length - 1)] || el.list.querySelector("button") || el.below.querySelector('[aria-pressed="true"]') || el.filters.querySelector('[aria-pressed="true"]');
     if (back) back.focus();
@@ -471,10 +475,23 @@ export function start(area) {
       c.preventDefault();
     }, { capture: true, once: true });
   });
-  addEventListener("scroll", function () { if (state.fitPop) state.fitPop(); }, { passive: true });
+  addEventListener("scroll", function () {
+    if (state.fitPop) state.fitPop();
+    state.seenMax = Math.max(state.seenMax || 0, scrollY + innerHeight);
+  }, { passive: true });
+  el.fresh = h("button", { type: "button", class: "play-fresh", hidden: true, onclick: function () {
+    state.frozen = null;
+    state.seenMax = 0;
+    renderList();
+    scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+    var first = (!el.top.hidden && el.top.querySelector(".play-top-poster")) || el.list.querySelector(".play-tile, .play-card button");
+    if (first) first.focus({ preventScroll: true });
+  } }, "Suggestions updated", h("span", { "aria-hidden": "true", text: " \u00b7 " }), h("strong", { text: "Show" }));
+  (el.filters.closest(".project-top") || el.filters).append(el.fresh);
   new ResizeObserver(function () { if (state.fitPop) state.fitPop(); }).observe(el.filters.closest(".project-top") || el.filters);
   document.addEventListener("focusin", function (e) { if (state.closePop && !state.popWrap.contains(e.target)) state.closePop(); });
   addEventListener("popstate", function () {
+    var link = linkOf(location.hash.slice(1));
     loadFilters(hashToFilters(location.hash.slice(1)));
     store.set("f:", filtersToHash(state.filters)).catch(function () {});
     state.search = null;
@@ -482,10 +499,127 @@ export function start(area) {
     renderFilters();
     renderList();
     if (state.browse && browseKey() !== state.browsed) {
-      el.list.setAttribute("aria-busy", "true");
+      busy(true);
       build();
     }
+    openLink(link);
   });
+
+  function linkOf(text) {
+    var p = new URLSearchParams(text);
+    var game = p.get("game"), itch = (p.get("itch") || "").replace(/\/$/, "");
+    if (game && /^\d{1,10}$/.test(game)) return { game: +game };
+    if (/^https:\/\/[a-z0-9-]+\.itch\.io\/[a-z0-9_-]+$/.test(itch)) return { itch: itch };
+    return null;
+  }
+
+  function openLink(link) {
+    if (!link) return;
+    var id = link.game != null ? String(link.game) : "itch:" + link.itch;
+    if (detailBox.open && detailBox.dataset.id === id) return;
+    if (link.game != null) {
+      db.details(link.game).then(function (g) { openDetail(state.rows.filter(function (r) { return r.id === g.id; })[0] || rowOf(g)); }, function () {});
+      return;
+    }
+    var known = (state.itch && state.itch.seen.get(link.itch)) || (state.ilog[link.itch] ? Object.assign({ url: link.itch }, state.ilog[link.itch]) : null);
+    openItch(known || { url: link.itch, title: "", price: null });
+  }
+
+  function linkHash(base) {
+    var id = detailBox.open ? detailBox.dataset.id || "" : "";
+    var extra = /^itch:/.test(id) ? "itch=" + encodeURIComponent(id.slice(5)) : /^\d+$/.test(id) ? "game=" + id : "";
+    return [base, extra].filter(Boolean).join("&");
+  }
+
+  function syncLink() {
+    var text = linkHash(filtersToHash(state.filters));
+    if (text !== location.hash.slice(1)) history.replaceState(history.state, "", location.pathname + location.search + (text ? "#" + text : ""));
+  }
+
+  function copyLink(param, title) {
+    var url = location.origin + location.pathname + "#" + param;
+    var timer = 0;
+    var label = h("span", { "aria-live": "polite", text: "Copy link" });
+    var done = function (text) {
+      label.textContent = text;
+      clearTimeout(timer);
+      timer = setTimeout(function () { label.textContent = "Copy link"; }, 2000);
+    };
+    return h("button", { type: "button", class: "watch-ghost watch-export-btn play-copy-link", "data-k": "copy", "aria-label": "Copy link to " + (title || "this game"), onclick: function () {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ title: title || "", url: url }).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { done("Link copied"); }, function () { done("Couldn't copy"); });
+    } }, icon(ICONS.link), label);
+  }
+
+  function idOf(r) { return r.url ? "itch:" + r.url : String(r.id); }
+
+  function wallKey() { return filtersToHash(state.filters); }
+
+  function freezeSeen(r) {
+    var view = state.filters.view;
+    if (state.search || (view !== "all" && view !== "itch") || !state.drawn) return;
+    var deep = Math.max(state.seenMax || 0, scrollY + innerHeight);
+    var n = 0;
+    el.list.querySelectorAll(".play-tile, .play-card").forEach(function (c) { if (c.getBoundingClientRect().top + scrollY < deep) n += 1; });
+    var f = state.frozen && state.frozen.key === wallKey() ? state.frozen : { key: wallKey(), rows: [], marked: new Set() };
+    f.rows = state.drawn.slice(0, Math.max(n, f.rows.length));
+    if (r) f.marked.add(idOf(r));
+    state.frozen = f;
+  }
+
+  function thaw(rows) {
+    var f = state.frozen;
+    if (!f) return rows;
+    var out = C.freeze(f.rows, rows, idOf);
+    el.fresh.hidden = !out.changed;
+    return out.rows;
+  }
+
+  function markOf(cur) { return cur.no ? "Not interested" : MARK_NAMES[cur.status] || (cur.more ? "More like this" : ""); }
+
+  function dress(cell, r, cur) {
+    var mark = markOf(cur || {});
+    var btn = cell.querySelector(".play-tile");
+    if (!btn.hasAttribute("data-label")) btn.setAttribute("data-label", btn.getAttribute("aria-label") || "");
+    btn.setAttribute("aria-label", btn.getAttribute("data-label") + (mark ? ". " + mark : ""));
+    cell.classList.toggle("play-marked", !!mark && !!state.frozen && state.frozen.marked.has(idOf(r)));
+    var old = cell.querySelector(".play-mark");
+    if (old && (!mark || old.textContent !== mark)) { old.remove(); old = null; }
+    if (mark && !old) cell.insertBefore(h("span", { class: "play-mark", "aria-hidden": "true" }, h("span", { text: mark })), btn.nextSibling);
+    var sync = quickSync.get(cell.querySelector(".play-quick-wrap"));
+    if (sync) sync();
+    return cell;
+  }
+
+  function quiet() { return !!state.frozen && state.frozen.key === wallKey(); }
+
+  function busy(on) {
+    clearTimeout(state.dimTimer);
+    el.list.classList.remove("play-dim");
+    if (!on) { el.list.removeAttribute("aria-busy"); return; }
+    el.list.setAttribute("aria-busy", "true");
+    state.dimTimer = setTimeout(function () { if (el.list.getAttribute("aria-busy") === "true") el.list.classList.add("play-dim"); }, 300);
+  }
+
+  function setList(kids) {
+    var i = 0, cur = el.list.children;
+    while (i < kids.length && i < cur.length && cur[i] === kids[i]) i += 1;
+    while (el.list.children.length > i) el.list.lastChild.remove();
+    for (; i < kids.length; i += 1) el.list.append(kids[i]);
+  }
+
+  function anchor() {
+    if (!state.frozen || el.list.getBoundingClientRect().top >= 0) return null;
+    var hit = Array.prototype.filter.call(el.list.querySelectorAll(".play-tile, .play-card"), function (n) { return n.getBoundingClientRect().bottom > 0; })[0];
+    return hit ? { id: hit.getAttribute("data-id"), top: hit.getBoundingClientRect().top } : null;
+  }
+
+  function settle(hold) {
+    if (!hold || !hold.id) return;
+    var same = el.list.querySelector('[data-id="' + CSS.escape(hold.id) + '"]');
+    var d = same ? same.getBoundingClientRect().top - hold.top : 0;
+    if (d) scrollBy(0, d);
+  }
 
   function profile(name) { return state.profiles.filter(function (p) { return p.name === name; })[0] || null; }
 
@@ -871,6 +1005,8 @@ export function start(area) {
   function indexLog() {
     state.lib = C.library(state.profiles, state.log).concat(Object.keys(state.ilog).map(function (url) { return Object.assign({ itch: true, url: url, dbId: null, sides: [] }, state.ilog[url]); }));
     state.libById = new Map(state.lib.filter(function (it) { return it.dbId != null; }).map(function (it) { return [it.dbId, it]; }));
+    state.ownedIds = new Set();
+    state.profiles.forEach(function (p) { p.entries.forEach(function (e) { if (e.owned && e.dbId != null) state.ownedIds.add(e.dbId); }); });
     state.excluded = new Set(state.lib.filter(function (it) { return it.dbId != null && C.effectOf(it).exclude; }).map(function (it) { return it.dbId; }));
   }
 
@@ -905,7 +1041,7 @@ export function start(area) {
 
   function build() {
     var token = ++state.build;
-    state.shown = PAGE;
+    if (!state.frozen) state.shown = PAGE;
     state.more = null;
     el.wheel.hidden = true;
     var a = profile(state.a), b = profile(state.b);
@@ -934,8 +1070,7 @@ export function start(area) {
   }
 
   function browse(token) {
-    say("Loading games…");
-    el.list.setAttribute("aria-busy", "true");
+    if (!quiet()) { say("Loading games…"); busy(true); }
     el.seeds.hidden = true;
     var params = discoverParams();
     state.browsed = browseKey();
@@ -955,7 +1090,7 @@ export function start(area) {
       fail(error);
     }).then(function () {
       if (token !== state.build) return;
-      el.list.removeAttribute("aria-busy");
+      busy(false);
       renderFilters();
       renderList();
     });
@@ -966,8 +1101,9 @@ export function start(area) {
     [[a, "a", "wishA"], [b, "b", "wishB"]].forEach(function (side) {
       (side[0] || []).forEach(function (e) {
         if (e.dbId == null || (e.pick && side[1] === "b")) return;
-        if (e.owned && !e.played) sets[side[1]].add(e.dbId);
-        if (e.wishlist) sets[side[2]].add(e.dbId);
+        var want = e.pick && e.owned;
+        if (e.owned && !e.played && !want) sets[side[1]].add(e.dbId);
+        if (e.wishlist || want) sets[side[2]].add(e.dbId);
       });
     });
     return sets;
@@ -994,7 +1130,7 @@ export function start(area) {
         state.noSeeds = true;
         renderStart(a);
       }
-      el.list.removeAttribute("aria-busy");
+      busy(false);
       state.rows = [];
       renderFilters();
       renderList();
@@ -1004,8 +1140,7 @@ export function start(area) {
     var ids = Array.from(new Set(seedsA.concat(seedsB).map(function (s) { return s.dbId; })));
     var mine = function (list) { return (list || []).filter(function (e) { return e.dbId != null && !gone.has(e.dbId) && (e.played || e.rating != null || e.loved || e.more); }); };
     var mineA = mine(entA), mineB = mine(entB);
-    say("Finding games…");
-    el.list.setAttribute("aria-busy", "true");
+    if (!quiet()) { say("Finding games…"); busy(true); }
     return Promise.all([db.candidates(ids, negatives.map(function (n) { return n.dbId; })), db.features(mineA.concat(mineB).map(function (e) { return e.dbId; })).catch(function () { return new Map(); })]).then(function (got) {
       if (token !== state.build) return;
       var found = got[0], tasteA = C.tasteProfile(mineA, got[1]), tasteB = b ? C.tasteProfile(mineB, got[1]) : null;
@@ -1033,7 +1168,7 @@ export function start(area) {
     }).then(function () {
       if (token !== state.build) return;
       renderSeeds();
-      el.list.removeAttribute("aria-busy");
+      busy(false);
       renderFilters();
       renderList();
     });
@@ -1347,6 +1482,7 @@ export function start(area) {
   function saveFilters(push) {
     var text = filtersToHash(state.filters);
     store.set("f:", text).catch(function () {});
+    text = linkHash(text);
     if (text === location.hash.slice(1)) return;
     var url = location.pathname + location.search + (text ? "#" + text : "");
     if (push && Date.now() - lastPush > 800) history.pushState(null, "", url);
@@ -1367,8 +1503,8 @@ export function start(area) {
     if (f.yearMin != null || f.yearMax != null) box.append(h("div", { class: "watch-chip play-chip-set play-chip-range" }, pic("sort-new", ICONS.calendar),
       range("Year", 1990, new Date().getFullYear(), 1, ["yearMin", "yearMax"], function (v, atLo) { return atLo ? "Any" : String(v); }, true),
       h("button", { type: "button", class: "watch-chip-x", "aria-label": "Reset year", title: "Reset year", onclick: function () { f.yearMin = null; f.yearMax = null; changed(); renderFilters(); renderList(); } }, "\u00d7")));
-    if (!f.hideOwned) chip(pic("library", ICONS.match), "Showing owned", function () { f.hideOwned = true; });
-    if (f.hideWish) chip(pic("wishlist", ICONS.match), "Hiding wishlist", function () { f.hideWish = false; });
+    if (f.hideOwned && hasOwned()) chip(pic("library", ICONS.match), "Hiding owned", function () { f.hideOwned = false; });
+    if (f.hideWish && !state.browse) chip(pic("wishlist", ICONS.match), "Hiding want to play", function () { f.hideWish = false; });
     if (opt("prices")) {
       if (f.priceMin != null || f.priceMax != null) chip(null, f.priceMax === 0 ? "Free" : priceFmt(f.priceMin || 0) + " – " + (f.priceMax == null ? "any" : priceFmt(f.priceMax)), function () { f.priceMin = null; f.priceMax = null; });
       if (f.sale) chip(null, "On sale", function () { f.sale = false; });
@@ -1378,6 +1514,8 @@ export function start(area) {
     box.hidden = !box.children.length;
     return box;
   }
+
+  function hasOwned() { return !state.browse && state.profiles.some(function (p) { return p.entries.some(function (e) { return e.owned; }); }); }
 
   function changed(push) {
     state.shown = PAGE;
@@ -1464,17 +1602,22 @@ export function start(area) {
 
   function inZone(node) { return !!node && (el.filters.contains(node) || el.below.contains(node)); }
 
-  function dropChip(id, label, tip, value, body, cls) {
+  var DD_ICONS = { fits: "multiplayer", plat: "gamepad", year: "sort-new", price: "price", hide: "not-interested" };
+
+  function dropChip(id, label, tip, value, body, cls, glyphs) {
     var val = h("span", { class: "play-dd-v" });
-    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayDd-" + id, title: tip }, h("span", { class: "play-dd-k", text: label }), " ", val, h("span", { class: "watch-caret", "aria-hidden": "true" }));
+    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayDd-" + id, title: tip }, pic(DD_ICONS[id], ICONS.match), h("span", { class: "play-dd-k", text: label }), " ", val, h("span", { class: "watch-caret", "aria-hidden": "true" }));
     var panel = h("div", { class: "watch-pop play-dd-pop" + (cls ? " " + cls : ""), id: "PlayDd-" + id, hidden: true }, h("p", { class: "watch-meta play-dd-tip", text: tip }), body);
     var wrap = h("div", { class: "watch-pop-anchor play-dd-box", "data-pop": id }, trigger, panel);
     var paint = function () {
       var v = value();
-      val.textContent = v || "";
+      var g = v && glyphs ? glyphs() : null;
+      if (g && g.length) setKids(val, g.slice(0, 2).concat(g.length > 2 ? [h("span", { text: "+" + (g.length - 2) })] : []));
+      else val.textContent = v || "";
+      val.classList.toggle("play-dd-glyphs", !!(g && g.length));
       val.hidden = !v;
       trigger.classList.toggle("play-dd-on", !!v);
-      trigger.setAttribute("aria-label", label + (v ? " " + v : ""));
+      trigger.setAttribute("aria-label", label + (v ? ": " + v : ""));
     };
     paint();
     state.ddPaint.push(paint);
@@ -1498,8 +1641,14 @@ export function start(area) {
           var pl = list.filter(function (x) { return x.slug === sl; })[0];
           return pl ? pl.abbr || pl.name : sl;
         }));
-        return names.length ? names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") : "";
-      }, h("div", { class: "play-plat-row" }, quick, more), "play-dd-plat"));
+        return names.join(", ");
+      }, h("div", { class: "play-plat-row" }, quick, more), "play-dd-plat", function () {
+        var list = Array.isArray(state.platformList) ? state.platformList : [];
+        return PLATFORM_NAMES.filter(function (p) { return f.platforms.has(p[0]); }).map(function (p) { return platMark(QUICK_BRANDS[p[0]]); }).concat(Array.from(f.slugs).map(function (sl) {
+          var pl = list.filter(function (x) { return x.slug === sl; })[0];
+          return pl ? platMark(platBrand(pl)) : h("span", { text: sl });
+        }));
+      }));
     }
     var thisYear = new Date().getFullYear();
     box.append(dropChip("year", "Year", "Only games released in these years", function () { return f.yearMin == null && f.yearMax == null ? "" : (f.yearMin || "Any") + "\u2013" + (f.yearMax || thisYear); },
@@ -1518,17 +1667,18 @@ export function start(area) {
         chips("Deals", [["sale", "On sale only"]], function () { return f.sale; }, function () { f.sale = !f.sale; }))));
     }
     box.append(sortPicker(null, null, null, null, "Sort"));
-    if (!state.browse) box.append(dropChip("hide", "Hide", "Leave out games you own or have wishlisted", function () {
-      if (f.hideOwned && !f.hideWish) return "";
-      return [f.hideOwned ? "Owned" : "", f.hideWish ? "Wishlist" : ""].filter(Boolean).join(", ") || "Nothing";
-    }, chips("Hide", [["owned", "Owned", null, null, "library"], ["wish", "Wishlist", null, null, "wishlist"]], function (v) { return v === "owned" ? f.hideOwned : f.hideWish; }, function (v) { if (v === "owned") f.hideOwned = !f.hideOwned; else f.hideWish = !f.hideWish; })));
+    if (!state.browse) box.append(dropChip("hide", "Hide", "Leave out games you own or want to play", function () {
+      return [f.hideOwned && hasOwned() ? "Owned" : "", f.hideWish ? "Want to play" : ""].filter(Boolean).join(", ");
+    }, chips("Hide", [["owned", "Owned", null, null, "library"], ["wish", "Want to play", null, null, "wishlist"]], function (v) { return v === "owned" ? f.hideOwned : f.hideWish; }, function (v) { if (v === "owned") f.hideOwned = !f.hideOwned; else f.hideWish = !f.hideWish; }), null, function () {
+      return [f.hideOwned && hasOwned() ? pic("library", ICONS.match) : null, f.hideWish ? pic("wishlist", ICONS.bookmark) : null].filter(Boolean);
+    }));
     return box;
   }
 
   function viewMenu() {
     var f = state.filters;
-    var trigger = h("button", { type: "button", class: "watch-icon play-view-btn", "aria-expanded": "false", "aria-controls": "PlayView", "aria-label": "Layout and tile size", title: "Layout and tile size" }, icon(f.layout === "list" ? ICONS.rows : ICONS.grid));
-    var panel = h("div", { class: "watch-pop play-dd-pop play-view-pop", id: "PlayView", hidden: true }, h("p", { class: "watch-meta play-dd-tip", text: "Covers or a list, and how big the covers are." }), layoutPicker());
+    var trigger = h("button", { type: "button", class: "watch-icon play-view-btn", "aria-expanded": "false", "aria-controls": "PlayView", "aria-label": "Layout and tile size", title: "Layout and tile size" }, pic("zoom", ICONS.zoom));
+    var panel = h("div", { class: "watch-pop play-dd-pop play-view-pop", id: "PlayView", role: "group", "aria-label": "Layout and tile size", hidden: true }, layoutPicker());
     var wrap = h("div", { class: "watch-pop-anchor", "data-pop": "view" }, trigger, panel);
     popover(trigger, panel, wrap, function () { var b = panel.querySelector('[aria-pressed="true"]'); if (b) b.focus(); });
     return wrap;
@@ -1537,7 +1687,7 @@ export function start(area) {
   function itchTagPicker() {
     var f = state.filters;
     var count = h("span", { class: "watch-count" });
-    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayItchTags", title: "itch.io tags: popular ones first, or search all of them" }, h("span", { class: "play-dd-k", text: "Tags" }), count, h("span", { class: "watch-caret", "aria-hidden": "true" }));
+    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayItchTags", title: "itch.io tags: popular ones first, or search all of them" }, pic("tag", ICONS.match), h("span", { class: "play-dd-k", text: "Tags" }), count, h("span", { class: "watch-caret", "aria-hidden": "true" }));
     var find = h("input", { type: "search", class: "watch-genre-search", placeholder: "Search 690+ itch.io tags", "aria-label": "Search itch.io tags", spellcheck: "false" });
     var opts = h("div", { class: "play-tag-opts" });
     var picked = h("div", { class: "watch-picked play-tag-picked", role: "group", "aria-label": "Picked itch.io tags" });
@@ -1662,8 +1812,8 @@ export function start(area) {
       slider.value = String(i);
       slider.dispatchEvent(new Event("input"));
     };
-    var smaller = h("button", { type: "button", class: "play-density-btn", "aria-label": "Smaller tiles", title: "Smaller tiles", onclick: function () { step(-1); } }, pic("density-small"));
-    var bigger = h("button", { type: "button", class: "play-density-btn", "aria-label": "Bigger tiles", title: "Bigger tiles", onclick: function () { step(1); } }, pic("density-large"));
+    var smaller = h("button", { type: "button", class: "play-density-btn", "aria-label": "Smaller tiles", title: "Smaller tiles", onclick: function () { step(-1); } }, pic("zoom-out"));
+    var bigger = h("button", { type: "button", class: "play-density-btn", "aria-label": "Bigger tiles", title: "Bigger tiles", onclick: function () { step(1); } }, pic("zoom"));
     var wall = f.layout === "wall";
     var was = state.lastLayout == null ? wall : state.lastLayout === "wall";
     state.lastLayout = f.layout;
@@ -1689,10 +1839,10 @@ export function start(area) {
       var cur = current();
       var plain = key && cur === options[0];
       if (key) {
-        label.replaceChildren(h("span", { class: "play-dd-k", text: key }), plain ? "" : " ", plain ? "" : h("span", { class: "play-dd-v", text: cur[1] }));
+        label.replaceChildren(pic("sort", ICONS.match), h("span", { class: "play-dd-k", text: key }), plain ? "" : " ", plain ? "" : h("span", { class: "play-dd-v", text: cur[1] }));
         trigger.classList.toggle("play-dd-on", !plain);
       } else label.replaceChildren(pic(cur[3], cur[2]), cur[1]);
-      trigger.setAttribute("aria-label", (key || "Sort:") + " " + cur[1]);
+      trigger.setAttribute("aria-label", (key ? key + ":" : "Sort:") + " " + cur[1]);
       opts.replaceChildren();
       options.forEach(function (o) {
         opts.append(h("button", { type: "button", class: "watch-opt watch-sort-opt", "aria-pressed": String(o[0] === cur[0]), onclick: function () {
@@ -1809,7 +1959,7 @@ export function start(area) {
     var counts = new Map();
     var scounts = new Map();
     var count = h("span", { class: "watch-count" });
-    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayTags", title: "Require or hide genres, themes, modes and Steam tags" }, h("span", { class: "play-dd-k", text: "Tags" }), count, h("span", { class: "watch-caret", "aria-hidden": "true" }));
+    var trigger = h("button", { type: "button", class: "watch-ghost watch-genre-btn play-dd", "aria-expanded": "false", "aria-controls": "PlayTags", title: "Require or hide genres, themes, modes and Steam tags" }, pic("tag", ICONS.match), h("span", { class: "play-dd-k", text: "Tags" }), count, h("span", { class: "watch-caret", "aria-hidden": "true" }));
     var find = h("input", { type: "search", class: "watch-genre-search", placeholder: "Find a tag", "aria-label": "Find a tag", spellcheck: "false" });
     var opts = h("div", { class: "play-tag-opts" });
     var picked = h("div", { class: "watch-picked play-tag-picked", role: "group", "aria-label": "Picked tags" });
@@ -1951,7 +2101,7 @@ export function start(area) {
     var f = state.filters = Object.assign(blankFilters(), { layout: state.filters.layout, size: state.filters.size });
     if (!saved) return;
     var names = function (list, allowed) { return new Set((Array.isArray(list) ? list : []).filter(function (n) { return typeof n === "string" && (!allowed || allowed.indexOf(n) >= 0); })); };
-    f.platforms = names(saved.platforms, PLATFORM_NAMES.map(function (p) { return p[0]; }));
+    f.platforms = names((Array.isArray(saved.platforms) ? saved.platforms : []).map(function (v) { return v === "switch" ? "nintendo" : v; }), PLATFORM_NAMES.map(function (p) { return p[0]; }));
     f.slugs = new Set(Array.from(names(saved.slugs)).filter(function (x) { return /^[a-z0-9-]{1,60}$/.test(x); }));
     var tag = function (v) { return /^(mode|genre|theme|view):./.test(v) ? v : "genre:" + v; };
     var list = function (x) { return Array.from(names(x)).filter(function (v) { return v.trim() && v.length <= 60; }); };
@@ -1968,7 +2118,8 @@ export function start(area) {
     if (SORTS.indexOf(saved.sort) >= 0) f.sort = saved.sort;
     var view = saved.view === "played" || saved.view === "hidden" || saved.view === "saved" ? "library" : saved.view;
     if (VIEWS.indexOf(view) >= 0) f.view = view;
-    if (SHELVES.some(function (x) { return x[0] === saved.shelf; })) f.shelf = saved.shelf;
+    var shelf0 = saved.shelf === "backlog" ? "wishlist" : saved.shelf;
+    if (SHELVES.some(function (x) { return x[0] === shelf0; })) f.shelf = shelf0;
     else if (saved.view === "saved") f.shelf = "wishlist";
     else if (saved.view === "hidden" || saved.view === "played") f.shelf = "no";
     if (LIB_SORTS.some(function (x) { return x[0] === saved.lsort; })) f.lsort = saved.lsort;
@@ -1992,7 +2143,7 @@ export function start(area) {
     var f = state.filters;
     var opts = { platforms: f.platforms, slugs: f.slugs, tags: f.tags, noTags: f.noTags, yearMin: anyYear ? null : f.yearMin, yearMax: anyYear ? null : f.yearMax, fits: state.b ? f.fits : "both", sort: f.sort, hideOwned: !state.browse && f.hideOwned, hideWish: !state.browse && f.hideWish, steamTags: opt("stags") ? f.steamTags : null, hideAi: opt("hideAi") };
     if (opt("prices")) Object.assign(opts, { sale: f.sale, minDiscount: f.minDiscount, priceMin: f.priceMin, priceMax: f.priceMax });
-    var rows = state.rows.filter(function (r) { return !state.excluded.has(r.id); });
+    var rows = state.rows.filter(function (r) { return !state.excluded.has(r.id) && !(f.hideWish && /^(wishlist|backlog)$/.test((state.log[r.id] || {}).status)); });
     return C.applyFilters(rows, opts);
   }
 
@@ -2080,7 +2231,7 @@ export function start(area) {
 
   function badgeOf(it, shelf) {
     var sub = it.status === "played" && it.sub && it.sub !== "played" ? SUB_NAMES.filter(function (x) { return x[0] === it.sub; })[0] : null;
-    return [it.rating != null ? C.stars(it.rating) : "", sub ? sub[1] : "", it.hours > 0 && isFinite(it.hours) && shelf !== "wishlist" ? (it.hours < 1 ? "<1 h" : Math.min(Math.round(it.hours), 99999).toLocaleString() + " h") : "", it.liked || it.loved ? "Liked" : ""].filter(Boolean).join(" \u00b7 ");
+    return [it.rating != null ? C.stars(it.rating) : "", sub ? sub[1] : "", shelf === "wishlist" && it.dbId != null && state.ownedIds.has(it.dbId) ? "Owned" : "", it.hours > 0 && isFinite(it.hours) && shelf !== "wishlist" ? (it.hours < 1 ? "<1 h" : Math.min(Math.round(it.hours), 99999).toLocaleString() + " h") : "", it.liked || it.loved ? "Liked" : ""].filter(Boolean).join(" \u00b7 ");
   }
 
   function libTile(it, shelf) {
@@ -2092,7 +2243,7 @@ export function start(area) {
     var mark = badge ? h("span", { class: "play-tile-badge", "aria-hidden": "true", text: badge }) : null;
     var label = row.title + (badge ? " " + badge : "") + (row.year ? ", " + row.year : "");
     if (it.dbId == null) return h("button", { type: "button", class: "play-tile play-tile-unmatched", "aria-label": label + (it.missed ? ". Not matched to IGDB yet. Pick the right game to log it" : ". Not matched yet. Pick the game to log it"), title: it.missed ? "Not matched to IGDB yet: click to pick the right game" : "Not matched yet: click to pick the game", onclick: function () { fixMatch(it); } }, pic0, name, " ", mark, it.missed ? h("span", { class: "play-tile-fix", "aria-hidden": "true", text: "?" }) : null);
-    return cellOf(h("button", { type: "button", class: "play-tile", "data-id": String(it.dbId), "aria-label": label, title: row.title, onclick: function () { openDetail(rowOf(row)); } }, pic0, name, " ", mark), quickBar(row));
+    return cellOf(h("button", { type: "button", class: "play-tile", "data-id": String(it.dbId), "aria-label": label, onclick: function () { openDetail(rowOf(row)); } }, pic0, name, " ", mark), quickBar(row));
   }
 
   function fixMatch(it) {
@@ -2151,8 +2302,7 @@ export function start(area) {
     if (!items.length) {
       var empty = state.libQ.trim() ? "No games here match \u201c" + state.libQ.trim() + "\u201d." : {
         playing: "Nothing marked Playing. Open a game and press Playing.",
-        backlog: "Your backlog is empty. Steam games with 2 hours or less land here, or press Backlog on a game.",
-        wishlist: "Your wishlist is empty. Press Wishlist on a game to save it here.",
+        wishlist: "Nothing in Want to play yet. Steam games with 2 hours or less land here, or press Want to play on a game.",
         played: "Nothing played yet. Import a Steam library or Backloggd export, or press Played on a game.",
         more: "Nothing here yet. Press More like this on a game to tune your suggestions toward it.",
         no: state.series.size ? "" : "Nothing here yet. Press Not interested on a game to stop seeing it."
@@ -2230,14 +2380,15 @@ export function start(area) {
     var cur = effective(row.id);
     var rating = cur.rating == null ? null : +cur.rating;
     var change = function (k, patch) {
+      freezeSeen(row);
       writeLog(row, patch).then(function () {
         drawEditor(box, row, k);
         return build();
-      });
+      }).then(function () { if ("more" in patch) near(row); });
     };
     var status = h("div", { class: "mtg-chips play-log-row play-seg", role: "group", "aria-label": "Status" });
     STATUS_NAMES.forEach(function (x) {
-      var on = cur.status === x[0];
+      var on = cur.status === x[0] || (x[0] === "wishlist" && cur.status === "backlog");
       status.append(h("button", { type: "button", class: "watch-tab-icon", "data-k": "s-" + x[0], "aria-pressed": String(on), onclick: function () { change("s-" + x[0], { status: on ? null : x[0] }); } }, pic(x[0], ICONS.check), x[1]));
     });
     var subs = null;
@@ -2297,7 +2448,8 @@ export function start(area) {
   function renderList() {
     var active = document.activeElement;
     var inTop = !!active && el.top.contains(active);
-    if (!active || (!el.list.contains(active) && !inTop)) { drawList(); return; }
+    var hold = anchor();
+    if (!active || (!el.list.contains(active) && !inTop)) { drawList(); settle(hold); return; }
     var cell = active.closest(".play-cell");
     var own = cell ? cell.querySelector(".play-tile") : active.closest(".play-tile");
     var id = !inTop && own ? own.getAttribute("data-id") : null;
@@ -2307,6 +2459,7 @@ export function start(area) {
     var before = el.list.querySelectorAll(".play-tile");
     var at = own && !inTop ? Array.prototype.indexOf.call(before, own) : -1;
     drawList();
+    settle(hold);
     var shown = function (n) { return n && n.offsetParent !== null ? n : null; };
     var tiles = el.list.querySelectorAll(".play-tile");
     var again = inTop && !el.top.hidden ? shown(k && el.top.querySelector('.play-quick-btn[data-k="' + k + '"]')) || shown(el.top.querySelector(".play-top-poster")) : null;
@@ -2338,6 +2491,10 @@ export function start(area) {
   }
 
   function drawList() {
+    if (state.seenKey !== wallKey()) { state.seenKey = wallKey(); state.seenMax = 0; }
+    if (state.frozen && (state.frozen.key !== wallKey() || state.search)) state.frozen = null;
+    el.fresh.hidden = true;
+    state.drawn = null;
     backdrop();
     el.list.classList.remove("play-itch");
     var search = state.search;
@@ -2345,9 +2502,8 @@ export function start(area) {
     if (picker) el.start.hidden = !state.startOn || view !== "all" || !!search;
     if (view === "itch" && !search) {
       el.list.setAttribute("data-size", state.filters.size);
-      el.list.replaceChildren();
       renderTop([]);
-      renderItch();
+      setList(renderItch());
       return;
     }
     if (view === "library" && !search) {
@@ -2361,37 +2517,44 @@ export function start(area) {
     if (!search) { steamInfo(); aiInfo(); }
     renderTop(search ? [] : rows);
     if (!search && state.topRow && !el.top.hidden) rows = rows.filter(function (r) { return r !== state.topRow; });
+    if (!search) rows = thaw(rows);
+    if (state.frozen) state.shown = Math.max(state.shown, state.frozen.rows.length);
     el.list.setAttribute("aria-label", search ? "Search results" : generic() ? "Popular games" : state.b ? "Games for both of you" : "Games for you");
     var wall = state.filters.layout === "wall";
     el.list.classList.toggle("play-wall", wall);
     el.list.setAttribute("data-size", state.filters.size);
-    el.list.replaceChildren();
+    var kids = [];
     if (search) {
-      el.list.append(h("div", { class: "watch-similar watch-search-head", role: "status" },
+      kids.push(h("div", { class: "watch-similar watch-search-head", role: "status" },
         h("span", null, search.rows ? (search.rows.length ? "Results for " : "") : "Searching for ", search.rows && !search.rows.length ? (search.error || "No games found for “" + search.q + "”.") : h("strong", { text: search.q })),
         search.error && search.again ? h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { search.again(); }, text: "Try again" }) : null,
         h("button", { type: "button", class: "watch-ghost", onclick: function () { state.search = null; renderList(); }, text: "Back to picks" })));
     } else if (!rows.length && !(state.topRow && !el.top.hidden) && (state.rows.length || state.browse || down())) {
-      el.list.append(emptyNote());
+      kids.push(emptyNote());
       var failed = moreState().failed;
     }
-    rows.slice(0, state.shown).forEach(function (row) { el.list.append(wall ? tile(row) : card(row)); });
+    if (!search) state.drawn = rows.slice(0, state.shown);
+    rows.slice(0, state.shown).forEach(function (row) { kids.push(wall ? dress(tile(row), row, state.log[row.id]) : card(row)); });
     var ended = !search && rows.length && rows.length <= state.shown && moreState().ended;
-    if (ended) el.list.append(h("p", { class: "watch-meta play-wall-end", role: "status" }, "No more games came back for these filters. ", h("button", { type: "button", class: "watch-more-text", onclick: function () { var m = moreState(); m.done = m.ended = false; m.auto = 0; loadMore(); }, text: "Try again" })));
-    if (rows.length > state.shown) el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.shown += STEP; renderList(); }, text: "Show more (" + (rows.length - state.shown) + " left)" })));
+    if (ended) kids.push(h("p", { class: "watch-meta play-wall-end", role: "status" }, "No more games came back for these filters. ", h("button", { type: "button", class: "watch-more-text", onclick: function () { var m = moreState(); m.done = m.ended = false; m.auto = 0; loadMore(); }, text: "Try again" })));
+    if (rows.length > state.shown) kids.push(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", onclick: function () { state.shown += STEP; renderList(); }, text: "Show more (" + (rows.length - state.shown) + " left)" })));
     else if (!search && !failed && state.filters.view !== "library" && !down() && !moreState().done && (rows.length || moreState().failed || moreState().auto >= AUTO_PAGES)) {
       var m = moreState();
-      el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", "aria-disabled": m.busy ? "true" : null, onclick: function (e) { if (m.busy) return; m.failed = false; m.auto = e.isTrusted ? 0 : m.auto + 1; loadMore(); }, text: m.busy ? "Loading more games…" : m.failed ? "Couldn't load more games. Try again" : "Load more games" }), m.failed || m.auto >= AUTO_PAGES));
+      kids.push(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", "aria-disabled": m.busy ? "true" : null, onclick: function (e) { if (m.busy) return; m.failed = false; m.auto = e.isTrusted ? 0 : m.auto + 1; loadMore(); }, text: m.busy ? "Loading more games…" : m.failed ? "Couldn't load more games. Try again" : "Load more games" }), m.failed || m.auto >= AUTO_PAGES));
     }
+    setList(kids);
     if (!search) fill(rows.length);
   }
 
   function renderTop(rows) {
-    var show = opt("toppick") && !generic() && !state.search && state.filters.view === "all" && rows.length > 0;
+    var held = new Set(state.frozen ? state.frozen.rows.map(idOf) : []);
+    var cand = rows.filter(function (r) { return !state.libById.has(r.id); });
+    var free = cand.filter(function (r) { return !held.has(idOf(r)); });
+    var top = (free.length ? free : cand).slice(0, 5);
+    var show = opt("toppick") && !generic() && !state.search && state.filters.view === "all" && top.length > 0;
     el.top.hidden = !show;
     state.topRow = null;
     if (!show) { el.top.replaceChildren(); return; }
-    var top = rows.slice(0, 5);
     var at = Math.max(0, Math.min(state.topAt || 0, top.length - 1));
     var row = top[at];
     state.topRow = row;
@@ -2412,14 +2575,22 @@ export function start(area) {
       } }, icon(d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"));
     };
     var reason = !why ? null : /^like /.test(why) ? "Plays like " + why.slice(5) : why.charAt(0).toUpperCase() + why.slice(1);
+    var topKey = row.id + "|" + at + "|" + top.length + "|" + reason + "|" + (state.b || "");
+    if (state.topKey === topKey && state.topBar && el.top.contains(state.topBar)) {
+      var sync = quickSync.get(state.topBar);
+      if (sync) sync();
+      return;
+    }
+    state.topKey = topKey;
+    state.topBar = quickBar(row);
     setKids(el.top, [
       big ? h("div", { class: "play-top-bg", "aria-hidden": "true", style: "background-image:url(\"" + big + "\")" }) : null,
-      h("button", { type: "button", class: "play-top-poster", "aria-label": "Open " + title, title: "Open " + title, onclick: function () { openDetail(row); } }, coverImg(row)),
+      h("button", { type: "button", class: "play-top-poster", "aria-label": "Open " + title, onclick: function () { openDetail(row); } }, coverImg(row)),
       h("div", { class: "play-top-text" },
         h("p", { class: "play-top-eyebrow", text: state.b ? "Top pick for you both" : "Top pick for you" }),
-        h("h2", { class: "play-top-title", title: title, text: title }),
-        h("p", { class: "play-top-meta" }, row.year ? h("span", { class: "watch-year", text: String(row.year) }) : null, reason ? h("span", { class: "play-top-why" }, h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }), seed ? seedArt({ id: seed.dbId, icon: seed.icon, steam: seed.steam }) : null, h("span", { text: reason })) : null),
-        h("div", { class: "play-top-acts" }, quickBar(row), h("button", { type: "button", class: "watch-ghost play-top-open", onclick: function () { openDetail(row); } }, "Open"))),
+        h("h2", { class: "play-top-title" }, h("span", { class: "play-tile-short" }, h("span", { class: "play-tile-run", text: title }))),
+        h("p", { class: "play-top-meta" }, row.year ? h("span", { class: "watch-year", text: String(row.year) }) : null, reason ? h("span", { class: "play-top-why" }, h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }), seed ? seedArt({ id: seed.dbId, icon: seed.icon, steam: seed.steam }) : null, h("span", { class: "play-tile-short" }, h("span", { class: "play-tile-run", text: reason }))) : null),
+        h("div", { class: "play-top-acts" }, state.topBar, h("button", { type: "button", class: "watch-ghost play-top-open", onclick: function () { openDetail(row); } }, "Open"))),
       top.length > 1 ? h("div", { class: "play-top-nav" }, step(-1, "play-top-prev"), h("span", { class: "play-top-n", text: (at + 1) + " / " + top.length }), step(1, "play-top-next")) : null]);
   }
 
@@ -2705,7 +2876,7 @@ export function start(area) {
     var seeds = (row.fromA || []).concat(row.fromB || []).filter(function (x, i, all) { return x && all.indexOf(x) === i; }).slice(0, 2);
     var arts = seeds.map(function (x) { return seedArt({ id: x.dbId, icon: x.icon, steam: x.steam }); }).filter(Boolean);
     var glyph = seeds.length ? "more-like" : /owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like";
-    var box = h("p", { class: "watch-why play-why" + (row.both ? " watch-both" : "") + (arts.length ? " play-why-art" : ""), "data-tip": seeds.length ? "Suggested because it plays like " + seeds.map(function (x) { return x.title; }).filter(Boolean).join(" and ") + ", from your library" : label, tabindex: arts.length ? "0" : null }, seeds.length ? h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }) : pic(glyph, ICONS.match));
+    var box = h("p", { class: "watch-why play-why" + (row.both ? " watch-both" : "") + (arts.length ? " play-why-art" : ""), "data-tip": seeds.length ? "Like " + seeds.map(function (x) { return x.title; }).filter(Boolean).join(" and ") : label, tabindex: arts.length ? "0" : null }, seeds.length ? h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }) : pic(glyph, ICONS.match));
     arts.forEach(function (a) { box.append(a); });
     box.append(h("span", { class: arts.length ? "sr-only" : null, text: arts.length ? box.getAttribute("data-tip") : label }));
     return box;
@@ -2720,7 +2891,7 @@ export function start(area) {
     var ownBy = row.ownedBy || [], wishBy = row.wishBy || [];
     if (ownBy.length === 2) owned.push("You both own it");
     else ownBy.forEach(function (s) { owned.push(names[s] + " owns it"); });
-    wishBy.forEach(function (s) { owned.push("On " + names[s] + "'s wishlist"); });
+    wishBy.forEach(function (s) { owned.push(names[s] + " wants to play it"); });
     if (row.series) owned.push(row.series + " more in the " + (row.collection ? row.collection.name : "same") + " series");
     var why = reasonOf(row);
     var actions = inDialog ? editor(row) : h("div", { class: "watch-row play-actions" },
@@ -2739,7 +2910,8 @@ export function start(area) {
         inDialog && title ? nameFrom(h("a", { class: "watch-ghost watch-export-btn", href: "https://howlongtobeat.com/?q=" + encodeURIComponent(title), target: "_blank", rel: "noopener", title: opt("hltb") ? beatLabel(row.beat).slice(2) || null : null }, pic("sort-hours"), "HLTB", " ", opt("hltb") ? beatTag(row.beat) : null), "How long to beat " + title + (opt("hltb") ? beatLabel(row.beat) : "")) : null,
         row.slug ? h("a", { class: "watch-ghost watch-export-btn", href: "https://www.backloggd.com/games/" + row.slug + "/", target: "_blank", rel: "noopener", "aria-label": "Backloggd: " + title }, pic("import-backloggd"), "Backloggd") : null,
         row.slug ? h("a", { class: "watch-ghost watch-export-btn", href: "https://www.igdb.com/games/" + row.slug, target: "_blank", rel: "noopener", "aria-label": "IGDB: " + title }, pic("igdb"), "IGDB") : null,
-        inDialog && row.steam ? h("a", { class: "watch-ghost watch-export-btn play-link-icon", href: "https://www.protondb.com/app/" + row.steam, target: "_blank", rel: "noopener", "aria-label": "ProtonDB, Linux and Steam Deck reports: " + title, title: "ProtonDB: Linux and Steam Deck reports" }, brand("linux")) : null));
+        inDialog && row.steam ? h("a", { class: "watch-ghost watch-export-btn play-link-icon", href: "https://www.protondb.com/app/" + row.steam, target: "_blank", rel: "noopener", "aria-label": "ProtonDB, Linux and Steam Deck reports: " + title, title: "ProtonDB: Linux and Steam Deck reports" }, brand("linux")) : null,
+        inDialog ? copyLink("game=" + row.id, title) : null));
     return h("article", { class: "watch-card play-card", "data-id": String(row.id) }, h("div", { class: "watch-side" }, h("div", { class: "watch-poster" }, poster)), info);
   }
 
@@ -2881,10 +3053,13 @@ export function start(area) {
     var rows = it.rows.filter(function (r) { return !itchHidden(r) && !adult(r); });
     var taste = it.feeds.length > 1 || !!it.feeds[0].slug;
     if (taste) rows = rows.slice().sort(function (a, b) { return b.score - a.score || a.seq - b.seq; });
+    rows = thaw(rows);
+    state.drawn = rows;
+    var kids = [];
     el.list.classList.add("play-wall");
     el.list.classList.add("play-itch");
     el.list.setAttribute("aria-label", taste ? "itch.io games for you" : "Games on itch.io");
-    rows.forEach(function (r) { el.list.append(itchTile(r)); });
+    rows.forEach(function (r) { kids.push(dress(itchCell(r), r, state.ilog[r.url])); });
     if (!it.page && !it.busy && !it.error) itchMore(null);
     var line = function (text) { return h("p", { class: "watch-meta play-itch-end", role: "status", text: text }); };
     var again = h("button", { type: "button", class: "watch-ghost watch-more", onclick: function (e) {
@@ -2892,11 +3067,23 @@ export function start(area) {
       state.itch = null;
       renderList();
     }, text: "Try again" });
-    if (it.error) el.list.append(line(it.error.kind === "http" ? "itch.io did not answer. Try again in a moment." : errorText(it.error)), again);
-    else if (!it.done) el.list.append(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", "aria-disabled": it.busy ? "true" : null, onclick: function (e) { itchMore(e.currentTarget); }, text: it.busy ? "Loading itch.io games…" : "Load more from itch.io" })));
-    else if (!it.rows.length) el.list.append(line(itchEmptyText()), again);
-    else if (!rows.length) el.list.append(line(it.rows.some(itchHidden) ? "You've marked every game here. Change the sort or the filters to see more." : "Every game here looks like adult content, which stays hidden unless 18+ only is on."));
-    else el.list.append(line(it.page >= 10 ? "That's the first 10 pages from itch.io. Narrow it down with tags to see more." : "That's every game itch.io lists for these filters."));
+    if (it.error) kids.push(line(it.error.kind === "http" ? "itch.io did not answer. Try again in a moment." : errorText(it.error)), again);
+    else if (!it.done) kids.push(autoMore(h("button", { type: "button", class: "watch-ghost watch-more", "aria-disabled": it.busy ? "true" : null, onclick: function (e) { itchMore(e.currentTarget); }, text: it.busy ? "Loading itch.io games…" : "Load more from itch.io" })));
+    else if (!it.rows.length) kids.push(line(itchEmptyText()), again);
+    else if (!rows.length) kids.push(line(it.rows.some(itchHidden) ? "You've marked every game here. Change the sort or the filters to see more." : "Every game here looks like adult content, which stays hidden unless 18+ only is on."));
+    else kids.push(line(it.page >= 10 ? "That's the first 10 pages from itch.io. Narrow it down with tags to see more." : "That's every game itch.io lists for these filters."));
+    return kids;
+  }
+
+  var itchCells = new WeakMap();
+
+  function itchCell(r) {
+    var key = state.filters.size + "|" + itchFitText(r);
+    var hit = itchCells.get(r);
+    if (hit && hit.key === key) return hit.node;
+    var node = itchTile(r);
+    itchCells.set(r, { key: key, node: node });
+    return node;
   }
 
   function itchMore(button) {
@@ -2978,10 +3165,10 @@ export function start(area) {
       var head = h("div", { class: "watch-trailer-head play-detail-close" }, h("button", { type: "button", class: "watch-ghost", "data-k": "close", onclick: function () { detailBox.close(); }, text: "Close" }));
       var tags = (g.tags || r.genres || []).slice(0, 8);
       var info = h("div", { class: "watch-info" },
-        h("h3", null, r.title),
+        h("h3", null, r.title || g.title || ""),
         (g.authors && g.authors.length) ? h("p", { class: "play-itch-by", text: "by " + g.authors.join(", ") }) : null,
         h("ul", { class: "play-meta" },
-          h("li", { class: "play-meta-chip play-itch-pricechip" }, h("span", { text: free ? "Free" : r.price })),
+          r.price == null ? null : h("li", { class: "play-meta-chip play-itch-pricechip" }, h("span", { text: free ? "Free" : r.price })),
           g.rating ? h("li", { class: "play-meta-chip" }, pic("star", ICONS.star), h("span", { text: g.rating.toFixed(1) + " (" + g.ratingCount.toLocaleString() + ")" })) : null,
           g.session ? h("li", { class: "play-meta-chip" }, pic("sort-hours", ICONS.match), h("span", { text: g.session })) : null,
           null),
@@ -2989,10 +3176,10 @@ export function start(area) {
         g.failed ? h("p", { class: "watch-meta", role: "status" }, "Couldn't load this page from itch.io. ", h("button", { type: "button", class: "watch-more-text", "data-k": "retry", onclick: function () { draw(null); fetchIt(); }, text: "Retry" })) : null,
         clampedDesc(decode(g.description || r.text || (g.title || g.failed ? "" : "Loading from itch.io…"))),
         itchLogRow(r, function () { draw(g); }),
-        h("div", { class: "watch-links play-links" }, h("a", { class: "mtg-go play-itch-open", href: r.url, target: "_blank", rel: "noopener" }, "Open on itch.io")));
+        h("div", { class: "watch-links play-links" }, h("a", { class: "mtg-go play-itch-open", href: r.url, target: "_blank", rel: "noopener" }, "Open on itch.io"), copyLink("itch=" + encodeURIComponent(r.url), r.title || g.title)));
       var chipList = info.querySelector(".play-meta");
       tags.forEach(function (t) { chipList.append(h("li", { class: "play-meta-chip play-meta-genre" }, h("span", { class: "play-meta-dot", "aria-hidden": "true" }), h("span", { text: t.replace(/-/g, " ") }))); });
-      var card = h("article", { class: "watch-card play-card" }, h("div", { class: "watch-side" }, h("div", { class: "watch-poster play-itch-poster" }, r.image ? h("img", { src: g.cover || r.image, alt: "", width: "315", height: "250", decoding: "async", referrerpolicy: "no-referrer" }) : null)), info);
+      var card = h("article", { class: "watch-card play-card" }, h("div", { class: "watch-side" }, h("div", { class: "watch-poster play-itch-poster" }, g.cover || r.image ? h("img", { src: g.cover || r.image, alt: "", width: "315", height: "250", decoding: "async", referrerpolicy: "no-referrer" }) : null)), info);
       var media = [];
       if (g.youtube) media.push({ youtube: g.youtube, head: "Trailer", title: "", image: "" });
       (g.screenshots || []).forEach(function (u) { media.push({ image: u, kind: "screenshot", title: r.title }); });
@@ -3007,6 +3194,8 @@ export function start(area) {
     var here = function () { return detailBox.open && detailBox.dataset.id === "itch:" + r.url; };
     var fetchIt = function () {
       db.itchGame(r.url).then(function (g) {
+        if (g && !r.title) r.title = g.title || "";
+        if (g && !r.image) r.image = g.cover || null;
         if (g && g.tags && g.tags.length) {
           r.tags = g.tags;
           if (state.ilog[r.url]) save("ilog:", function (all) { all = marksOf(all); if (all[r.url]) all[r.url].tags = g.tags; return all; }).then(function (all) { if (all) state.ilog = all; });
@@ -3017,14 +3206,15 @@ export function start(area) {
     detailBox.dataset.id = "itch:" + r.url;
     draw(null);
     showBox(detailBox);
+    syncLink();
     if (db.itchGame) fetchIt();
   }
 
   function itchLogRow(r, redraw) {
     var cur = itchCur(r);
-    var go = function (patch) { return function () { itchWrite(r, patch).then(redraw); }; };
+    var go = function (patch) { return function () { freezeSeen(r); itchWrite(r, patch).then(redraw); }; };
     var status = h("div", { class: "mtg-chips play-log-row play-seg", role: "group", "aria-label": "Status" });
-    STATUS_NAMES.filter(function (x) { return x[0] !== "backlog"; }).forEach(function (x) {
+    STATUS_NAMES.forEach(function (x) {
       var on = cur.status === x[0];
       status.append(h("button", { type: "button", class: "watch-tab-icon", "data-k": x[0], "aria-pressed": String(on), onclick: go({ status: on ? null : x[0] }) }, pic(x[0], ICONS.check), x[1]));
     });
@@ -3039,13 +3229,17 @@ export function start(area) {
     var free = !r.price || /^\D*0(\.0+)?$/.test(r.price);
     var fit = badge == null ? itchFitText(r) : "";
     var price = free ? "Free" : r.price;
-    var tileBtn = h("button", { type: "button", class: "play-tile play-itch-tile", "data-id": "itch:" + r.url, title: r.title, "aria-label": r.title + " " + price + (badge ? " " + badge : "") + (fit ? " " + fit + ". Fits your taste" : ""), onclick: function () { openItch(r); } },
+    var tileBtn = h("button", { type: "button", class: "play-tile play-itch-tile", "data-id": "itch:" + r.url, "aria-label": r.title + " " + price + (badge ? " " + badge : "") + (fit ? " " + fit + ". Fits your taste" : ""), onclick: function () { openItch(r); } },
       r.image ? h("img", { src: r.image, alt: "", width: "315", height: "250", loading: "lazy", decoding: "async", draggable: "false", referrerpolicy: "no-referrer" }) : h("span", { class: "play-tile-art play-initials", "aria-hidden": "true", "data-initials": initials(r.title) }),
       tileName(r.title),
       h("span", { class: "play-itch-price" + (free ? " play-itch-free" : ""), "aria-hidden": "true", text: " " + price }),
       badge ? h("span", { class: "play-tile-badge", "aria-hidden": "true", text: " " + badge }) : null,
-      fit ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, pic("more-like", ICONS.match), h("span", { class: "play-why-long", text: fit }), h("span", { class: "play-why-short", text: fit.split(", ")[0] })) : null);
+      fit ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, pic("more-like", ICONS.match), slideText("play-why-long", fit), slideText("play-why-short", fit.split(", ")[0])) : null);
     return cellOf(tileBtn, quickBar(r, function () { return itchCur(r); }, function (patch) { return itchWrite(r, patch); }));
+  }
+
+  function slideText(cls, text) {
+    return h("span", { class: cls }, h("span", { class: "play-tile-short" }, h("span", { class: "play-tile-run", text: text })));
   }
 
   function tileName(title) {
@@ -3055,16 +3249,42 @@ export function start(area) {
   var warmTimer = 0;
 
   function slideName(e) {
-    var tile = e.target.closest && e.target.closest(".play-tile");
+    var tile = e.target.closest && e.target.closest(".play-tile, .play-top");
     clearTimeout(warmTimer);
     var wid = tile && +tile.getAttribute("data-id");
     if (wid && db.details) warmTimer = setTimeout(function () { db.details(wid).catch(function () {}); }, 180);
-    var box = tile && tile.querySelector(".play-tile-short");
-    if (!box) return;
-    var over = box.scrollWidth - box.clientWidth;
-    box.style.setProperty("--slide", over > 2 ? -(over + 6) + "px" : "0px");
-    box.style.setProperty("--slide-time", Math.min(4, Math.max(0.8, over / 40)) + "s");
-    box.classList.toggle("play-tile-long", over > 2);
+    var live = !reduce.matches && (e.type === "focusin" ? e.target.matches(":focus-visible") : e.pointerType === "mouse");
+    (tile ? tile.querySelectorAll(".play-tile-short") : []).forEach(function (box) {
+      var over = box.scrollWidth - box.clientWidth;
+      box.classList.toggle("play-tile-long", over > 2);
+      if (over > 2 && live) slideGo(box.firstChild, over);
+    });
+  }
+
+  function slideGo(run, over) {
+    if (run.slideAnim && run.slideAnim.going) return;
+    if (run.slideAnim) run.slideAnim.cancel();
+    var t = Math.min(4, Math.max(0.8, over / 40)) * 1000, hold = 1000, total = 2 * t + 2 * hold, end = "translateX(" + -(over + 6) + "px)", ease = "cubic-bezier(0.77, 0, 0.175, 1)";
+    run.slideAnim = run.animate([
+      { transform: "translateX(0)", offset: 0, easing: ease },
+      { transform: end, offset: t / total },
+      { transform: end, offset: (t + hold) / total, easing: ease },
+      { transform: "translateX(0)", offset: (2 * t + hold) / total },
+      { transform: "translateX(0)", offset: 1 }
+    ], { duration: total, delay: 250, iterations: Infinity });
+    run.slideAnim.going = true;
+  }
+
+  function slideEnd(e) {
+    var tile = e.target.closest && e.target.closest(".play-tile, .play-top");
+    if (!tile || (e.relatedTarget && tile.contains(e.relatedTarget))) return;
+    tile.querySelectorAll(".play-tile-run").forEach(function (run) {
+      var a = run.slideAnim;
+      if (!a || !a.going) return;
+      var x = new DOMMatrix(getComputedStyle(run).transform).m41;
+      a.cancel();
+      run.slideAnim = x ? run.animate([{ transform: "translateX(" + x + "px)" }, { transform: "translateX(0)" }], { duration: Math.min(600, Math.max(200, Math.abs(x) * 4)), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }) : null;
+    });
   }
 
   area.addEventListener("click", function (e) {
@@ -3075,6 +3295,8 @@ export function start(area) {
   });
   area.addEventListener("pointerover", slideName);
   area.addEventListener("focusin", slideName);
+  area.addEventListener("pointerout", slideEnd);
+  area.addEventListener("focusout", slideEnd);
 
   var tiles = new WeakMap();
 
@@ -3093,10 +3315,10 @@ export function start(area) {
     var owned = (row.ownedBy || []).length;
     var sale = opt("prices") && row.price && row.price.discount > 0 ? row.price.discount : 0;
     var label = title + (sale ? " -" + sale + "%" : "") + (row.year ? ", " + row.year : "") + (why ? ". " + why : "") + (owned === 2 && why !== "you both own it" ? ". You both own it" : owned === 1 ? ". One of you owns it" : "") + (sale ? ". On sale on Steam" : "");
-    var tileBtn = h("button", { type: "button", class: "play-tile", "data-id": String(row.id), "aria-label": label, title: title, onclick: function () { openDetail(row); } },
+    var tileBtn = h("button", { type: "button", class: "play-tile", "data-id": String(row.id), "aria-label": label, onclick: function () { openDetail(row); } },
       coverImg(row),
       tileName(title),
-      why ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, /^like /.test(why) ? h("span", { class: "play-like-mark", text: "\u2248" }) : pic(/owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like", ICONS.match), (function () { var sd = (row.fromA || [])[0] || (row.fromB || [])[0]; return sd ? seedArt({ id: sd.dbId, icon: sd.icon, steam: sd.steam }) : null; })(), h("span", { class: "play-why-long", text: why.replace(/^like /, "") }), h("span", { class: "play-why-short", text: /owns? it$/.test(why) ? "Owned" : /wants? it$/.test(why) ? "Wanted" : why.replace(/^like /, "") })) : null,
+      why ? h("span", { class: "play-tile-why", "aria-hidden": "true" }, /^like /.test(why) ? h("span", { class: "play-like-mark", text: "\u2248" }) : pic(/owns it$/.test(why) ? "library" : /wants it$/.test(why) ? "wishlist" : "more-like", ICONS.match), (function () { var sd = (row.fromA || [])[0] || (row.fromB || [])[0]; return sd ? seedArt({ id: sd.dbId, icon: sd.icon, steam: sd.steam }) : null; })(), slideText("play-why-long", why.replace(/^like /, "")), slideText("play-why-short", /owns? it$/.test(why) ? "Owned" : /wants? it$/.test(why) ? "Wanted" : why.replace(/^like /, ""))) : null,
       owned ? h("span", { class: "play-tile-own" + (owned === 2 ? " play-tile-both" : ""), "aria-hidden": "true" }, pic("library", ICONS.check)) : null,
       sale ? h("span", { class: "play-tile-sale", "aria-hidden": "true", text: " -" + sale + "%" }) : null);
     return cellOf(tileBtn, quickBar(row));
@@ -3117,31 +3339,153 @@ export function start(area) {
     return cell;
   }
 
+  var quickSync = new WeakMap();
+
   function quickBar(row, now, write) {
     now = now || function () { return effective(row.id); };
     write = write || function (patch) { return writeLog(row, patch).then(function (ok) { return ok ? build().then(function () { return ok; }) : ok; }); };
-    var cur = now();
     var title = row.title || "this game";
     var key = row.url ? "itch:" + row.url : String(row.id);
     var back = function () { return el.list.querySelector('.play-tile[data-id="' + CSS.escape(key) + '"]') || (el.top.hidden ? null : el.top.querySelector(".play-top-poster")); };
-    var act = function (patch, done) {
+    var defs = function (cur) {
+      var want = cur.status === "wishlist" || cur.status === "backlog";
+      return [
+        ["played", pic("played", ICONS.check), cur.status === "played", cur.status === "played" ? "Remove from Played" : "I played this", { status: cur.status === "played" ? null : "played" }, cur.status === "played" ? title + " is no longer marked played." : title + " marked played. It won't be suggested again."],
+        ["playing", pic("playing", ICONS.play), cur.status === "playing", cur.status === "playing" ? "Stop playing" : "Playing now", { status: cur.status === "playing" ? null : "playing" }, cur.status === "playing" ? title + " is no longer marked playing." : title + " marked playing."],
+        ["wishlist", pic("wishlist", ICONS.bookmark), want, want ? "Remove from Want to play" : "Want to play", { status: want ? null : "wishlist" }, want ? title + " removed from Want to play." : title + " added to Want to play."],
+        ["more", pic("more-like", ICONS.match), cur.more, cur.more ? "Stop tuning by this" : "More like this", { more: !cur.more, no: false }, cur.more ? "Stopped tuning by " + title + "." : "Tuning suggestions toward games like " + title + "."],
+        ["no", pic("not-interested", ICONS.cross), cur.no, cur.no ? "Show again" : "Not interested", { no: !cur.no, more: false }, cur.no ? title + " can show up again." : title + " hidden from suggestions."]
+      ];
+    };
+    var act = function (i) {
       return function (e) {
         e.stopPropagation();
         var was = now();
+        var d = defs(was)[i];
         var undo = { status: was.status || null, more: !!was.more, no: !!was.no };
         if (was.sub) undo.sub = was.sub;
-        write(patch).then(function (ok) { if (ok) toast(done, function () { return write(undo); }, back); });
+        var go = function (patch) {
+          freezeSeen(row);
+          return write(patch).then(function (ok) { if (ok && !row.url) near(row); return ok; });
+        };
+        go(d[4]).then(function (ok) { if (ok) toast(d[5], function () { return go(undo); }, back); });
       };
     };
-    var b = function (k, glyph, on, tip, patch, done) {
-      return h("button", { type: "button", class: "play-quick-btn", "data-k": k, "aria-pressed": String(!!on), "aria-label": tip + ": " + title, "data-tip": tip, onclick: act(patch, done) }, glyph);
+    var group = h("div", { class: "play-quick", role: "group", "aria-label": "Quick log for " + title });
+    var btns = defs(now()).map(function (d, i) {
+      var btn = h("button", { type: "button", class: "play-quick-btn", "data-k": d[0], "aria-pressed": String(!!d[2]), "aria-label": d[3] + ": " + title, "data-tip": d[3], onclick: act(i) }, d[1]);
+      group.append(btn);
+      return btn;
+    });
+    var wrap = h("div", { class: "play-quick-wrap" }, group);
+    quickSync.set(wrap, function () {
+      defs(now()).forEach(function (d, i) {
+        btns[i].setAttribute("aria-pressed", String(!!d[2]));
+        btns[i].setAttribute("aria-label", d[3] + ": " + title);
+        btns[i].setAttribute("data-tip", d[3]);
+      });
+    });
+    return wrap;
+  }
+
+  var tipBox = h("div", { class: "play-tooltip", id: "PlayTip", role: "tooltip", popover: "manual" });
+  var tipOn = null, tipTimer = 0, tipFrame = 0;
+  (area.querySelector(".watch.play") || area).append(tipBox);
+
+  function tipHide() {
+    clearTimeout(tipTimer);
+    cancelAnimationFrame(tipFrame);
+    if (tipOn) tipOn.removeAttribute("aria-describedby");
+    tipOn = null;
+    if (tipBox.matches(":popover-open")) tipBox.hidePopover();
+  }
+
+  function tipShow(node) {
+    var text = node.getAttribute("data-tip");
+    if (!text || !node.isConnected) return;
+    tipBox.textContent = text;
+    tipBox.style.left = "0px";
+    tipBox.style.top = "0px";
+    if (!tipBox.matches(":popover-open")) tipBox.showPopover();
+    var r = node.getBoundingClientRect(), w = tipBox.offsetWidth, ht = tipBox.offsetHeight, cx = r.left + r.width / 2;
+    var left = Math.max(8, Math.min(innerWidth - 8 - w, cx - w / 2));
+    var below = r.top - ht - 8 < 8;
+    tipBox.style.left = left + "px";
+    tipBox.style.top = (below ? r.bottom + 8 : r.top - ht - 8) + "px";
+    tipBox.style.setProperty("--tip-arrow", Math.max(10, Math.min(w - 10, cx - left)) + "px");
+    tipBox.classList.toggle("play-tooltip-below", below);
+    tipOn = node;
+    node.setAttribute("aria-describedby", "PlayTip");
+    var at = r.left + "," + r.top;
+    var follow = function () {
+      if (tipOn !== node) return;
+      if (!node.isConnected) { tipHide(); return; }
+      var q = node.getBoundingClientRect();
+      if (q.left + "," + q.top !== at) { tipShow(node); return; }
+      tipFrame = requestAnimationFrame(follow);
     };
-    return h("div", { class: "play-quick-wrap" }, h("div", { class: "play-quick", role: "group", "aria-label": "Quick log for " + title },
-      b("played", pic("played", ICONS.check), cur.status === "played", cur.status === "played" ? "Remove from Played" : "I played this", { status: cur.status === "played" ? null : "played" }, cur.status === "played" ? title + " is no longer marked played." : title + " marked played. It won't be suggested again."),
-      b("playing", pic("playing", ICONS.play), cur.status === "playing", cur.status === "playing" ? "Stop playing" : "Playing now", { status: cur.status === "playing" ? null : "playing" }, cur.status === "playing" ? title + " is no longer marked playing." : title + " marked playing."),
-      b("wishlist", pic("wishlist", ICONS.bookmark), cur.status === "wishlist", cur.status === "wishlist" ? "Remove from Wishlist" : "Add to Wishlist", { status: cur.status === "wishlist" ? null : "wishlist" }, cur.status === "wishlist" ? title + " removed from your wishlist." : title + " added to your wishlist."),
-      b("more", pic("more-like", ICONS.match), cur.more, cur.more ? "Stop tuning by this" : "More like this", { more: !cur.more, no: false }, cur.more ? "Stopped tuning by " + title + "." : "Tuning suggestions toward games like " + title + "."),
-      b("no", pic("not-interested", ICONS.cross), cur.no, cur.no ? "Show again" : "Not interested", { no: !cur.no, more: false }, cur.no ? title + " can show up again." : title + " hidden from suggestions.")));
+    cancelAnimationFrame(tipFrame);
+    tipFrame = requestAnimationFrame(follow);
+  }
+
+  function tipStart(e) {
+    var node = e.target.closest && e.target.closest("[data-tip], [title]");
+    if (!node || node === tipOn) return;
+    if (!node.hasAttribute("data-tip")) {
+      node.setAttribute("data-tip", node.getAttribute("title"));
+      node.removeAttribute("title");
+    }
+    tipHide();
+    if (e.type === "focusin") { if (node.matches(":focus-visible")) tipShow(node); return; }
+    if (e.pointerType !== "mouse") return;
+    tipTimer = setTimeout(function () { if (node.matches(":hover")) tipShow(node); }, 200);
+  }
+
+  function tipEnd(e) {
+    var node = e.target.closest && e.target.closest("[data-tip]");
+    if (!node || (e.relatedTarget && node.contains(e.relatedTarget))) return;
+    if (node === tipOn || !tipOn) tipHide();
+  }
+
+  area.addEventListener("pointerover", tipStart);
+  area.addEventListener("focusin", tipStart);
+  area.addEventListener("pointerout", tipEnd);
+  area.addEventListener("focusout", tipEnd);
+  addEventListener("scroll", tipHide, { passive: true, capture: true });
+  addEventListener("resize", tipHide);
+  addEventListener("pointerdown", tipHide, true);
+  addEventListener("keydown", function (e) { if (e.key === "Escape") tipHide(); }, true);
+
+  function near(row) {
+    var f = state.frozen;
+    if (!f || state.filters.view !== "all" || state.search) return;
+    var id = idOf(row);
+    f.added = f.added || new Map();
+    var had = f.added.get(id) || [];
+    if (!effective(row.id).more) {
+      if (!had.length) return;
+      f.added.delete(id);
+      f.rows = f.rows.filter(function (r) { return had.indexOf(r) < 0 || f.marked.has(idOf(r)); });
+      renderList();
+      return;
+    }
+    var at = f.rows.map(idOf).indexOf(id);
+    var cell = el.list.querySelector('.play-tile[data-id="' + CSS.escape(id) + '"]');
+    if (had.length || at < 0 || !cell || cell.getBoundingClientRect().bottom < 0) return;
+    var held = new Set(f.rows.map(idOf));
+    if (state.topRow) held.add(idOf(state.topRow));
+    var by = function (r) { return (r.fromA || []).concat(r.fromB || []).map(function (x) { return x && x.dbId; }); };
+    var pick = visibleRows().filter(function (r) { return !held.has(idOf(r)) && !state.libById.has(r.id) && by(r).indexOf(row.id) >= 0; });
+    pick = pick.filter(function (r) { return by(r)[0] === row.id; }).concat(pick.filter(function (r) { return by(r)[0] !== row.id; })).slice(0, 4);
+    if (!pick.length) return;
+    f.added.set(id, pick);
+    f.rows = f.rows.slice(0, at + 1).concat(pick, f.rows.slice(at + 1));
+    renderList();
+    if (reduce.matches) return;
+    pick.forEach(function (r, i) {
+      var n = el.list.querySelector('.play-tile[data-id="' + CSS.escape(idOf(r)) + '"]');
+      if (n) n.parentNode.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 200, delay: i * 40, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+    });
   }
 
   function detailHead(row) {
@@ -3205,6 +3549,7 @@ export function start(area) {
     detailBox.dataset.id = String(row.id);
     detailBox.dataset.index = String(Math.max(0, Array.prototype.indexOf.call(el.list.querySelectorAll(".play-tile"), el.list.querySelector('.play-tile[data-id="' + row.id + '"]'))));
     showBox(detailBox);
+    syncLink();
     var first = detailBox.querySelector('.play-log [aria-pressed="true"]') || detailBox.querySelector(".play-log button");
     if (first) first.focus({ preventScroll: true });
     detailBox.scrollTop = 0;
@@ -3240,6 +3585,7 @@ export function start(area) {
 
   function hideSeries(row) {
     var s = row.collection, on = state.series.has(s.id);
+    freezeSeen(row);
     if (!on) say("The " + s.name + " series won't show again.");
     return save("n:", function (cur) {
       cur = items(cur).filter(function (x) { return x.id !== s.id; });
@@ -3640,55 +3986,42 @@ export function start(area) {
         land(won, at);
         return;
       }
-      var over = Math.min(3, (a - s.from) * 180 / Math.PI * 0.6), wind = 240, run = 5200 + Math.random() * 800, settle = 420;
-      var start = angle, t0 = null, prevT = 0, prevA = angle, frame = 0, last = under(), lastTick = 0, flap = 0;
+      var run = 5200 + Math.random() * 800, start = angle, frame = 0, last = under(), lastTick = 0;
+      var anim = svg.animate([{ transform: "rotate(" + start + "deg)" }, { transform: "rotate(" + end + "deg)" }], { duration: run, easing: "cubic-bezier(0.12, 0.6, 0.15, 1)", fill: "forwards" });
       var calm = function () {
         go.textContent = "Spin";
-        svg.style.filter = "";
-        pointer.style.transform = "";
+        cancelAnimationFrame(frame);
+        anim.cancel();
+        svg.style.transform = "rotate(" + angle + "deg)";
       };
       show(last);
       var step = function (t1) {
-        if (t0 === null) { t0 = t1; prevT = t1; }
-        var t = t1 - t0, dt = Math.max(1, t1 - prevT);
-        if (t < wind) angle = start - 8 * Math.sin(t / wind * Math.PI / 2);
-        else if (t < wind + run) angle = start - 8 + (end + over - start + 8) * (1 - Math.pow(1 - (t - wind) / run, 4.2));
-        else angle = end + over * (1 + Math.cos(Math.min(1, (t - wind - run) / settle) * Math.PI)) / 2;
-        var v = Math.abs(angle - prevA) / dt;
-        prevA = angle;
-        prevT = t1;
-        svg.style.transform = "rotate(" + angle + "deg)";
-        var blur = Math.round(Math.min(2, Math.max(0, (v - 0.35) * 1.4)) * 4) / 4;
-        svg.style.filter = blur ? "blur(" + blur + "px)" : "";
+        var p = anim.effect.getComputedTiming().progress;
+        angle = start + (end - start) * (p == null ? 1 : p);
         var i = under();
         if (i !== last) {
           last = i;
-          show(i);
-          flap = Math.min(30, Math.max(flap, 10 + v * 12));
           if (t1 - lastTick > 40) {
             lastTick = t1;
             spinBlip(1800, 0.025, 0.035);
+            pointer.animate([{ transform: "rotate(-14deg)" }, { transform: "none" }], { duration: 120, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
           }
-        }
-        flap *= Math.pow(0.82, dt / 16);
-        pointer.style.transform = flap > 0.3 ? "rotate(" + -flap + "deg)" : "";
-        if (t >= wind + run + settle) {
-          spinStop = null;
-          angle = end % 360;
-          svg.style.transform = "rotate(" + angle + "deg)";
-          calm();
-          land(won, at);
-          return;
         }
         frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);
-      spinStop = function (finish) {
-        cancelAnimationFrame(frame);
+      anim.finished.then(function () {
+        if (spinStop !== stopIt) return;
         spinStop = null;
+        angle = end % 360;
         calm();
-        angle = (finish ? end : angle) % 360;
-        svg.style.transform = "rotate(" + angle + "deg)";
+        land(won, at);
+      }, function () {});
+      var stopIt = spinStop = function (finish) {
+        spinStop = null;
+        var p = anim.effect.getComputedTiming().progress;
+        angle = (finish ? end : start + (end - start) * (p == null ? 1 : p)) % 360;
+        calm();
         if (finish) land(won, at);
       };
       go.textContent = "Stop";
@@ -3720,12 +4053,14 @@ export function start(area) {
 
   db.prune().catch(function () {});
   var fromUrl = location.hash.slice(1);
+  var startLink = linkOf(fromUrl);
   return migrateMarks().then(function () {
     return fromUrl ? hashToFilters(fromUrl) : store.get("f:").then(function (s) { return typeof s === "string" ? hashToFilters(s) : s; }, function () { return null; });
   }).then(function (saved) {
     loadFilters(saved);
     saveFilters(false);
     applyOpts();
+    openLink(startLink);
     return refresh();
   });
 }

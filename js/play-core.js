@@ -8,7 +8,7 @@
     pc: ["win", "linux", "mac"],
     playstation: ["ps", "ps2", "ps3", "ps4--1", "ps5", "psvita", "psp"],
     xbox: ["xbox", "xbox360", "xboxone", "series-x-s"],
-    switch: ["switch", "switch-2"],
+    nintendo: ["switch", "switch-2", "wiiu", "wii", "ngc", "n64", "64dd", "snes", "sfam", "super-nes-cd-rom-system", "satellaview", "nes", "famicom", "fds", "3ds", "new-3ds", "nds", "nintendo-dsi", "gba", "gbc", "gb", "virtualboy", "g-and-w", "pokemon-mini", "vc", "e-reader-slash-card-e-reader"],
     mobile: ["android", "ios"]
   };
   var STATUSES = ["played", "playing", "backlog", "wishlist"];
@@ -353,11 +353,12 @@
   }
 
   function shelfOf(item) {
-    return item.no ? "no" : item.status || (!item.itch && item.rating != null ? "played" : null);
+    var s = item.no ? "no" : item.status || (!item.itch && item.rating != null ? "played" : null);
+    return s === "backlog" ? "wishlist" : s;
   }
 
   function shelves(items) {
-    var out = { playing: [], backlog: [], wishlist: [], played: [], more: [], no: [] };
+    var out = { playing: [], wishlist: [], played: [], more: [], no: [] };
     items.forEach(function (it) { var s = shelfOf(it); if (out[s]) out[s].push(it); if (!it.no && (it.more || it.liked || it.loved)) out.more.push(it); });
     return out;
   }
@@ -588,6 +589,12 @@
     });
   }
 
+  function freeze(kept, rows, idOf) {
+    var ids = new Set(kept.map(idOf));
+    var changed = kept.some(function (r, i) { return !rows[i] || idOf(rows[i]) !== idOf(r); });
+    return { rows: kept.concat(rows.filter(function (r) { return !ids.has(idOf(r)); })), changed: changed };
+  }
+
   function span(a, b, lo, hi) {
     var fix = function (v) { return typeof v === "number" && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : null; };
     a = fix(a);
@@ -679,6 +686,7 @@
     stars: stars,
     reason: reason,
     applyFilters: applyFilters,
+    freeze: freeze,
     tagsOf: tagsOf,
     platformGroup: platformGroup,
     wheel: wheel,
