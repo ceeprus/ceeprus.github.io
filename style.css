@@ -7867,6 +7867,33 @@ img.play-brand {
   padding: 0;
 }
 
+.play .play-span {
+  flex: none;
+  gap: 0;
+  height: var(--p-ctl-h);
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.play .play-span > button {
+  height: 100%;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.play .play-span > button:hover {
+  color: var(--ink);
+}
+
+.play .play-span > button[aria-pressed="true"] {
+  background: var(--p-accent-muted);
+  color: var(--p-accent-ink);
+}
+
 .play .play-spin-gear svg path {
   fill: none;
   stroke: currentColor;
@@ -11057,10 +11084,26 @@ body.play-scrolled .play .play-active-row {
 }
 
 .play .watch-person .watch-name {
+  min-width: 3ch;
   max-width: 16ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .play .watch-people {
+    flex-wrap: nowrap;
+  }
+
+  .play .watch-people > * {
+    flex-shrink: 0;
+  }
+
+  .play .watch-people > .watch-person {
+    flex-shrink: 1;
+    min-width: 0;
+  }
 }
 
 .play .play-tag-picked .watch-chip > span:not(.watch-chip-x) {

@@ -247,7 +247,126 @@
       });
     }
 
+    function keeper(params) {
+      var need = String(params.need || "").split("|").filter(Boolean);
+      var not = String(params.not || "").split("|").filter(Boolean);
+      var tagOk = function (r, t) {
+        var n = t.slice(t.indexOf(":") + 1);
+        return /^theme:/.test(t) ? r.themes.indexOf(n) >= 0 : r.genres.indexOf(n) >= 0;
+      };
+      var keep = function (r) {
+        if (params.from && (r.year == null || r.year < +params.from)) return false;
+        if (params.to && (r.year == null || r.year > +params.to)) return false;
+        return need.every(function (t) { return tagOk(r, t); }) && !not.some(function (t) { return tagOk(r, t); });
+      };
+      return keep;
+    }
+
+    function anilist(params, page) {
+      var keep = keeper(params);
+      var formats = kind === "tv" ? ["TV", "TV_SHORT", "ONA"] : ["MOVIE"];
+      var season = params.span === "month";
+      var d = new Date(now());
+      var vars = { p: page, f: formats };
+      if (season) { vars.s = ["WINTER", "SPRING", "SUMMER", "FALL"][Math.floor(d.getMonth() / 3)]; vars.y = d.getFullYear(); }
+      var query = season
+        ? "query ($p: Int, $f: [MediaFormat], $s: MediaSeason, $y: Int) { Page(page: $p, perPage: 50) { pageInfo { lastPage } media(type: ANIME, sort: POPULARITY_DESC, isAdult: false, format_in: $f, season: $s, seasonYear: $y) { title { romaji english native } startDate { year } } } }"
+        : "query ($p: Int, $f: [MediaFormat]) { Page(page: $p, perPage: 50) { pageInfo { lastPage } media(type: ANIME, sort: TRENDING_DESC, isAdult: false, format_in: $f) { title { romaji english native } startDate { year } } } }";
+      return cached("a:" + (season ? vars.s + vars.y + ":" : "") + page, 3 * 3600 * 1000, function () {
+        return fetchFn("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: query, variables: vars }) }).then(function (res) {
+          if (!res.ok) throw DbError(res.status === 429 ? "rate" : "http", res.status);
+          return res.json();
+        }, function () { throw DbError("offline"); }).then(function (body) {
+          var pg = body && body.data && body.data.Page;
+          return { pages: Math.min((pg && pg.pageInfo && pg.pageInfo.lastPage) || 1, 20), list: ((pg && pg.media) || []).map(function (m) {
+            var t = m.title || {};
+            return { title: t.english || t.romaji || "", alt: [t.romaji, t.native].filter(Boolean), year: m.startDate && m.startDate.year ? m.startDate.year : null };
+          }).filter(function (m) { return m.title; }) };
+        });
+      }, function (v) { return !!v && Array.isArray(v.list); }).then(function (got) {
+        return Promise.all(got.list.map(function (m) {
+          return match(m.title, m.year, m.alt).then(function (id) { return id == null ? null : details(id); }).catch(function () { return null; });
+        })).then(function (rows) {
+          var seen = new Set();
+          return { pages: got.pages, rows: rows.filter(function (r) { if (!r || seen.has(r.id)) return false; seen.add(r.id); return keep(r); }) };
+        });
+      });
+    }
+
+    function mdlSeason(params, page) {
+      var keep = keeper(params);
+      var d = new Date(now()), y = d.getFullYear(), q = Math.floor(d.getMonth() / 3) + 1;
+      return cached("s:" + y + "-" + q, DAY, function () {
+        return fetchFn("https://kuryana.tbdh.app/seasonal/" + y + "/" + q).then(function (res) {
+          if (!res.ok) throw DbError("http", res.status);
+          return res.json();
+        }, function () { throw DbError("offline"); }).then(function (list) {
+          return (Array.isArray(list) ? list : []).filter(function (x) { return x && x.title && x.popularity != null; }).sort(function (a, b) { return a.popularity - b.popularity; }).slice(0, 300).map(function (x) {
+            var yr = /(\d{4})\s*$/.exec(String(x.released || ""));
+            return { title: String(x.title), year: yr ? +yr[1] : y, movie: / Movie$/.test(String(x.type || "")) };
+          });
+        });
+      }, Array.isArray).then(function (list) {
+        var mine = list.filter(function (x) { return x.movie === (kind === "movie"); });
+        var part = mine.slice((page - 1) * 40, page * 40);
+        return Promise.all(part.map(function (m) {
+          return match(m.title, m.year).then(function (id) { return id == null ? null : details(id); }).catch(function () { return null; });
+        })).then(function (rows) {
+          return { pages: Math.ceil(mine.length / 40), rows: rows.filter(function (r) { return r && keep(r); }) };
+        });
+      });
+    }
+
+    function recent(params, page) {
+      var keep = keeper(params);
+      var date = kind === "tv" ? "first_air_date" : "primary_release_date";
+      var to = new Date(now()), from = new Date(now() - 31 * DAY);
+      var q = { include_adult: "false", page: String(page), sort_by: "popularity.desc", "vote_count.gte": "5" };
+      q[date + ".gte"] = from.toISOString().slice(0, 10);
+      q[date + ".lte"] = to.toISOString().slice(0, 10);
+      return cached("t:month:" + q[date + ".gte"] + ":" + page, 3 * 3600 * 1000, function () {
+        return genreList().then(function (names) {
+          return get("/discover/" + kind, q).then(function (body) {
+            return { pages: Math.min(body.total_pages || 1, 500), rows: (body.results || []).map(function (r) { return toRow(r, names); }) };
+          });
+        });
+      }, function (v) { return !!v && Array.isArray(v.rows); }).then(function (v) { return { pages: v.pages, rows: v.rows.filter(keep) }; });
+    }
+
+    function mixed(params, page) {
+      var none = { pages: 0, rows: [] };
+      var mdl = params.span === "day" ? Promise.resolve(none) : mdlSeason(params, page).catch(function () { return none; });
+      return Promise.all([trending(params, page).catch(function () { return none; }), anilist(params, page).catch(function () { return none; }), mdl]).then(function (got) {
+        var out = [], seen = new Set(), n = Math.max.apply(null, got.map(function (g) { return g.rows.length; }));
+        for (var i = 0; i < n; i++) got.forEach(function (g) { var r = g.rows[i]; if (r && !seen.has(r.id)) { seen.add(r.id); out.push(r); } });
+        var pages = Math.max.apply(null, got.map(function (g) { return g.pages; }));
+        if (!pages) return get("/trending/" + kind + "/week", {}).then(function () { return none; });
+        return { pages: pages, rows: out };
+      });
+    }
+
+    function trending(params, page) {
+      var span = params.span === "day" ? "day" : "week";
+      if (params.span === "month") return recent(params, page);
+      var keep = keeper(params);
+      var pages = [page * 3 - 2, page * 3 - 1, page * 3];
+      return Promise.all(pages.map(function (n) {
+        return cached("t:" + span + ":" + n, 3 * 3600 * 1000, function () {
+          return genreList().then(function (names) {
+            return get("/trending/" + kind + "/" + span, { page: String(n) }).then(function (body) {
+              return { pages: Math.min(body.total_pages || 1, 500), rows: (body.results || []).map(function (r) { return toRow(r, names); }) };
+            });
+          });
+        }, function (v) { return !!v && Array.isArray(v.rows); }).catch(function () { return { pages: 0, rows: [] }; });
+      })).then(function (got) {
+        var total = Math.max.apply(null, got.map(function (g) { return g.pages; }));
+        if (!total) return get("/trending/" + kind + "/" + span, { page: String(page) }).then(function () { return { pages: 0, rows: [] }; });
+        return { pages: Math.ceil(total / 3), rows: [].concat.apply([], got.map(function (g) { return g.rows; })).filter(keep) };
+      });
+    }
+
     function discover(params, page) {
+      if (params.ordering === "-trend") return mixed(params, page);
       var need = String(params.need || "").split("|").filter(Boolean);
       var not = String(params.not || "").split("|").filter(Boolean);
       return cached("v:" + JSON.stringify(params) + ":" + page, DAY, function () {
@@ -282,7 +401,7 @@
 
     function prune() {
       return store.keys().then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return /^(tv\/)?v:/.test(String(k)); }).map(function (k) {
+        return Promise.all(keys.filter(function (k) { return /^(tv\/)?[vtas]:/.test(String(k)); }).map(function (k) {
           return store.get(k).then(function (hit) { if (!hit || now() - hit.t >= DAY) return store.del(k); });
         }));
       });

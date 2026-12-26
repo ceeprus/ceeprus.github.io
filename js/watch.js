@@ -235,11 +235,14 @@ var SUB_NAMES = [["played", "Watched"], ["completed", "Finished"], ["abandoned",
 var SHELVES = (TV || ALL ? [["playing", "Watching"]] : []).concat([["wishlist", "Watchlist"], ["played", "Watched"], ["more", "More like this"], ["no", "Not interested"]]);
 var LIB_SORTS = [["recent", "Recently added", "sort-new"], ["rating", "Rating", "sort-rating"], ["name", "Name", "sort-name"]];
 var SIZES = [["xs", "XS", 88], ["s", "S", 112], ["m", "M", 140], ["l", "L", 180]];
-var SORTS = ["match", "rating", "year"];
+var SORTS = ["match", "rating", "year", "trend"];
+var TREND = { trend: "Trending" };
+var SPANS = [["day", "Day"], ["week", "Week"], ["month", "Month"]];
+var TREND_ICON = "M3 17l6-6 4 4 7-7M15 8h5v5";
 var BLANK = { fitA: 0, fitB: 0, total: 0, both: false, fromA: [], fromB: [], ownedBy: [], wishBy: [] };
 
 function blankFilters() {
-  return { tags: new Set(), noTags: new Set(), yearMin: null, yearMax: null, fits: "both", sort: "match", hideOwned: false, hideWish: false, view: "all", layout: "wall", size: "s", shelf: null, lsort: "recent" };
+  return { tags: new Set(), noTags: new Set(), yearMin: null, yearMax: null, fits: "both", sort: "match", trend: "week", hideOwned: false, hideWish: false, view: "all", layout: "wall", size: "s", shelf: null, lsort: "recent" };
 }
 
 function filtersToHash(f) {
@@ -252,6 +255,7 @@ function filtersToHash(f) {
   if (f.size !== "s") p.set("size", f.size);
   if (f.fits !== "both") p.set("fits", f.fits);
   if (f.sort !== "match") p.set("sort", f.sort);
+  if (f.sort === "trend" && f.trend !== "week") p.set("span", f.trend);
   f.tags.forEach(function (v) { p.append("tag", v); });
   f.noTags.forEach(function (v) { p.append("not", v); });
   if (f.hideWish) p.set("wish", "hide");
@@ -263,7 +267,7 @@ function filtersToHash(f) {
 function hashToFilters(text) {
   var p = new URLSearchParams(text);
   var year = function (k) { var n = parseInt(p.get(k), 10); return isNaN(n) ? null : n; };
-  return { view: p.get("view"), size: p.get("size"), shelf: p.get("shelf"), lsort: p.get("lsort"), layout: p.get("layout"), fits: p.get("fits"), sort: p.get("sort"), tags: p.getAll("tag"), noTags: p.getAll("not"), hideWish: p.get("wish") === "hide", yearMin: year("from"), yearMax: year("to") };
+  return { view: p.get("view"), size: p.get("size"), shelf: p.get("shelf"), lsort: p.get("lsort"), layout: p.get("layout"), fits: p.get("fits"), sort: p.get("sort"), trend: p.get("span"), tags: p.getAll("tag"), noTags: p.getAll("not"), hideWish: p.get("wish") === "hide", yearMin: year("from"), yearMax: year("to") };
 }
 
 function isShow(row) { return TV || (ALL && !!row && (row.kind === "tv" || row.id < 0)); }
@@ -381,7 +385,7 @@ export function start(area) {
     seeds: { a: [], b: [] }, allSeeds: false, seedFocus: null, undo: null, failed: null, errText: null, unsure: new Set(), note: "",
     filters: blankFilters()
   };
-  var makeDb = function (kind) { return WatchDb.create({ key: TMDB_KEY, kind: kind, fetch: function (u) { return fetch(u); }, store: stores[kind] }); };
+  var makeDb = function (kind) { return WatchDb.create({ key: TMDB_KEY, kind: kind, fetch: function (u, o) { return fetch(u, o); }, store: stores[kind] }); };
   var db = ALL ? WatchDb.both(makeDb("movie"), makeDb("tv")) : makeDb(KIND);
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
   var fileInput = h("input", { type: "file", accept: ".zip,.json,application/zip,application/x-zip-compressed,application/json", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
@@ -1197,7 +1201,8 @@ export function start(area) {
 
   function discoverParams() {
     var f = state.filters;
-    var params = { ordering: { rating: "-rating", year: "-released" }[f.sort] || "-added" };
+    var params = { ordering: { rating: "-rating", year: "-released", trend: "-trend" }[f.sort] || "-added" };
+    if (f.sort === "trend") params.span = f.trend;
     var need = Array.from(f.tags).filter(function (t) { return !/^mode:/.test(t); }).sort();
     if (need.length) params.need = need.join("|");
     var not = Array.from(f.noTags).filter(function (t) { return /^genre:/.test(t); }).sort();
@@ -1229,7 +1234,8 @@ export function start(area) {
       if (state.filters.fits !== "both" && !b) { state.filters.fits = "both"; saveFilters(false); }
       renderPeople();
       renderStart(a);
-      if (state.browse) return browse(token);
+      if (state.browse || TREND[state.filters.sort]) return browse(token);
+      state.browsed = null;
       return pool(token, a || { name: "You", entries: [] }, b);
     });
   }
@@ -1245,8 +1251,13 @@ export function start(area) {
       state.failed = res.rows.length || Object.keys(params).length > 2 ? null : { kind: "blank" };
       state.errText = null;
       say("");
-      state.rows = res.rows.map(function (g) { return Object.assign({}, BLANK, g); });
-      el.list.setAttribute("aria-label", "Popular " + NOUNS);
+      var seen = new Set();
+      if (TREND[state.filters.sort]) {
+        state.profiles.forEach(function (p) { p.entries.forEach(function (e) { if (e.played && e.dbId != null) seen.add(e.dbId); }); });
+        Object.keys(state.log).forEach(function (id) { if ((state.log[id] || {}).status === "played") seen.add(+id); });
+      }
+      state.rows = res.rows.filter(function (g) { return !seen.has(g.id) && !state.excluded.has(g.id); }).map(function (g) { return Object.assign({}, BLANK, g); });
+      el.list.setAttribute("aria-label", TREND[state.filters.sort] ? NOUNS_C + ", " + TREND[state.filters.sort] : "Popular " + NOUNS);
     }, function (error) {
       if (token !== state.build) return;
       state.rows = [];
@@ -1674,7 +1685,7 @@ export function start(area) {
       range("Year", 1920, new Date().getFullYear(), 1, ["yearMin", "yearMax"], function (v, atLo) { return atLo ? "Any" : String(v); }, true),
       h("button", { type: "button", class: "watch-chip-x", "aria-label": "Reset year", title: "Reset year", onclick: function () { f.yearMin = null; f.yearMax = null; changed(); renderFilters(); renderList(); } }, "\u00d7")));
     if (f.hideWish && !state.browse) chip(pic("wishlist", ICONS.match), "Hiding watchlist", function () { f.hideWish = false; });
-    if (f.sort && f.sort !== "match") chip(pic("sort", ICONS.match), { rating: "Top rated", year: "Newest" }[f.sort] || f.sort, function () { f.sort = "match"; });
+    if (f.sort && f.sort !== "match") chip(pic("sort", ICONS.match), Object.assign({ rating: "Top rated", year: "Newest" }, TREND)[f.sort] || f.sort, function () { f.sort = "match"; });
     box.hidden = !box.children.length;
     return box;
   }
@@ -1687,7 +1698,8 @@ export function start(area) {
     (state.ddPaint || []).forEach(function (p) { p(); });
     saveFilters(push !== false);
     clearTimeout(state.rebuild);
-    if (state.browse && browseKey() !== state.browsed) state.rebuild = setTimeout(function () { if (browseKey() !== state.browsed) build(); }, 400);
+    var want = function () { return state.browse || TREND[state.filters.sort] ? browseKey() : null; };
+    if (want() !== state.browsed) state.rebuild = setTimeout(function () { if (want() !== state.browsed) build(); }, 400);
     renderList();
   }
 
@@ -1736,6 +1748,11 @@ export function start(area) {
       var dds = filterChips();
       dds.append(tags.anchor);
       bar.append(viewMenu(), findPicker(), dds);
+      if (TREND[f.sort]) {
+        var span = chips("Trending period", SPANS, function (v) { return f.trend === v; }, function (v) { if (f.trend === v) return false; f.trend = v; });
+        span.classList.add("play-span");
+        dds.insertBefore(span, dds.children[2] || null);
+      }
       line.append(tags.picked, activeChips());
       el.filters.append(bar, line);
     }
@@ -1876,7 +1893,7 @@ export function start(area) {
 
   function sortPicker(options, get, set, id, key) {
     var f = state.filters;
-    options = options || [["match", state.browse ? "Popular" : "Best match", ICONS.match, "sort-match"], ["rating", "Top rated", ICONS.star, "sort-rating"], ["year", "Newest", ICONS.calendar, "sort-new"]];
+    options = options || [["match", state.browse ? "Popular" : "Best match", ICONS.match, "sort-match"], ["rating", "Top rated", ICONS.star, "sort-rating"], ["year", "Newest", ICONS.calendar, "sort-new"], ["trend", TREND.trend, TREND_ICON]];
     get = get || function () { return f.sort; };
     set = set || function (v) { f.sort = v; };
     id = id || "PlaySort";
@@ -1903,7 +1920,7 @@ export function start(area) {
           draw();
           setOpen(false);
           trigger.focus();
-        } }, pic(o[3], o[2]), o[1]));
+        } }, o[3] && o[3].indexOf("brand:") === 0 ? brand(o[3].slice(6), 18) : pic(o[3], o[2]), o[1]));
       });
     }
     setOpen = popover(trigger, panel, wrap, function () { (opts.querySelector('[aria-pressed="true"]') || opts.querySelector("button")).focus(); });
@@ -2039,6 +2056,7 @@ export function start(area) {
     f.tags = new Set(list(saved.tags).filter(real));
     f.noTags = new Set(list(saved.noTags).filter(function (t) { return real(t) && !f.tags.has(t); }));
     if (SORTS.indexOf(saved.sort) >= 0) f.sort = saved.sort;
+    if (SPANS.some(function (x) { return x[0] === saved.trend; })) f.trend = saved.trend;
     if (VIEWS.indexOf(saved.view) >= 0) f.view = saved.view;
     if (SHELVES.some(function (x) { return x[0] === saved.shelf; })) f.shelf = saved.shelf;
     if (LIB_SORTS.some(function (x) { return x[0] === saved.lsort; })) f.lsort = saved.lsort;
@@ -2400,7 +2418,7 @@ export function start(area) {
     if (!search && state.topRow && !el.top.hidden) rows = rows.filter(function (r) { return r !== state.topRow; });
     if (!search) rows = thaw(rows);
     if (state.frozen) state.shown = Math.max(state.shown, state.frozen.rows.length);
-    el.list.setAttribute("aria-label", search ? "Search results" : generic() ? "Popular " + NOUNS : state.b ? NOUNS_C + " for both of you" : NOUNS_C + " for you");
+    el.list.setAttribute("aria-label", search ? "Search results" : TREND[state.filters.sort] ? NOUNS_C + ", " + TREND[state.filters.sort] : generic() ? "Popular " + NOUNS : state.b ? NOUNS_C + " for both of you" : NOUNS_C + " for you");
     var wall = state.filters.layout === "wall";
     el.list.classList.toggle("play-wall", wall);
     el.list.setAttribute("data-size", state.filters.size);
@@ -2440,7 +2458,8 @@ export function start(area) {
     var row = top[at];
     state.topRow = row;
     var title = row.title || "";
-    el.top.setAttribute("aria-label", state.b ? "Top pick for you both" : "Top pick for you");
+    var eyebrow = TREND[state.filters.sort] ? "Trending now" : state.b ? "Top pick for you both" : "Top pick for you";
+    el.top.setAttribute("aria-label", eyebrow);
     var why = reasonOf(row);
     var seed = (row.fromA || [])[0] || (row.fromB || [])[0];
     var big = sized(row.cover, "w500");
@@ -2468,7 +2487,7 @@ export function start(area) {
       big ? h("div", { class: "play-top-bg", "aria-hidden": "true", style: "background-image:url(\"" + big + "\")" }) : null,
       h("button", { type: "button", class: "play-top-poster", "aria-label": "Open " + title, onclick: function () { openDetail(row); } }, coverImg(row)),
       h("div", { class: "play-top-text" },
-        h("p", { class: "play-top-eyebrow", text: state.b ? "Top pick for you both" : "Top pick for you" }),
+        h("p", { class: "play-top-eyebrow", text: eyebrow }),
         h("h2", { class: "play-top-title" }, h("span", { class: "play-tile-short" }, h("span", { class: "play-tile-run", text: title }))),
         h("p", { class: "play-top-meta" }, row.year ? h("span", { class: "watch-year", text: String(row.year) }) : null, reason ? h("span", { class: "play-top-why" }, h("span", { class: "play-like-mark", "aria-hidden": "true", text: "\u2248" }), seed ? seedArt({ id: seed.dbId, icon: seed.icon, steam: seed.steam }) : null, h("span", { class: "play-tile-short" }, h("span", { class: "play-tile-run", text: reason }))) : null),
         h("div", { class: "play-top-acts" }, state.topBar, h("button", { type: "button", class: "watch-ghost play-top-open", onclick: function () { openDetail(row); } }, "Open"))),
