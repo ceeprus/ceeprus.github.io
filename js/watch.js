@@ -111,11 +111,17 @@ function brand(name, size) {
   if (name === "letterboxd") {
     [["5", "#ff8000"], ["12", "#00e054"], ["19", "#40bcf4"]].forEach(function (c) { svg.append(svgEl("circle", { cx: c[0], cy: "12", r: "4", style: "fill:" + c[1] + ";stroke:none;fill-opacity:0.9" })); });
   } else if (name === "anilist") {
-    svg.append(svgEl("rect", { x: "2", y: "2", width: "20", height: "20", rx: "4", style: "fill:#02a9ff;stroke:none" }));
-    svg.append(svgEl("path", { d: "M7 17l3.4-10h3.2L17 17h-2.6l-.7-2.2h-3.4L9.6 17zm3.9-4.2h2.2L12 9.3z", style: "fill:#fff;stroke:none" }));
+    svg.append(svgEl("rect", { x: "1", y: "1", width: "22", height: "22", rx: "5", style: "fill:#1e2630;stroke:none" }));
+    var al = svgEl("g", { transform: "translate(4.5 4.5) scale(0.625)" });
+    al.append(svgEl("path", { d: "M11.034 2.947l6.337 18.104h-4.918l-1.052-3.131H6.019l-1.077 3.131H0L6.361 2.948h4.673zm-.66 10.96-1.69-5.014-1.541 5.015h3.23z", style: "fill:#fff;stroke:none" }));
+    al.append(svgEl("path", { d: "M24 17.53v2.421c0 .71-.391 1.101-1.1 1.101h-5l-.057-.165L11.84 3.736c.106-.502.46-.788 1.053-.788h2.422c.71 0 1.1.391 1.1 1.1v12.38H22.9c.71 0 1.1.392 1.1 1.101z", style: "fill:#02a9ff;stroke:none" }));
+    svg.append(al);
   } else if (name === "mdl") {
-    svg.append(svgEl("rect", { x: "2", y: "2", width: "20", height: "20", rx: "4", style: "fill:#1675b6;stroke:none" }));
-    svg.append(svgEl("path", { d: "M6 17V7h2.6l3.4 5 3.4-5H18v10h-2.6v-5.6L12 16l-3.4-4.6V17z", style: "fill:#fff;stroke:none" }));
+    svg.append(svgEl("rect", { x: "1", y: "1", width: "22", height: "22", rx: "5", style: "fill:#0f5a9e;stroke:none" }));
+    svg.append(svgEl("circle", { cx: "6", cy: "5", r: "3", style: "fill:#4d9be0;stroke:none;fill-opacity:0.6" }));
+    var t = svgEl("text", { x: "12", y: "15.6", "text-anchor": "middle", "font-size": "9.5", "font-weight": "900", "font-family": "Arial Black, Arial, sans-serif", "letter-spacing": "-0.4", style: "fill:#cfe9ff;stroke:#082f5a;stroke-width:0.9;paint-order:stroke" });
+    t.textContent = "MDL";
+    svg.append(t);
   } else if (name === "imdb") {
     svg.append(svgEl("rect", { x: "2", y: "5", width: "20", height: "14", rx: "3", style: "fill:#f5c518;stroke:none" }));
   } else if (name === "tmdb") {
@@ -710,37 +716,73 @@ export function start(area) {
       dialog.querySelector(".mtg-go").focus();
       return;
     }
-    var input = h("input", { type: "text", class: "watch-genre-search", placeholder: src.name + " username", autocomplete: "off", spellcheck: "false", enterkeyhint: "go", maxlength: "40" });
-    var msg = h("p", { class: "watch-meta", role: "status" });
-    var go = h("button", { type: "submit", class: "mtg-go", text: "Add" });
-    var form = h("form", { class: "watch-row", onsubmit: function (e) {
+    var PI = window.PlayImport;
+    var person = friend ? state.profiles[1] : state.profiles[0];
+    var ctx = { h: h, dialog: dialog, nextName: function () { return person ? person.name : friend ? C.freeName(takenNames(), "Friend") : "You"; }, addProfile: function (p) { return addSource(p, importFor); } };
+    var m = PI.messenger(ctx);
+    var box = h("div", { class: "play-import-body" });
+    var al = type === "anilist";
+    var site = al ? "anilist.co/user/" : "mydramalist.com/profile/";
+    var text = PI.input(ctx, { id: "PlayImportUser", placeholder: "https://" + site + "yourname", enterkeyhint: "go", maxlength: "120", "aria-describedby": "PlayImportUserHint PlayImportUserHelp" });
+    var hint = h("p", { id: "PlayImportUserHint", class: "watch-meta play-import-hint" });
+    var go = h("button", { type: "submit", class: "mtg-go", text: "Find profile" });
+    var steps = h("ol", { class: "play-import-steps play-import-progress", hidden: true }, h("li", { text: "Reading the " + src.name + " list" }));
+    var userOf = function (v) {
+      var name = v.trim().replace(/^(?:https?:\/\/)?(?:www\.)?(?:anilist\.co|mydramalist\.com)\/(?:user\/|profile\/|dramalist\/)?/i, "").replace(/[/?#].*$/, "");
+      return /^[A-Za-z0-9_.-]{2,40}$/.test(name) ? name : null;
+    };
+    var detect = function () {
+      var v = text.value.trim(), u = v ? userOf(v) : null;
+      hint.textContent = !v ? "" : u ? "Username: " + u : "Not " + (al ? "an AniList" : "a MyDramaList") + " profile link or username yet.";
+      hint.classList.toggle("play-import-error", !!v && !u);
+      if (v && !u) text.setAttribute("aria-invalid", "true"); else text.removeAttribute("aria-invalid");
+    };
+    var stats = function (p) {
+      var n = function (f) { return p.entries.filter(f).length; };
+      return { stats: [[n(function (e) { return e.kind !== "tv"; }), "films"], [n(function (e) { return e.kind === "tv"; }), "shows"], [n(function (e) { return e.played; }), "watched"], [n(function (e) { return e.wishlist; }), "watchlist"], [n(function (e) { return e.rating != null; }), "rated"]], top: [] };
+    };
+    var form = h("form", { onsubmit: function (e) {
       e.preventDefault();
-      var name = input.value.trim().replace(/^https?:\/\/[^/]+\/(?:user\/|dramalist\/|profile\/)?/i, "").replace(/[/?#].*$/, "");
-      if (!/^[A-Za-z0-9_.-]{2,40}$/.test(name)) { msg.textContent = "Usernames are letters, numbers, dots, dashes and underscores."; input.focus(); return; }
-      msg.textContent = "Reading " + name + "'s " + src.name + "…";
+      var v = text.value.trim(), name = userOf(v);
+      if (!v) { m.say("Paste your " + src.name + " profile link or username first.", true); text.focus(); return; }
+      if (!name) { m.say("Usernames are letters, numbers, dots, dashes and underscores.", true); text.focus(); return; }
       go.disabled = true;
-      (type === "anilist" ? readAniList(name) : readMdl(name)).then(function (p) {
-        dialog.close();
-        return addSource(p, importFor);
+      steps.hidden = false;
+      steps.firstChild.setAttribute("aria-current", "step");
+      m.say("Reading " + name + "'s " + src.name + "\u2026");
+      (al ? readAniList(name) : readMdl(name)).then(function (p) {
+        go.disabled = false;
+        steps.hidden = true;
+        var c = PI.card(ctx, { profile: p, avatar: p.avatar, name: ctx.nextName(), title: name, source: src.name + ": " + name, info: stats(p), exists: function () { return !!person; }, cancel: function () { dialog.close(); }, say: m.say });
+        box.replaceChildren(c.node);
+        m.say("Found " + p.entries.length + " " + (p.entries.length === 1 ? "title" : "titles") + ". Check and add.", false, true);
+        c.focus();
       }, function (error) {
-        msg.textContent = error.message;
-      }).then(function () { go.disabled = false; });
-    } }, field(src.name + " username", input), go);
-    dialog.replaceChildren(dialogHead(friend ? "Their " + src.name : "Your " + src.name, brand(type)),
-      h("p", { class: "watch-meta", text: type === "anilist" ? "Adds the anime films and series on a public AniList profile." : "Adds the dramas and films on a public MyDramaList list. The list is read through Kuryana, a free MyDramaList reader, since MyDramaList has no public API." }),
-      form, msg);
+        go.disabled = false;
+        steps.hidden = true;
+        m.say(error.message, true);
+        text.focus();
+      });
+    } }, field(al ? "AniList profile" : "MyDramaList profile", text), hint,
+      h("p", { id: "PlayImportUserHelp", class: "watch-meta", text: al ? "Paste your AniList profile link or just your username. The anime list must be public." : "Paste your MyDramaList profile link or just your username. The list must be public. It's read through Kuryana, a free MyDramaList reader, since MyDramaList has no public API." }),
+      h("div", { class: "watch-row" }, go), steps);
+    text.addEventListener("input", detect);
+    box.append(form);
+    dialog.replaceChildren(dialogHead(friend ? "Their " + src.name : "Your " + src.name, brand(type)), box, m.node);
     showBox(dialog);
-    input.focus();
+    text.focus();
   }
 
   function readAniList(name) {
-    var query = "query ($name: String) { MediaListCollection(userName: $name, type: ANIME) { lists { entries { status score(format: POINT_10_DECIMAL) media { format title { romaji english } startDate { year } } } } } }";
+    var query = "query ($name: String) { MediaListCollection(userName: $name, type: ANIME) { user { avatar { medium } } lists { entries { status score(format: POINT_10_DECIMAL) media { format title { romaji english native } startDate { year } } } } } }";
     return fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: query, variables: { name: name } }) }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
         if (res.status === 404) throw new Error("No public AniList profile called " + name + ".");
         if (res.status === 429) throw new Error("AniList is busy. Try again in a minute.");
         if (!res.ok) throw new Error("AniList didn't answer properly. Try again later.");
         var p = W.profileFromAniList(body, name);
+        var u = body.data && body.data.MediaListCollection && body.data.MediaListCollection.user;
+        p.avatar = (u && u.avatar && u.avatar.medium) || null;
         if (!p.entries.length) throw new Error(name + " has no anime films or series on AniList.");
         return p;
       });
@@ -760,7 +802,7 @@ export function start(area) {
   }
 
   function split(p) {
-    var pick = function (k) { return p.entries.filter(function (e) { return (e.kind || "movie") === k; }).map(function (e) { var x = C.entryOf(e); if (e.mdl) x.slug = e.mdl; return x; }); };
+    var pick = function (k) { return p.entries.filter(function (e) { return (e.kind || "movie") === k; }).map(function (e) { var x = C.entryOf(e); if (e.mdl) x.slug = e.mdl; if (e.alt) x.alt = e.alt; return x; }); };
     return { mine: pick(KIND), theirs: pick(TV ? "movie" : "tv") };
   }
 
@@ -958,13 +1000,14 @@ export function start(area) {
 
   function unsureKey(p, e) { return p.name + "\n" + C.gameKey(e.title, e.year); }
 
-  function unmatched(p, e) { return e.dbId == null && !e.skip && !state.unsure.has(unsureKey(p, e)); }
+  function unmatched(p, e) { return e.dbId == null && e.skip !== 2 && !state.unsure.has(unsureKey(p, e)); }
 
   function toMatch(p) {
     var seeds = new Set(C.seedsFor(p.entries).map(function (s) { return C.gameKey(s.title, s.year); }));
     var first = p.entries.filter(function (e) { return seeds.has(C.gameKey(e.title, e.year)); });
     var rest = p.entries.filter(function (e) { return (e.wishlist || e.status === "playing") && first.indexOf(e) < 0; });
-    return first.concat(rest).filter(function (e) { return unmatched(p, e); }).slice(0, 60);
+    var others = p.entries.filter(function (e) { return first.indexOf(e) < 0 && rest.indexOf(e) < 0; });
+    return first.concat(rest, others).filter(function (e) { return unmatched(p, e); });
   }
 
   function matchProfile(p) {
@@ -972,10 +1015,10 @@ export function start(area) {
     if (!todo.length || state.matching.has(p.name)) return Promise.resolve();
     state.matching.add(p.name);
     return eachLimited(todo, 4, function (e) {
-      return db.match(e.title, e.year).then(function (id) {
+      return db.match(e.title, e.year, e.alt).then(function (id) {
         e.dbId = id;
-        if (id == null) e.skip = true;
-      });
+        if (id == null) e.skip = 2;
+      }, function () {});
     }, function (done, total) { say("Matching " + p.name + "'s " + NOUNS + " " + done + "/" + total); }).then(function () {
       state.matching.delete(p.name);
       return store.set("p:" + p.name, p).then(function () { say(""); return refresh(); });

@@ -368,5 +368,5 @@
     if (!bridged) ctx.dialog.querySelector(".play-import-steps a").focus();
   }
 
-  window.PlayImport = { steamInput: steamInput, steamText: steamText, backloggdText: backloggdText, openSteam: openSteam, openBackloggd: openBackloggd };
+  window.PlayImport = { steamInput: steamInput, steamText: steamText, backloggdText: backloggdText, openSteam: openSteam, openBackloggd: openBackloggd, card: card, messenger: messenger, input: input };
 })();

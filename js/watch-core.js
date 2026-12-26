@@ -134,6 +134,8 @@
         var status = { COMPLETED: "played", REPEATING: "played", DROPPED: "played", CURRENT: tv ? "playing" : "played", PLANNING: "wishlist", PAUSED: "wishlist" }[e.status];
         if (!status) return;
         var x = entry({ title: title, year: year, kind: tv ? "tv" : "movie", rating: e.score > 0 ? Math.round(e.score) / 2 : null, played: status === "played" || status === "playing", wishlist: status === "wishlist", status: status, sub: e.status === "DROPPED" ? "abandoned" : e.status === "COMPLETED" ? "completed" : null });
+        var alt = [m.title && m.title.romaji, m.title && m.title.native].filter(function (t, i, a) { return t && t !== title && a.indexOf(t) === i; });
+        if (alt.length) x.alt = alt;
         byKey.set(x.kind + filmKey(title, year), x);
       });
     });

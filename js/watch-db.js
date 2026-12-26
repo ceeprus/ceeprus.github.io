@@ -26,7 +26,15 @@
   }
 
   function norm(title) {
-    return String(title || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return String(title || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+
+  var TAIL = /[\s:\-–~]*(?:\(?(?:season|part|cour)\s*\d+\)?|\d+(?:st|nd|rd|th)\s+season|(?:second|third|final|new)\s+season(?:\s+part\s*\d+)?|\(?(?:ova|oad|ona|specials?|movie|tv)\)?|(?:ii+|\d+))\s*$/i;
+
+  function baseTitle(title) {
+    var t = String(title || "").trim(), prev;
+    do { prev = t; t = t.replace(TAIL, "").trim(); } while (t !== prev && t);
+    return t || String(title || "").trim();
   }
 
   function create(opts) {
@@ -127,15 +135,35 @@
       return pool[0] ? pool[0].id : null;
     }
 
-    function match(title, year) {
-      return cached("m:" + norm(title) + "|" + (year == null ? "" : year), null, function () {
-        var params = { query: title, include_adult: "false" };
-        if (year != null) params[kind === "tv" ? "first_air_date_year" : "year"] = String(year);
-        return get("/search/" + kind, params).then(function (body) { return rows(body.results); }).then(function (list) {
-          var id = best(list, title, year);
-          if (id != null || year == null) return id;
-          return search(title).then(function (all) { return best(all, title, year); });
-        });
+    function exact(title, year) {
+      var params = { query: title, include_adult: "false" };
+      if (year != null) params[kind === "tv" ? "first_air_date_year" : "year"] = String(year);
+      return get("/search/" + kind, params).then(function (body) { return rows(body.results); }).then(function (list) {
+        var id = best(list, title, year);
+        if (id != null || year == null) return id;
+        return search(title).then(function (all) { return best(all, title, year); });
+      });
+    }
+
+    function earlier(title, year) {
+      var n = norm(title);
+      return search(title).then(function (all) {
+        var pool = all.filter(function (g) { return (norm(g.title) === n || norm(g.originalTitle) === n) && (year == null || g.year == null || g.year <= year + 1); });
+        pool.sort(function (x, y) { return y.ratingCount - x.ratingCount; });
+        return pool[0] ? pool[0].id : null;
+      });
+    }
+
+    function match(title, year, alt) {
+      var names = [title].concat(alt || []).filter(function (t, i, a) { return t && norm(t) && a.indexOf(t) === i; });
+      return cached("m2:" + norm(title) + "|" + (year == null ? "" : year), null, function () {
+        var steps = names.map(function (t) { return function () { return exact(t, year); }; });
+        var tried = new Set(names.map(norm));
+        var later = function (b) { if (norm(b) && !tried.has(norm(b))) { tried.add(norm(b)); steps.push(function () { return earlier(b, year); }); } };
+        names.forEach(function (t) { later(baseTitle(t)); });
+        names.forEach(function (t) { var head = t.split(/:\s|\s[-–]\s/)[0]; if (head !== t && head.length > 2) later(baseTitle(head)); });
+        var go = function (i) { return i >= steps.length ? Promise.resolve(null) : steps[i]().then(function (id) { return id != null ? id : go(i + 1); }); };
+        return go(0);
       });
     }
 
@@ -263,5 +291,5 @@
     return { kind: kind, match: match, search: search, details: details, lookup: lookup, features: features, candidates: candidates, discover: discover, prune: prune };
   }
 
-  window.WatchDb = { create: create, image: IMG };
+  window.WatchDb = { create: create, image: IMG, baseTitle: baseTitle };
 })();

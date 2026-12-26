@@ -13,7 +13,7 @@
     onScroll();
   }
 
-  var V = "?v=265";
+  var V = "?v=266";
   var FOLDS = "mtg-folds";
   var autoOpened = false;
 
@@ -61,6 +61,7 @@
           .then(function () { return addTag("script", { src: "/js/watch-db.js" + V }); })
           .then(function () { return addTag("script", { src: "/js/play-icons.js" + V }); })
           .then(function () { return addTag("script", { src: "/js/play-media.js" + V }); })
+          .then(function () { return addTag("script", { src: "/js/play-import.js" + V }); })
           .then(function () { return import("/js/watch.js" + V); });
       },
       start: function (area, module) { return module.start(area); }
