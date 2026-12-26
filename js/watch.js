@@ -759,7 +759,7 @@ export function start(area) {
       if (i) el.people.append(h("span", { class: "watch-and", text: "and" }));
       el.people.append(h("span", { class: "watch-person" },
         face(p, 24),
-        h("span", { class: "watch-name", text: p.name }),
+        h("span", { class: "watch-name", text: p.name, title: p.name }),
         sourceBadges(p),
         h("button", { type: "button", class: "watch-x", "aria-label": "Remove " + p.name, title: "Remove " + p.name, onclick: function () { removePerson(p, i); }, text: "×" })));
     });
@@ -1728,7 +1728,7 @@ export function start(area) {
     el.filters.replaceChildren();
     el.below.replaceChildren();
     state.ddPaint = [];
-    el.stackBox.hidden = f.view !== "all" || state.browse;
+    el.stackBox.hidden = f.view !== "all" || state.browse || !!TREND[f.sort];
     var shelfCounts = C.shelves(state.lib);
     var libTotal = new Set([].concat.apply([], SHELVES.map(function (x) { return shelfCounts[x[0]]; }))).size;
     var views = [["library", "Library", ICONS.bookmark, libTotal ? C.compact(libTotal) : null, "library"]];
@@ -1750,7 +1750,7 @@ export function start(area) {
       bar.append(viewMenu(), findPicker(), dds);
       if (TREND[f.sort]) {
         var span = chips("Trending period", SPANS, function (v) { return f.trend === v; }, function (v) { if (f.trend === v) return false; f.trend = v; });
-        span.classList.add("play-span");
+        span.classList.add("play-seg");
         dds.insertBefore(span, dds.children[2] || null);
       }
       line.append(tags.picked, activeChips());
