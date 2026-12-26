@@ -229,13 +229,14 @@
     return b.weight - a.weight || (b.at || 0) - (a.at || 0) || a.title.localeCompare(b.title);
   }
 
-  function seedsFor(entries, now) {
+  function seedsFor(entries, now, limit) {
     now = now || Date.now();
+    limit = limit || 40;
     var pool = entries.filter(function (e) { return !e.skip && !e.no && !disliked(e); });
     var played = function (e) { return hoursWeight(e.hours) * recency(e, now); };
     var top = new Set(pool.filter(function (e) { return e.hours >= 5; }).sort(function (a, b) { return played(b) - played(a) || b.hours - a.hours; }).slice(0, 15));
     var loved = pool.filter(function (e) { return e.rating >= 4 || fond(e) || top.has(e); }).map(function (e) { return seedOf(e, top.has(e), now); }).sort(byWeight);
-    if (loved.length >= 5) return loved.slice(0, 40);
+    if (loved.length >= 5) return loved.slice(0, limit);
     return pool.filter(function (e) { return e.rating != null || fond(e) || e.hours > 0; }).map(function (e) { return seedOf(e, e.rating == null && !fond(e), now); }).sort(byWeight).slice(0, 10);
   }
 
@@ -480,7 +481,7 @@
       var conf = 0.6 + 0.4 * Math.min(1, Math.log10(Math.max(1, g.ratingCount || 0)) / 3);
       var against = 0;
       N.forEach(function (x) { against = Math.max(against, cos(v, x.vec) * x.w); });
-      var total = pair * conf * (1 + 0.1 * (simCount.get(id) || 0)) * (1 - 0.25 * Math.min(1, against));
+      var total = pair * conf * (1 + 0.1 * Math.min(10, simCount.get(id) || 0)) * (1 - 0.25 * Math.min(1, against));
       if (!(total > 0) && !mine) return;
       rows.push(Object.assign({}, g, { fitA: a.fit, fitB: b.fit, total: total, both: a.fit > 0 && b.fit > 0, fromA: a.from, fromB: b.from, ownedBy: ownedBy, wishBy: wishBy }));
     });

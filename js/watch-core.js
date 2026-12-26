@@ -142,28 +142,68 @@
     return { name: name, source: "anilist", sources: [{ type: "anilist", user: name }], entries: Array.from(byKey.values()).sort(byTitle) };
   }
 
-  var MDL_STATUS = { "Completed": "played", "Watching": "playing", "Currently Watching": "playing", "Plan to Watch": "wishlist", "On-Hold": "wishlist", "On Hold": "wishlist", "Dropped": "played" };
+  var MDL_STATUS = { "Completed": "played", "Watching": "playing", "Currently Watching": "playing", "Plan to Watch": "wishlist", "On-Hold": "wishlist", "On Hold": "wishlist", "Undecided": "wishlist", "Dropped": "played", "Not Interested": "skip" };
+  var MDL_TYPES = { "Drama": "tv", "TV Show": "tv", "Special": "tv", "Movie": "movie" };
+
+  function mdlProfile(rows, name) {
+    var byKey = new Map();
+    rows.forEach(function (r) {
+      var status = MDL_STATUS[r.status];
+      if (!status || status === "skip" || !r.title) return;
+      var m = r.year == null ? /^(.*?)\s*\((\d{4})\)\s*$/.exec(r.title) : null;
+      var title = m ? m[1] : String(r.title).trim();
+      var year = m ? +m[2] : r.year == null ? null : +r.year;
+      var tv = r.kind ? r.kind === "tv" : true;
+      var score = parseFloat(r.score);
+      var x = entry({ title: title, year: year, kind: tv ? "tv" : "movie", rating: score > 0 ? Math.round(score) / 2 : null, played: status !== "wishlist", wishlist: status === "wishlist", status: status === "playing" && !tv ? "played" : status, sub: r.status === "Dropped" ? "abandoned" : r.status === "Completed" ? "completed" : null });
+      x.mdl = r.id || null;
+      byKey.set(x.kind + filmKey(title, year), x);
+    });
+    return { name: name, source: "mdl", sources: [{ type: "mdl", user: name }], entries: Array.from(byKey.values()).sort(byTitle) };
+  }
 
   function profileFromMdl(body, name) {
     var lists = body && body.data && body.data.list;
     if (!lists || typeof lists !== "object") throw new Error("not-mdl");
-    var byKey = new Map();
+    var rows = [];
     Object.keys(lists).forEach(function (head) {
-      var status = MDL_STATUS[head];
-      if (!status) return;
       ((lists[head] && lists[head].items) || []).forEach(function (it) {
-        if (!it || !it.name) return;
-        var m = /^(.*?)\s*\((\d{4})\)\s*$/.exec(it.name);
-        var title = m ? m[1] : String(it.name);
-        var year = m ? +m[2] : null;
-        var tv = String(it.episode_total) !== "1";
-        var score = parseFloat(it.score);
-        var x = entry({ title: title, year: year, kind: tv ? "tv" : "movie", rating: score > 0 ? Math.round(score) / 2 : null, played: status !== "wishlist", wishlist: status === "wishlist", status: status === "playing" && !tv ? "played" : status, sub: head === "Dropped" ? "abandoned" : head === "Completed" ? "completed" : null });
-        x.mdl = it.id || null;
-        byKey.set(x.kind + filmKey(title, year), x);
+        if (it && it.name) rows.push({ title: String(it.name), status: head, kind: String(it.episode_total) !== "1" ? "tv" : "movie", score: it.score, id: it.id });
       });
     });
-    return { name: name, source: "mdl", sources: [{ type: "mdl", user: name }], entries: Array.from(byKey.values()).sort(byTitle) };
+    return mdlProfile(rows, name);
+  }
+
+  function mdlRows(text) {
+    var t = String(text || "").split(/[\t\r\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var rows = [], section = null, cols = [], used = new Set();
+    for (var i = 0; i < t.length; i++) {
+      if (t[i] === "#" && t[i + 1] === "Title") {
+        cols = [];
+        for (var k = i + 1; k < t.length && !/^\d+$/.test(t[k]); k++) cols.push(t[k]);
+        i = k - 1;
+        continue;
+      }
+      if (MDL_STATUS[t[i]] && !used.has(i)) { section = t[i]; continue; }
+      if (!/^\d{4}$/.test(t[i]) || !MDL_TYPES[t[i + 1]] || i < 2) continue;
+      var c = i - 1, status = section, title;
+      if (MDL_STATUS[t[c - 1]] && cols.indexOf("Status") >= 0) { status = t[c - 1]; used.add(c - 1); title = t[c - 2]; } else title = t[c - 1];
+      var r = { title: title, year: +t[i], kind: MDL_TYPES[t[i + 1]], status: status, score: null };
+      var n = i + 2;
+      if (cols.indexOf("Score") >= 0 && /^\d+(?:\.\d+)?$/.test(t[n] || "")) { r.score = t[n]; n++; }
+      rows.push(r);
+      i = n - 1;
+    }
+    return rows;
+  }
+
+  function profileFromMdlText(text, name) { return mdlProfile(mdlRows(text), name); }
+
+  function profileFromMdlRows(body, name) {
+    if (!body || body.app !== "watch-mdl" || !Array.isArray(body.rows)) throw new Error("not-mdl");
+    return mdlProfile(body.rows.filter(function (r) { return r && typeof r.title === "string"; }).map(function (r) {
+      return { title: r.title.slice(0, 300), year: /^\d{4}$/.test(String(r.year)) ? +r.year : null, kind: MDL_TYPES[r.type] || (r.kind === "movie" ? "movie" : "tv"), status: String(r.status || ""), score: r.score, id: r.id == null ? null : String(r.id).slice(0, 80) };
+    }), name);
   }
 
   window.WatchCore = {
@@ -173,6 +213,8 @@
     nameFromFile: nameFromFile,
     profileFromExport: profileFromExport,
     profileFromAniList: profileFromAniList,
-    profileFromMdl: profileFromMdl
+    profileFromMdl: profileFromMdl,
+    profileFromMdlText: profileFromMdlText,
+    profileFromMdlRows: profileFromMdlRows
   };
 })();

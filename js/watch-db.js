@@ -50,7 +50,7 @@
     var pre = kind === "tv" ? "tv/" : "";
 
     function slot() {
-      if (active < 6) { active++; return Promise.resolve(); }
+      if (active < 12) { active++; return Promise.resolve(); }
       return new Promise(function (resolve) { queue.push(resolve); });
     }
 
@@ -291,5 +291,63 @@
     return { kind: kind, match: match, search: search, details: details, lookup: lookup, features: features, candidates: candidates, discover: discover, prune: prune };
   }
 
-  window.WatchDb = { create: create, image: IMG, baseTitle: baseTitle };
+  function both(films, shows) {
+    var neg = function (id) { return id == null ? id : -id; };
+    var fixModes = function (modes) { return (modes || []).map(function (m) { return /^r\d+$/.test(m) ? "r-" + m.slice(1) : m; }); };
+    var show = function (r) {
+      if (!r) return r;
+      var out = Object.assign({}, r, { id: -r.id, kind: "tv", modes: fixModes(r.modes) });
+      if (r.recs) out.recs = r.recs.map(show);
+      if (r.sims) out.sims = r.sims.map(show);
+      return out;
+    };
+    var film = function (r) { return r ? Object.assign({}, r, { kind: "movie" }) : r; };
+    var part = function (ids) { return { f: ids.filter(function (id) { return id > 0; }), s: ids.filter(function (id) { return id < 0; }).map(neg) }; };
+    var mix = function (a, b) {
+      var out = [], n = Math.max(a.length, b.length);
+      for (var i = 0; i < n; i++) { if (a[i]) out.push(a[i]); if (b[i]) out.push(b[i]); }
+      return out;
+    };
+    var safe = function (p, empty) { return p.catch(function () { return empty; }); };
+    var maps = function (fm, sm, val) {
+      var out = new Map();
+      fm.forEach(function (v, k) { out.set(k, val(v, false)); });
+      sm.forEach(function (v, k) { out.set(-k, val(v, true)); });
+      return out;
+    };
+    return {
+      kind: "all",
+      match: function (title, year, alt, kind) { return kind === "tv" ? shows.match(title, year, alt).then(neg) : films.match(title, year, alt); },
+      search: function (q) { return Promise.all([safe(films.search(q), []), safe(shows.search(q), [])]).then(function (r) { return mix(r[0].map(film), r[1].map(show)); }); },
+      details: function (id) { return id < 0 ? shows.details(-id).then(show) : films.details(id).then(film); },
+      lookup: function (list) {
+        var p = part(list);
+        return Promise.all([films.lookup(p.f), shows.lookup(p.s)]).then(function (r) { return maps(r[0], r[1], function (v, tv) { return tv ? show(v) : film(v); }); });
+      },
+      features: function (list) {
+        var p = part(list);
+        return Promise.all([films.features(p.f), shows.features(p.s)]).then(function (r) { return maps(r[0], r[1], function (v, tv) { return tv ? Object.assign({}, v, { modes: fixModes(v.modes) }) : v; }); });
+      },
+      candidates: function (seedIds, extraIds) {
+        var a = part(seedIds), b = part(extraIds);
+        var empty = { games: new Map(), similar: new Map() };
+        var jobs = [a.f.length || b.f.length ? films.candidates(a.f, b.f) : Promise.resolve(empty), a.s.length || b.s.length ? shows.candidates(a.s, b.s) : Promise.resolve(empty)];
+        return Promise.all(jobs.map(function (j) { return j.then(function (v) { return { v: v }; }, function (e) { return { e: e }; }); })).then(function (r) {
+          if (r[0].e && r[1].e) throw r[0].e;
+          var f = r[0].v || empty, t = r[1].v || empty;
+          return { games: maps(f.games, t.games, function (v, tv) { return tv ? show(v) : film(v); }), similar: maps(f.similar, t.similar, function (v, tv) { return tv ? v.map(neg) : v; }) };
+        });
+      },
+      discover: function (params, page) {
+        return Promise.all([safe(films.discover(params, page), null), safe(shows.discover(params, page), null)]).then(function (r) {
+          if (!r[0] && !r[1]) return films.discover(params, page);
+          var f = r[0] || { pages: 0, rows: [] }, t = r[1] || { pages: 0, rows: [] };
+          return { pages: Math.max(f.pages, t.pages), rows: mix(f.rows.map(film), t.rows.map(show)) };
+        });
+      },
+      prune: function () { return Promise.all([films.prune(), shows.prune()]); }
+    };
+  }
+
+  window.WatchDb = { create: create, both: both, image: IMG, baseTitle: baseTitle };
 })();

@@ -1,17 +1,19 @@
 var TMDB_KEY = "c343d70e4d16cdb31b182c881a699e76";
 var KIND = (function () {
-  var m = /(?:^#|&)kind=(tv|movie)(?:&|$)/.exec(location.hash);
+  var m = /(?:^#|&)kind=(tv|movie|all)(?:&|$)/.exec(location.hash);
   if (m) return m[1];
-  try { return localStorage.getItem("watch-kind") === "tv" ? "tv" : "movie"; } catch (e) { return "movie"; }
+  try { var k = localStorage.getItem("watch-kind"); return k === "tv" || k === "movie" ? k : "all"; } catch (e) { return "all"; }
 })();
 var TV = KIND === "tv";
-var NOUN = TV ? "show" : "film";
-var NOUNS = TV ? "shows" : "films";
-var NOUNS_C = TV ? "Shows" : "Films";
+var ALL = KIND === "all";
+var NOUN = ALL ? "title" : TV ? "show" : "film";
+var NOUNS = ALL ? "titles" : TV ? "shows" : "films";
+var NOUNS_C = ALL ? "Films & shows" : TV ? "Shows" : "Films";
 var PAGE = 80;
 var STEP = 100;
 var AUTO_PAGES = 12;
-var SEEDS_SHOWN = 10;
+var SEEDS_SHOWN = 12;
+var SEED_CAP = 300;
 var C = window.PlayCore;
 var W = window.WatchCore;
 
@@ -217,6 +219,7 @@ function eachLimited(items, limit, work, onStep) {
   return Promise.all(runners).then(function () { if (failed) throw failed; });
 }
 
+var MDL_SCRIPT = "https://raw.githubusercontent.com/ceeprus/userscript/main/mydramalist/watch-together-export.user.js";
 var TAG_KINDS = [["genre", "Genres"], ["theme", "Language"]];
 var VIEWS = ["all", "library"];
 var SETTINGS = [
@@ -227,9 +230,9 @@ var SETTINGS = [
   ]]
 ];
 var MARK_NAMES = { played: "Watched", playing: "Watching", wishlist: "Watchlist", backlog: "Watchlist" };
-var STATUS_NAMES = TV ? [["played", "Watched"], ["playing", "Watching"], ["wishlist", "Watchlist"]] : [["played", "Watched"], ["wishlist", "Watchlist"]];
+var STATUS_NAMES = TV || ALL ? [["played", "Watched"], ["playing", "Watching"], ["wishlist", "Watchlist"]] : [["played", "Watched"], ["wishlist", "Watchlist"]];
 var SUB_NAMES = [["played", "Watched"], ["completed", "Finished"], ["abandoned", "Dropped"]];
-var SHELVES = (TV ? [["playing", "Watching"]] : []).concat([["wishlist", "Watchlist"], ["played", "Watched"], ["more", "More like this"], ["no", "Not interested"]]);
+var SHELVES = (TV || ALL ? [["playing", "Watching"]] : []).concat([["wishlist", "Watchlist"], ["played", "Watched"], ["more", "More like this"], ["no", "Not interested"]]);
 var LIB_SORTS = [["recent", "Recently added", "sort-new"], ["rating", "Rating", "sort-rating"], ["name", "Name", "sort-name"]];
 var SIZES = [["xs", "XS", 88], ["s", "S", 112], ["m", "M", 140], ["l", "L", 180]];
 var SORTS = ["match", "rating", "year"];
@@ -241,7 +244,7 @@ function blankFilters() {
 
 function filtersToHash(f) {
   var p = new URLSearchParams();
-  if (TV) p.set("kind", "tv");
+  if (!ALL) p.set("kind", KIND);
   if (f.view !== "all") p.set("view", f.view);
   if (f.layout !== "wall") p.set("layout", f.layout);
   if (f.view === "library" && f.shelf) p.set("shelf", f.shelf);
@@ -263,9 +266,98 @@ function hashToFilters(text) {
   return { view: p.get("view"), size: p.get("size"), shelf: p.get("shelf"), lsort: p.get("lsort"), layout: p.get("layout"), fits: p.get("fits"), sort: p.get("sort"), tags: p.getAll("tag"), noTags: p.getAll("not"), hideWish: p.get("wish") === "hide", yearMin: year("from"), yearMax: year("to") };
 }
 
+function isShow(row) { return TV || (ALL && !!row && (row.kind === "tv" || row.id < 0)); }
+
+function noStore() {
+  var none = function () { return Promise.resolve(undefined); };
+  return { get: none, set: none, del: none, update: none, keys: function () { return Promise.resolve([]); }, ready: Promise.resolve(), memory: false };
+}
+
+function bothStore(films, shows) {
+  var api = { memory: false, onclose: null, onwrite: null };
+  var ready = Promise.all([films.ready, shows.ready]);
+  api.ready = ready;
+  ready.then(function () { api.memory = films.memory || shows.memory; });
+  [films, shows].forEach(function (st) {
+    st.onclose = function () { if (api.onclose) api.onclose(); };
+  });
+  var flip = function (id) { return -(+id); };
+  var obj = function (v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+  var arr = function (v) { return Array.isArray(v) ? v : []; };
+  var own = function (k) { return k === "f:" || k === "o:skip" || k === "m:"; };
+  var tvEntry = function (e) { return e.kind === "tv" || (e.dbId != null && e.dbId < 0); };
+  var join = {
+    p: function (f, t) {
+      if (!f && !t) return undefined;
+      var base = Object.assign({}, f || t);
+      var fe = f ? arr(f.entries).map(function (e) { return Object.assign({}, e, { kind: "movie" }); }) : [];
+      var te = t ? arr(t.entries).map(function (e) { return Object.assign({}, e, { kind: "tv", dbId: e.dbId == null ? null : flip(e.dbId) }); }) : [];
+      base.entries = fe.concat(te);
+      var seen = {};
+      base.sources = arr(f && f.sources).concat(arr(t && t.sources)).filter(function (x) { var k = x.type + ":" + (x.user || x.name || ""); if (seen[k]) return false; seen[k] = true; return true; });
+      if (f && t) { base.added = Math.min(f.added || Infinity, t.added || Infinity); if (base.added === Infinity) delete base.added; base.avatar = f.avatar || t.avatar || null; }
+      return base;
+    },
+    log: function (f, t) { var out = Object.assign({}, obj(f)); Object.keys(obj(t)).forEach(function (k) { out[flip(k)] = t[k]; }); return out; },
+    n: function (f, t) { return arr(f).concat(arr(t).map(function (x) { return Object.assign({}, x, { id: flip(x.id) }); })); },
+    x: function (f, t) {
+      var out = {};
+      Object.keys(obj(f)).forEach(function (k) { out[k] = arr(f[k]).slice(); });
+      Object.keys(obj(t)).forEach(function (k) { out[k] = arr(out[k]).concat(arr(t[k]).map(function (x) { return Object.assign({}, x, { id: flip(x.id) }); })); });
+      return out;
+    }
+  };
+  var part = {
+    p: function (v) {
+      var es = arr(v && v.entries);
+      var strip = function (e, tv) { var x = Object.assign({}, e); delete x.kind; if (tv && x.dbId != null) x.dbId = flip(x.dbId); return x; };
+      var fe = es.filter(function (e) { return !tvEntry(e); }).map(function (e) { return strip(e, false); });
+      var te = es.filter(tvEntry).map(function (e) { return strip(e, true); });
+      return [fe.length ? Object.assign({}, v, { entries: fe }) : undefined, te.length ? Object.assign({}, v, { entries: te }) : undefined];
+    },
+    log: function (v) { var f = {}, t = {}; Object.keys(obj(v)).forEach(function (k) { if (+k < 0) t[flip(k)] = v[k]; else f[k] = v[k]; }); return [f, t]; },
+    n: function (v) { var a = arr(v); return [a.filter(function (x) { return x.id > 0; }), a.filter(function (x) { return x.id < 0; }).map(function (x) { return Object.assign({}, x, { id: flip(x.id) }); })]; },
+    x: function (v) {
+      var f = {}, t = {};
+      Object.keys(obj(v)).forEach(function (k) { var p = part.n(v[k]); f[k] = p[0]; t[k] = p[1]; });
+      return [f, t];
+    }
+  };
+  var typeOf = function (k) { k = String(k); return /^p:/.test(k) ? "p" : k === "log:" ? "log" : k === "n:" ? "n" : k === "x:" ? "x" : null; };
+  var wrote = function (k, done) { return done.then(function (v) { if (api.onwrite) api.onwrite(k); return v; }); };
+  api.get = function (k) {
+    if (own(k)) return films.get("all/" + k);
+    var ty = typeOf(k);
+    if (!ty) return films.get(k);
+    return Promise.all([films.get(k), shows.get(k)]).then(function (r) { return join[ty](r[0], r[1]); });
+  };
+  api.set = function (k, v) {
+    if (own(k)) return wrote(k, films.set("all/" + k, v));
+    var ty = typeOf(k);
+    if (!ty) return wrote(k, films.set(k, v));
+    var two = part[ty](v);
+    var put = function (st, val) { return val === undefined ? st.del(k) : st.set(k, val); };
+    return wrote(k, Promise.all([put(films, two[0]), put(shows, two[1])]));
+  };
+  api.del = function (k) {
+    if (own(k)) return wrote(k, films.del("all/" + k));
+    return wrote(k, Promise.all([films.del(k), shows.del(k)]));
+  };
+  api.update = function (k, fn) { return api.get(k).then(function (cur) { var next = fn(cur); return api.set(k, next).then(function () { return next; }); }); };
+  api.keys = function () {
+    return Promise.all([films.keys(), shows.keys()]).then(function (r) {
+      var out = new Set();
+      r[0].forEach(function (k) { k = String(k); if (/^all\//.test(k)) out.add(k.slice(4)); else if (!own(k)) out.add(k); });
+      r[1].forEach(function (k) { if (typeOf(k)) out.add(String(k)); });
+      return Array.from(out);
+    });
+  };
+  return api;
+}
+
 export function start(area) {
   var stores = { movie: idbStore("watch-films"), tv: idbStore("watch-shows") };
-  var store = stores[KIND], other = stores[TV ? "movie" : "tv"];
+  var store = ALL ? bothStore(stores.movie, stores.tv) : stores[KIND], other = ALL ? noStore() : stores[TV ? "movie" : "tv"];
   var chan = window.BroadcastChannel ? new BroadcastChannel("watch-" + KIND) : null;
   try { localStorage.setItem("watch-kind", KIND); } catch (e) {}
   var NOTES = {
@@ -289,11 +381,12 @@ export function start(area) {
     seeds: { a: [], b: [] }, allSeeds: false, seedFocus: null, undo: null, failed: null, errText: null, unsure: new Set(), note: "",
     filters: blankFilters()
   };
-  var db = WatchDb.create({ key: TMDB_KEY, kind: KIND, fetch: function (u) { return fetch(u); }, store: store });
+  var makeDb = function (kind) { return WatchDb.create({ key: TMDB_KEY, kind: kind, fetch: function (u) { return fetch(u); }, store: stores[kind] }); };
+  var db = ALL ? WatchDb.both(makeDb("movie"), makeDb("tv")) : makeDb(KIND);
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
   var fileInput = h("input", { type: "file", accept: ".zip,.json,application/zip,application/x-zip-compressed,application/json", class: "sr-only", tabindex: "-1", "aria-hidden": "true" });
   var dialog = h("dialog", { class: "watch-trailer-box watch-export-box", "aria-labelledby": "PlayDialogTitle" });
-  var detailBox = h("dialog", { class: "watch-trailer-box watch-detail-box", "aria-label": TV ? "Show details" : "Film details" });
+  var detailBox = h("dialog", { class: "watch-trailer-box watch-detail-box", "aria-label": ALL ? "Details" : TV ? "Show details" : "Film details" });
   el.toast = h("div", { class: "play-toast", role: "status", hidden: true });
   area.append(dialog, detailBox);
   (area.querySelector(".watch.play") || area).append(el.toast);
@@ -464,10 +557,27 @@ export function start(area) {
     openLink(link);
   });
 
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (e.source !== window || e.origin !== location.origin || !d || d.type !== "watch-mdl" || d.from !== "script" || !d.data) return;
+    var p;
+    try { p = W.profileFromMdlRows(d.data, typeof d.data.user === "string" && d.data.user ? d.data.user.slice(0, 40) : "MyDramaList"); } catch (err) { return; }
+    if (!p.entries.length) { say("That MyDramaList list had no dramas in it."); return; }
+    openImport("mdl", false, { p: p, label: p.name });
+  });
+  var askMdl = function () { window.postMessage({ type: "watch-mdl", ask: "take" }, location.origin); };
+
   function linkOf(text) {
-    var id = new URLSearchParams(text).get(NOUN);
+    var q = new URLSearchParams(text);
+    if (ALL) {
+      var f = q.get("film"), t = q.get("show");
+      return f && /^\d{1,10}$/.test(f) ? { id: +f } : t && /^\d{1,10}$/.test(t) ? { id: -t } : null;
+    }
+    var id = q.get(NOUN);
     return id && /^\d{1,10}$/.test(id) ? { id: +id } : null;
   }
+
+  function linkParam(id) { return ALL ? (id < 0 ? "show=" + -id : "film=" + id) : NOUN + "=" + id; }
 
   function openLink(link) {
     if (!link) return;
@@ -477,7 +587,7 @@ export function start(area) {
 
   function linkHash(base) {
     var id = detailBox.open ? detailBox.dataset.id || "" : "";
-    return [base, /^\d+$/.test(id) ? NOUN + "=" + id : ""].filter(Boolean).join("&");
+    return [base, /^-?\d+$/.test(id) ? linkParam(+id) : ""].filter(Boolean).join("&");
   }
 
   function syncLink() {
@@ -627,12 +737,12 @@ export function start(area) {
   }
 
   function kindSwitch() {
-    var group = h("div", { class: "mtg-chips watch-tabs watch-kind", role: "group", "aria-label": "Films or shows" });
-    [["movie", "Films", "M4.5 4h15v16h-15zM8.5 4v16M15.5 4v16M4.5 8h4M4.5 12h4M4.5 16h4M15.5 8h4M15.5 12h4M15.5 16h4"], ["tv", "Shows", "M3.5 7.5h17v11h-17zM8 3.5l4 4 4-4M8.5 21h7"]].forEach(function (k) {
+    var group = h("div", { class: "mtg-chips watch-tabs watch-kind", role: "group", "aria-label": "Films, shows or both" });
+    [["all", "Films & shows", "M3.5 6.5h11v10h-11zM17.5 9.5v10h-11M9 3.5l2.5 3 2.5-3"], ["movie", "Films", "M4.5 4h15v16h-15zM8.5 4v16M15.5 4v16M4.5 8h4M4.5 12h4M4.5 16h4M15.5 8h4M15.5 12h4M15.5 16h4"], ["tv", "Shows", "M3.5 7.5h17v11h-17zM8 3.5l4 4 4-4M8.5 21h7"]].forEach(function (k) {
       group.append(h("button", { type: "button", class: "watch-tab-icon", "aria-pressed": String(KIND === k[0]), "aria-label": k[1], "data-tip": k[1], onclick: function () {
         if (KIND === k[0]) return;
         try { localStorage.setItem("watch-kind", k[0]); } catch (e) {}
-        location.hash = k[0] === "tv" ? "kind=tv" : "";
+        location.hash = k[0] === "all" ? "" : "kind=" + k[0];
         location.reload();
       } }, icon(k[2])));
     });
@@ -704,7 +814,7 @@ export function start(area) {
 
   var importFor = false;
 
-  function openImport(type, friend) {
+  function openImport(type, friend, preset) {
     importFor = !!friend;
     var src = SOURCES[type];
     var who = friend ? "Your friend's" : "Your";
@@ -741,6 +851,37 @@ export function start(area) {
       var n = function (f) { return p.entries.filter(f).length; };
       return { stats: [[n(function (e) { return e.kind !== "tv"; }), "films"], [n(function (e) { return e.kind === "tv"; }), "shows"], [n(function (e) { return e.played; }), "watched"], [n(function (e) { return e.wishlist; }), "watchlist"], [n(function (e) { return e.rating != null; }), "rated"]], top: [] };
     };
+    var show = function (p, label) {
+      go.disabled = false;
+      steps.hidden = true;
+      var c = PI.card(ctx, { profile: p, avatar: p.avatar, name: ctx.nextName(), title: label, source: src.name + ": " + label, info: stats(p), exists: function () { return !!person; }, cancel: function () { dialog.close(); }, say: m.say });
+      box.replaceChildren(c.node, m.node);
+      m.say("Found " + p.entries.length + " " + (p.entries.length === 1 ? "title" : "titles") + ". Check and add.", false, true);
+      c.focus();
+    };
+    var more = null;
+    if (!al) {
+      var paste = h("textarea", { class: "watch-genre-search play-paste", rows: "5", placeholder: "Paste your whole MyDramaList list page here", spellcheck: "false", autocomplete: "off", "aria-label": "Copied MyDramaList list", "data-bwignore": "true", "data-1p-ignore": "true", "data-lpignore": "true" });
+      var listLink = h("a", { class: "watch-ghost", href: "https://mydramalist.com/", target: "_blank", rel: "noopener noreferrer" }, pic("link-out"), "Open MyDramaList");
+      var setLink = function () { var u = userOf(text.value); listLink.href = u ? "https://mydramalist.com/dramalist/" + encodeURIComponent(u) : "https://mydramalist.com/"; listLink.lastChild.textContent = u ? "Open " + u + "'s list" : "Open MyDramaList"; };
+      text.addEventListener("input", setLink);
+      var addPaste = h("button", { type: "button", class: "mtg-go", text: "Add pasted list", onclick: function () {
+        var p = W.profileFromMdlText(paste.value, userOf(text.value) || "MyDramaList");
+        if (!p.entries.length) { m.say("Couldn't find any dramas in that text. On your list page press Ctrl+A, then Ctrl+C, and paste everything.", true); paste.focus(); return; }
+        show(p, userOf(text.value) || "pasted list");
+      } });
+      var installed = !!document.documentElement.dataset.watchMdl;
+      more = h("details", { class: "watch-export-sets play-import-advanced" }, h("summary", { text: "Can't find the list? Two other ways" }),
+        h("p", { class: "watch-label", text: "Copy and paste" }),
+        h("p", { class: "watch-meta", text: "Open the list on MyDramaList, press Ctrl+A, then Ctrl+C, and paste it below. Both list layouts work." }),
+        h("div", { class: "watch-row" }, listLink), paste, h("div", { class: "watch-row" }, addPaste),
+        h("p", { class: "watch-label", text: "One click" }),
+        installed ? h("p", { class: "watch-meta", text: "The MyDramaList script is installed. Open the list and press Send to Watch Together." })
+          : h("ol", { class: "play-import-steps" },
+            h("li", null, "Install ", h("a", { href: "https://violentmonkey.github.io/", target: "_blank", rel: "noopener noreferrer", text: "Violentmonkey" }), " in your browser."),
+            h("li", null, "Install the ", h("a", { href: MDL_SCRIPT, target: "_blank", rel: "noopener noreferrer", text: "MyDramaList script" }), "."),
+            h("li", { text: "Open the list on MyDramaList and press Send to Watch Together. This page opens with the list ready to add." })));
+    }
     var form = h("form", { onsubmit: function (e) {
       e.preventDefault();
       var v = text.value.trim(), name = userOf(v);
@@ -750,27 +891,21 @@ export function start(area) {
       steps.hidden = false;
       steps.firstChild.setAttribute("aria-current", "step");
       m.say("Reading " + name + "'s " + src.name + "\u2026");
-      (al ? readAniList(name) : readMdl(name)).then(function (p) {
-        go.disabled = false;
-        steps.hidden = true;
-        var c = PI.card(ctx, { profile: p, avatar: p.avatar, name: ctx.nextName(), title: name, source: src.name + ": " + name, info: stats(p), exists: function () { return !!person; }, cancel: function () { dialog.close(); }, say: m.say });
-        box.replaceChildren(c.node);
-        m.say("Found " + p.entries.length + " " + (p.entries.length === 1 ? "title" : "titles") + ". Check and add.", false, true);
-        c.focus();
-      }, function (error) {
+      (al ? readAniList(name) : readMdl(name)).then(function (p) { show(p, name); }, function (error) {
         go.disabled = false;
         steps.hidden = true;
         m.say(error.message, true);
-        text.focus();
+        if (more) { more.open = true; paste.focus(); } else text.focus();
       });
     } }, field(al ? "AniList profile" : "MyDramaList profile", text), hint,
       h("p", { id: "PlayImportUserHelp", class: "watch-meta", text: al ? "Paste your AniList profile link or just your username. The anime list must be public." : "Paste your MyDramaList profile link or just your username. The list must be public. It's read through Kuryana, a free MyDramaList reader, since MyDramaList has no public API." }),
       h("div", { class: "watch-row" }, go), steps);
     text.addEventListener("input", detect);
-    box.append(form);
-    dialog.replaceChildren(dialogHead(friend ? "Their " + src.name : "Your " + src.name, brand(type)), box, m.node);
+    box.append(form, m.node);
+    if (more) box.append(more);
+    dialog.replaceChildren(dialogHead(friend ? "Their " + src.name : "Your " + src.name, brand(type)), box);
     showBox(dialog);
-    text.focus();
+    if (preset) show(preset.p, preset.label); else text.focus();
   }
 
   function readAniList(name) {
@@ -795,7 +930,7 @@ export function start(area) {
       return res.json().catch(function () { return {}; }).then(function (body) {
         var p;
         try { p = W.profileFromMdl(body, name); } catch (e) { throw new Error("No public MyDramaList list called " + name + "."); }
-        if (!p.entries.length) throw new Error(name + "'s MyDramaList list is empty or private.");
+        if (!p.entries.length) { var err = new Error("Couldn't read " + name + "'s list automatically. It may be private, or use MyDramaList's newer layout. Paste it or use the script below."); err.empty = true; throw err; }
         return p;
       });
     }, function () { throw new Error("Couldn't reach MyDramaList. Check your connection."); });
@@ -803,6 +938,7 @@ export function start(area) {
 
   function split(p) {
     var pick = function (k) { return p.entries.filter(function (e) { return (e.kind || "movie") === k; }).map(function (e) { var x = C.entryOf(e); if (e.mdl) x.slug = e.mdl; if (e.alt) x.alt = e.alt; return x; }); };
+    if (ALL) return { mine: p.entries.map(function (e) { var x = C.entryOf(e); if (e.mdl) x.slug = e.mdl; if (e.alt) x.alt = e.alt; x.kind = e.kind || "movie"; return x; }), theirs: [] };
     return { mine: pick(KIND), theirs: pick(TV ? "movie" : "tv") };
   }
 
@@ -854,8 +990,8 @@ export function start(area) {
         msg.textContent = "Removes every person, list and filter saved in this browser, for films and shows. This can't be undone.";
         return;
       }
-      Promise.all([store, other].map(function (st) {
-        return st.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return /^([pwshlfckxnmo]|log):/.test(k); }).map(function (k) { return st.del(k); })); });
+      Promise.all((ALL ? [stores.movie, stores.tv] : [store, other]).map(function (st) {
+        return st.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return /^(all\/)?([pwshlfckxnmo]|log):/.test(k); }).map(function (k) { return st.del(k); })); });
       })).then(function () { location.reload(); });
     } }, icon(ICONS.cross), h("span", { text: "Clear all saved data" }));
     var row = function (k, name, desc) {
@@ -1003,7 +1139,7 @@ export function start(area) {
   function unmatched(p, e) { return e.dbId == null && e.skip !== 2 && !state.unsure.has(unsureKey(p, e)); }
 
   function toMatch(p) {
-    var seeds = new Set(C.seedsFor(p.entries).map(function (s) { return C.gameKey(s.title, s.year); }));
+    var seeds = new Set(C.seedsFor(p.entries, null, SEED_CAP).map(function (s) { return C.gameKey(s.title, s.year); }));
     var first = p.entries.filter(function (e) { return seeds.has(C.gameKey(e.title, e.year)); });
     var rest = p.entries.filter(function (e) { return (e.wishlist || e.status === "playing") && first.indexOf(e) < 0; });
     var others = p.entries.filter(function (e) { return first.indexOf(e) < 0 && rest.indexOf(e) < 0; });
@@ -1014,12 +1150,21 @@ export function start(area) {
     var todo = toMatch(p);
     if (!todo.length || state.matching.has(p.name)) return Promise.resolve();
     state.matching.add(p.name);
-    return eachLimited(todo, 4, function (e) {
-      return db.match(e.title, e.year, e.alt).then(function (id) {
+    var first = Math.min(todo.length, 40), busy = false;
+    var early = function () {
+      if (busy) return;
+      busy = true;
+      store.set("p:" + p.name, p).then(refresh).catch(function () {}).then(function () { busy = false; });
+    };
+    return eachLimited(todo, 20, function (e) {
+      return db.match(e.title, e.year, e.alt, e.kind).then(function (id) {
         e.dbId = id;
         if (id == null) e.skip = 2;
       }, function () {});
-    }, function (done, total) { say("Matching " + p.name + "'s " + NOUNS + " " + done + "/" + total); }).then(function () {
+    }, function (done, total) {
+      say("Matching " + p.name + "'s " + NOUNS + " " + done + "/" + total);
+      if (done < total && (done === first || done % 300 === 0)) early();
+    }).then(function () {
       state.matching.delete(p.name);
       return store.set("p:" + p.name, p).then(function () { say(""); return refresh(); });
     }, function (error) {
@@ -1132,7 +1277,10 @@ export function start(area) {
   function pool(token, a, b) {
     var gone = removedIds();
     var entA = C.withLog(a.entries, state.log, true), entB = b ? C.withLog(b.entries, state.log, true) : null;
-    var usable = function (list) { return C.seedsFor(list.filter(function (e) { return !e.skip && e.dbId != null && !gone.has(e.dbId); })).slice(0, 40); };
+    var usable = function (list) {
+      var s = C.seedsFor(list.filter(function (e) { return !e.skip && e.dbId != null && !gone.has(e.dbId); }), null, SEED_CAP);
+      return s.filter(function (x) { return x.by === "more"; }).map(function (x) { return Object.assign({}, x, { weight: 1.5 }); }).concat(s.filter(function (x) { return x.by !== "more"; }));
+    };
     var seedsA = usable(entA), seedsB = b ? usable(entB) : [];
     var negatives = C.negativesFor(entA.concat(entB || []));
     state.seeds = { a: seedsA, b: seedsB };
@@ -1407,7 +1555,7 @@ export function start(area) {
     el.seeds.hidden = false;
     var two = !!state.b;
     var all = seedList();
-    var shown = all;
+    var shown = state.allSeeds ? all : all.slice(0, SEEDS_SHOWN);
     el.seeds.classList.toggle("play-seeds-open", !!state.allSeeds);
 
     var list = h("ul", { class: "play-seed-list", "aria-labelledby": "PlaySeedsLabel" });
@@ -1427,7 +1575,7 @@ export function start(area) {
       renderSeeds();
     }, text: state.allSeeds ? "Show fewer" : "Show all " + all.length }) : null;
     var addWrap = !state.startOn ? h("div", { class: "play-seeds-add" }, gameSearch("Add a " + NOUN + " you love", addLoved, true).node) : null;
-    var cap = all.length >= 40 ? h("p", { class: "watch-meta", text: "Up to 40 " + NOUNS + " steer suggestions, newest picks first. Library > More like this lists every pick." }) : null;
+    var cap = all.length >= SEED_CAP ? h("p", { class: "watch-meta", text: "Up to " + SEED_CAP + " " + NOUNS + " steer suggestions, More like this picks first. Library > More like this lists every pick." }) : null;
     var undo = state.undo ? h("span", { class: "play-undo" }, h("span", { class: "watch-meta", text: "Removed " + state.undo.title + "." }), h("button", { type: "button", class: "watch-more-text", onclick: function () {
       var u = state.undo;
       state.undo = null;
@@ -1571,8 +1719,8 @@ export function start(area) {
     el.stackBox.hidden = f.view !== "all" || state.browse;
     var shelfCounts = C.shelves(state.lib);
     var libTotal = new Set([].concat.apply([], SHELVES.map(function (x) { return shelfCounts[x[0]]; }))).size;
-    var views = [["all", "Suggestions", ICONS.match, null, "suggestions"], ["library", "Library", ICONS.bookmark, libTotal ? C.compact(libTotal) : null, "library"]];
-    var tabs = chips("Show", views, function (v) { return f.view === v; }, function (v) { if (f.view === v && !state.search) return false; f.view = v; state.search = null; });
+    var views = [["library", "Library", ICONS.bookmark, libTotal ? C.compact(libTotal) : null, "library"]];
+    var tabs = chips("Show", views, function (v) { return f.view === v; }, function () { f.view = f.view === "library" && !state.search ? "all" : "library"; state.search = null; });
     Array.prototype.forEach.call(tabs.children, function (b, i) {
       b.title = views[i][1];
       b.setAttribute("aria-label", views[i][1] + (views[i][0] === "library" && libTotal ? " " + libTotal : ""));
@@ -2440,10 +2588,10 @@ export function start(area) {
     var chip = function (glyph, text, kind) { box.append(h("li", { class: "play-meta-chip play-meta-" + kind }, glyph, h("span", { text: text }))); };
     (row.genres || []).slice(0, 3).forEach(function (g) { chip(h("span", { class: "play-meta-dot", "aria-hidden": "true" }), g, "genre"); });
     (row.themes || []).forEach(function (t) { chip(null, t, "genre"); });
-    if (row.runtime) chip(pic("sort-hours", ICONS.calendar), (TV ? "Episodes " : "") + runtimeText(row.runtime), "players");
+    if (row.runtime) chip(pic("sort-hours", ICONS.calendar), (isShow(row) ? "Episodes " : "") + runtimeText(row.runtime), "players");
     if (row.seasons) chip(null, row.seasons + (row.seasons === 1 ? " season" : " seasons"), "players");
     if (row.rating) chip(pic("star", ICONS.star), (row.rating / 10).toFixed(1) + " TMDB", "players");
-    if (row.people && row.people.length) chip(null, (TV ? "By " : "Directed by ") + row.people.join(", "), "players");
+    if (row.people && row.people.length) chip(null, (isShow(row) ? "By " : "Directed by ") + row.people.join(", "), "players");
     if (row.cast && row.cast.length) chip(null, row.cast.join(", "), "players");
     var more = moreTags(row);
     if (!more.length) return box;
@@ -2542,11 +2690,11 @@ export function start(area) {
       desc,
       actions,
       h("div", { class: "watch-links" + (inDialog ? " play-links" : "") },
-        h("a", { class: "watch-ghost watch-export-btn", href: "https://www.themoviedb.org/" + KIND + "/" + row.id, target: "_blank", rel: "noopener", "aria-label": "TMDB: " + title }, brand("tmdb"), "TMDB"),
-        !TV ? h("a", { class: "watch-ghost watch-export-btn", href: "https://letterboxd.com/tmdb/" + row.id + "/", target: "_blank", rel: "noopener", "aria-label": "Letterboxd: " + title }, brand("letterboxd"), "Letterboxd") : null,
+        h("a", { class: "watch-ghost watch-export-btn", href: "https://www.themoviedb.org/" + (isShow(row) ? "tv/" : "movie/") + Math.abs(row.id), target: "_blank", rel: "noopener", "aria-label": "TMDB: " + title }, brand("tmdb"), "TMDB"),
+        !isShow(row) ? h("a", { class: "watch-ghost watch-export-btn", href: "https://letterboxd.com/tmdb/" + row.id + "/", target: "_blank", rel: "noopener", "aria-label": "Letterboxd: " + title }, brand("letterboxd"), "Letterboxd") : null,
         row.imdb ? h("a", { class: "watch-ghost watch-export-btn", href: "https://www.imdb.com/title/" + row.imdb + "/", target: "_blank", rel: "noopener", "aria-label": "IMDb: " + title }, brand("imdb"), "IMDb") : null,
-        TV && title ? h("a", { class: "watch-ghost watch-export-btn", href: "https://mydramalist.com/search?q=" + encodeURIComponent(title), target: "_blank", rel: "noopener", "aria-label": "Find " + title + " on MyDramaList" }, brand("mdl"), "MDL") : null,
-        inDialog ? copyLink(NOUN + "=" + row.id, title) : null));
+        isShow(row) && title ? h("a", { class: "watch-ghost watch-export-btn", href: "https://mydramalist.com/search?q=" + encodeURIComponent(title), target: "_blank", rel: "noopener", "aria-label": "Find " + title + " on MyDramaList" }, brand("mdl"), "MDL") : null,
+        inDialog ? copyLink(linkParam(row.id), title) : null));
     return h("article", { class: "watch-card play-card", "data-id": String(row.id) }, h("div", { class: "watch-side" }, h("div", { class: "watch-poster" }, poster)), info);
   }
 
@@ -2715,7 +2863,7 @@ export function start(area) {
       var want = cur.status === "wishlist" || cur.status === "backlog";
       return [
         ["played", pic("played", ICONS.check), cur.status === "played", cur.status === "played" ? "Remove from Watched" : "I watched this", { status: cur.status === "played" ? null : "played" }, cur.status === "played" ? title + " is no longer marked watched." : title + " marked watched. It won't be suggested again."],
-        TV ? ["playing", pic("playing", ICONS.check), cur.status === "playing", cur.status === "playing" ? "Stop watching" : "Watching now", { status: cur.status === "playing" ? null : "playing" }, cur.status === "playing" ? title + " is no longer marked watching." : title + " marked watching."] : null,
+        isShow(row) ? ["playing", pic("playing", ICONS.check), cur.status === "playing", cur.status === "playing" ? "Stop watching" : "Watching now", { status: cur.status === "playing" ? null : "playing" }, cur.status === "playing" ? title + " is no longer marked watching." : title + " marked watching."] : null,
         ["wishlist", pic("wishlist", ICONS.bookmark), want, want ? "Remove from Watchlist" : "Watchlist", { status: want ? null : "wishlist" }, want ? title + " removed from your watchlist." : title + " added to your watchlist."],
         ["more", pic("more-like", ICONS.match), cur.more, cur.more ? "Stop tuning by this" : "More like this", { more: !cur.more, no: false }, cur.more ? "Stopped tuning by " + title + "." : "Tuning suggestions toward " + NOUNS + " like " + title + "."],
         ["no", pic("not-interested", ICONS.cross), cur.no, cur.no ? "Show again" : "Not interested", { no: !cur.no, more: false }, cur.no ? title + " can show up again." : title + " hidden from suggestions."]
@@ -3569,7 +3717,7 @@ export function start(area) {
   }
 
   db.prune().catch(function () {});
-  var fromUrl = location.hash.slice(1).replace(/(^|&)kind=(tv|movie)/, "").replace(/^&/, "");
+  var fromUrl = location.hash.slice(1).replace(/(^|&)kind=(tv|movie|all)/, "").replace(/^&/, "");
   var startLink = linkOf(location.hash.slice(1));
   return migrateMarks().then(function () {
     return fromUrl ? hashToFilters(fromUrl) : store.get("f:").then(function (s) { return typeof s === "string" ? hashToFilters(s) : s; }, function () { return null; });
@@ -3579,5 +3727,8 @@ export function start(area) {
     applyOpts();
     openLink(startLink);
     return refresh();
+  }).then(function () {
+    window.addEventListener("watch-mdl-ready", askMdl);
+    askMdl();
   });
 }
