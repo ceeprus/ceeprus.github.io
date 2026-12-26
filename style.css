@@ -11057,8 +11057,8 @@ body.play-scrolled .play .play-active-row {
 }
 
 .play .watch-person .watch-name {
-  min-width: 3ch;
-  max-width: 12ch;
+  min-width: 0;
+  max-width: 4ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -11076,6 +11076,11 @@ body.play-scrolled .play .play-active-row {
   .play .watch-people > .watch-person {
     flex-shrink: 1;
     min-width: 0;
+  }
+
+  .play .project-top > .watch-filters > .play-cmd {
+    flex: 1 1 0;
+    min-width: min-content;
   }
 }
 
