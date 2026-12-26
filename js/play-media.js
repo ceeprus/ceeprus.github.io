@@ -34,7 +34,7 @@
     return svg;
   }
 
-  function image(id, size) { return IGDB + size + "/" + encodeURIComponent(id) + ".jpg"; }
+  function image(id, size) { return /^https:/.test(id) ? (size === "1080p" ? id.replace("/w780/", "/w1280/") : id) : IGDB + size + "/" + encodeURIComponent(id) + ".jpg"; }
 
   function backdrop(game) {
     var shots = game && game.media && game.media.screenshots;

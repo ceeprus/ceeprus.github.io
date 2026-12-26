@@ -423,6 +423,7 @@
     var dislikes = input.dislikes || {};
     var seedsA = input.seedsA || [], seedsB = input.seedsB || [], negatives = input.negatives || [];
     var blend = input.blend == null ? BLEND : input.blend;
+    var minRating = input.minRating == null ? 65 : input.minRating, minCount = input.minCount == null ? 30 : input.minCount;
     var has = function (k, id) { return !!(own[k] && own[k].has(id)); };
     var seedIds = new Set(seedsA.concat(seedsB).map(function (s) { return s.dbId; }));
     var df = new Map();
@@ -473,7 +474,7 @@
       if (has("wishA", id)) wishBy.push("a");
       if (has("wishB", id)) wishBy.push("b");
       var mine = ownedBy.length > 0 || wishBy.length > 0;
-      if (!mine && ((g.rating || 0) < 65 || (g.ratingCount || 0) < 30)) return;
+      if (!mine && ((g.rating || 0) < minRating || (g.ratingCount || 0) < minCount)) return;
       var v = vec(g), a = fit(v, A, TA), b = fit(v, B, TB);
       var pair = hasA && hasB ? Math.min(a.fit, b.fit) : hasA ? a.fit : b.fit;
       var conf = 0.6 + 0.4 * Math.min(1, Math.log10(Math.max(1, g.ratingCount || 0)) / 3);
